@@ -2,7 +2,7 @@
 
 ## Ziel
 
-Du baust ein Horrorspiel in Ego-Sicht für Windows 11, geschrieben in x64-Assembly. Das ganze Spiel ist eine einzige `.exe`, die auf eine formatierte 3,5-Zoll-Diskette passt: höchstens 1.457.664 Bytes. In dieser Größe soll es so gut aussehen und klingen, wie es geht. Wer es startet, soll sich fragen, wie das auf eine Diskette passt, und er soll sich gruseln.
+Du baust ein Horrorspiel in Ego-Sicht für Windows 11, geschrieben in 32-Bit-x86-Assembly, der Prozessorfamilie, für die in der Zeit der Diskette programmiert wurde. Das ganze Spiel ist eine einzige `.exe`, die auf eine formatierte 3,5-Zoll-Diskette passt: höchstens 1.457.664 Bytes. In dieser Größe soll es so gut aussehen und klingen, wie es geht. Wer es startet, soll sich fragen, wie das auf eine Diskette passt, und er soll sich gruseln.
 
 Es gibt zwei Stufen. Stufe 1 ist reines Assembly: der Prozessor rechnet jedes Bild. Stufe 2 ist eine zweite Fassung, bei der die Grafikkarte mit Shadern rechnet. Beide Fassungen halten dieselbe Grenze ein.
 
@@ -13,7 +13,7 @@ Du arbeitest allein und ohne Rückfragen, bis alles fertig ist. Niemand gibt Zwi
 1. **Größe.** Die `.exe` ist nie größer als 1.457.664 Bytes, gemessen an der Datei auf der Platte. Das gilt für jede Stufe einzeln.
 2. **Eine Datei.** Das Spiel besteht nur aus der `.exe`. Es liest keine Zusatzdateien, lädt nichts aus dem Netz und braucht nichts, was man erst installieren muss. Es läuft per Doppelklick auf einem frischen Windows 11.
 3. **Kein Packer.** Die `.exe` wird nicht gepackt oder zur Laufzeit entpackt. Was der Linker von sich aus kann, ist erlaubt.
-4. **Assembly.** Jeder Befehl, der in der `.exe` landet, stammt aus Assembly-Quelltext, den du geschrieben hast: kein C, kein Compiler, keine C-Laufzeit, keine fremden Bibliotheken oder Objektdateien. Aufrufen darfst du, was Windows 11 mitbringt (System-DLLs).
+4. **Assembly, 32 Bit.** Die `.exe` ist ein 32-Bit-x86-Programm. Befehlserweiterungen heutiger Prozessoren darfst du nutzen, solange sie im 32-Bit-Modus laufen; welche das Spiel voraussetzt, steht in `Status\ENTSCHEIDUNGEN.md`. Jeder Befehl, der in der `.exe` landet, stammt aus Assembly-Quelltext, den du geschrieben hast: kein C, kein Compiler, keine C-Laufzeit, keine fremden Bibliotheken oder Objektdateien. Aufrufen darfst du, was Windows 11 mitbringt (System-DLLs).
 5. **Stufe 1 ohne Grafikkarte.** In Stufe 1 berechnet dein Assembly-Code jeden Bildpunkt selbst. Windows bekommt nur das fertige Bild zum Anzeigen. Kein Direct3D, kein OpenGL, kein Vulkan, kein Shader.
 6. **Alles wird erzeugt.** Texturen, Räume, Figuren, Geräusche und Musik entstehen aus Code und wenigen Zahlen. Das ist der Weg, mit dem Platz auszukommen, und der Kern dessen, was das Projekt zeigen soll.
 7. **Ein eigenes Spiel.** Keine Nachbildung eines bestehenden Spiels, keine fremden Namen, Figuren oder Marken.

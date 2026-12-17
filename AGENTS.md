@@ -4,7 +4,7 @@ Diese Datei gilt für jeden Agenten, der in diesem Ordner arbeitet. Der Auftrag 
 
 ## Projekt
 
-- Ein Horrorspiel in Ego-Sicht für Windows 11 (x64), geschrieben in Assembly.
+- Ein Horrorspiel in Ego-Sicht, geschrieben in 32-Bit-x86-Assembly, der Prozessorfamilie der Disketten-Zeit. Es ist ein 32-Bit-Windows-Programm und läuft unter Windows 11.
 - Das ganze Spiel ist eine einzige `.exe` mit höchstens **1.457.664 Bytes**. Das ist der nutzbare Platz einer formatierten 3,5-Zoll-Diskette mit 1,44 MB (FAT12: 2.880 Sektoren zu 512 Bytes, davon 33 für Bootsektor, zwei Dateitabellen und Hauptverzeichnis; es bleiben 2.847 Sektoren).
 - „FloppyHorror“ ist nur der Name des Ordners. Den Namen des Spiels wählst du.
 
@@ -32,16 +32,16 @@ Damit das trägt, hältst du diese Dateien so, dass ein Fremder mit ihnen allein
 
 ## Werkzeuge
 
-- Assembler und Linker: MASM (`ml64.exe`) und `link.exe` aus Visual Studio 18 Community, dazu die Bibliotheken des Windows SDK. Sie stehen nicht im PATH.
+- Assembler und Linker: der 32-Bit-MASM (`ml.exe`) und `link.exe` aus Visual Studio 18 Community, dazu die 32-Bit-Bibliotheken des Windows SDK. Sie stehen nicht im PATH.
 - GETESTET am 17.12.2026 auf diesem Rechner, aus einer Batch-Datei im Projektordner:
 
   ```bat
-  call "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Auxiliary\Build\vcvars64.bat" >nul
-  ml64 /nologo /c t.asm
-  link /nologo /subsystem:windows /entry:main /nodefaultlib t.obj kernel32.lib
+  call "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Auxiliary\Build\vcvars32.bat" >nul
+  ml /nologo /c /coff t.asm
+  link /nologo /subsystem:windows /nodefaultlib t.obj kernel32.lib
   ```
 
-  Die Meldung, dass `vswhere.exe` nicht gefunden wurde, ist dabei normal. Ein Programm, das nur `ExitProcess` aufruft, wird so 2.048 Bytes groß.
+  mit einer Quelle, die mit `.686`, `.xmm`, `.model flat, stdcall` beginnt, `ExitProcess proto :dword` erklärt und mit `end main` den Einstieg setzt. Die Meldung, dass `vswhere.exe` nicht gefunden wurde, ist dabei normal. Das Ergebnis ist ein 32-Bit-Programm (Maschinentyp 14C) mit 2.560 Bytes; SSE-Befehle wurden übersetzt.
 - Hilfsskripte für Bauen, Messen und Prüfen dürfen in jeder Sprache geschrieben sein, die auf dem Rechner vorhanden ist (Batch, PowerShell, Python). Sie gehören nicht zum Spiel.
 
 ## Arbeitsweise
