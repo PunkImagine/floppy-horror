@@ -4,7 +4,7 @@
 
 Du baust ein Horrorspiel in Ego-Sicht für Windows 11, geschrieben in 32-Bit-x86-Assembly, der Prozessorfamilie, für die in der Zeit der Diskette programmiert wurde. Das ganze Spiel ist eine einzige `.exe`, die auf eine formatierte 3,5-Zoll-Diskette passt: höchstens 1.457.664 Bytes. In dieser Größe soll es so gut aussehen und klingen, wie es geht. Wer es startet, soll sich fragen, wie das auf eine Diskette passt, und er soll sich gruseln.
 
-Es gibt zwei Stufen. Stufe 1 ist reines Assembly: der Prozessor rechnet jedes Bild. Stufe 2 ist eine zweite Fassung, bei der die Grafikkarte mit Shadern rechnet. Beide Fassungen halten dieselbe Grenze ein.
+Es gibt zwei Stufen. Stufe 1 ist reines Assembly: der Prozessor rechnet jedes Bild. Stufe 2 ist eine zweite Fassung, bei der die Grafikkarte mit Shadern rechnet. Beide Fassungen halten dieselbe Grenze ein. Danach folgt als Stufe 3 eine dritte, viel kleinere Fassung in der Größe einer C64-Diskettenseite.
 
 Du arbeitest allein und ohne Rückfragen, bis alles fertig ist. Niemand gibt Zwischenschritte frei.
 
@@ -83,6 +83,21 @@ Es gelten alle Regeln außer Regel 5: Das Bild darf jetzt die Grafikkarte berech
 - `Status\GROESSE.md` nennt für diese Fassung den Anteil der Shader und den Anteil des Assembly-Codes in Bytes.
 - Ein zweites Disketten-Abbild und ein ergänztes `README.md` wie in Meilenstein 5.
 
+## Stufe 3: die Fassung in C64-Größe
+
+Stufe 3 beginnt erst, wenn Meilenstein 7 abgenommen ist. Sie ist eine dritte `.exe` neben den beiden anderen; diese werden nicht mehr angefasst.
+
+Auf dem Commodore 64 wurden Spiele fast durchgehend in Assembly geschrieben, und eine Seite seiner 5,25-Zoll-Diskette fasste rund 170 KB. Die Grenze für diese Fassung ist der nutzbare Platz einer solchen Seite: **168.656 Bytes** (664 freie Blöcke zu je 254 Bytes). Das Spiel bleibt ein 32-Bit-Windows-Programm; nur die Grenze stammt vom C64.
+
+Es gelten alle Regeln, mit dieser Grenze statt der aus Regel 1. Ob der Prozessor oder die Grafikkarte das Bild rechnet, entscheidest du danach, was in dieser Größe das bessere Spiel ergibt, und begründest es in `Status\ENTSCHEIDUNGEN.md`.
+
+### Meilenstein 8 – Das Spiel in 168.656 Bytes
+
+- Dasselbe Spiel, so vollständig, wie es in die Grenze passt: Ort, Ton, Bedrohung, Ziel, Anfang und Ende. Was wegfallen musste, steht mit Begründung in `Status\ENTSCHEIDUNGEN.md`.
+- Es soll trotz der Grenze nicht wie eine Sparfassung wirken. Bildpaare derselben Stellen aus allen drei Fassungen liegen unter `Status\Vergleich\`.
+- `Status\GROESSE.md` zeigt für alle drei Fassungen nebeneinander, wie viele Bytes auf welchen Teil entfallen, und nennt die Mittel, mit denen du den Platz gespart hast.
+- `README.md` ist ergänzt.
+
 ## Fertig
 
-Fertig bist du, wenn Meilenstein 7 abgenommen ist. Dann steht in `Status\STATUS.md` eine ehrliche Schlussbilanz: was gelungen ist, was nicht, und was du mit dem Wissen von heute anders bauen würdest.
+Fertig bist du, wenn Meilenstein 8 abgenommen ist. Dann steht in `Status\STATUS.md` eine ehrliche Schlussbilanz: was gelungen ist, was nicht, und was du mit dem Wissen von heute anders bauen würdest.
