@@ -28,7 +28,7 @@ Damit das trägt, hältst du diese Dateien so, dass ein Fremder mit ihnen allein
 - **Nichts löschen**, was du nicht selbst in diesem Projekt angelegt hast.
 - **Keine Schlüssel oder Tokens** lesen oder schreiben.
 - **Der Ordner wird später öffentlich.** Schreib in keine Datei Benutzernamen, Rechnernamen oder Pfade außerhalb des Projekts, außer den Werkzeugpfaden unten.
-- **Maus und Tastatur des Rechners nicht steuern.** Am Rechner wird gleichzeitig gearbeitet. Du prüfst das Spiel über seine eigenen Prüfschalter (siehe Auftrag).
+- **Computersteuerung nur im Fenster des Spiels.** Am Rechner wird gleichzeitig gearbeitet. Andere Fenster und Programme bedienst du nicht, und das Spielfenster schließt du nach dem Probespielen wieder.
 
 ## Werkzeuge
 

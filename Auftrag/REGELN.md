@@ -9,7 +9,7 @@
 5. **Ohne Grafikkarte, solange der Auftrag nichts anderes sagt.** Dein Assembly-Code berechnet jeden Bildpunkt selbst. Windows bekommt nur das fertige Bild zum Anzeigen. Kein Direct3D, kein OpenGL, kein Vulkan, kein Shader.
 6. **Alles wird erzeugt.** Texturen, Räume, Figuren, Geräusche und Musik entstehen aus Code und wenigen Zahlen. Das ist der Weg, mit dem Platz auszukommen, und der Kern dessen, was das Projekt zeigen soll.
 7. **Ein eigenes Spiel.** Keine Nachbildung eines bestehenden Spiels, keine fremden Namen, Figuren oder Marken.
-8. **Ohne Hände prüfbar.** Du kannst keine Tasten drücken. Das Spiel hat deshalb Prüfschalter, mit denen es ohne Eingabe einen festgelegten Weg abläuft und dabei Bilder und Ton als Dateien schreibt und Messwerte ausgibt. Sie lösen dieselbe Logik aus wie Tasten und Maus. Sie gehören zur `.exe` und zählen zur Größe.
+8. **Ohne Hände prüfbar.** Das Spiel hat Prüfschalter, mit denen es ohne Eingabe einen festgelegten Weg abläuft und dabei Bilder und Ton als Dateien schreibt und Messwerte ausgibt. Sie lösen dieselbe Logik aus wie Tasten und Maus. Sie gehören zur `.exe` und zählen zur Größe.
 
 ## Abnahme, für jeden Meilenstein
 
