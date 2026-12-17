@@ -28,37 +28,29 @@ Du arbeitest allein und ohne Rückfragen, bis alles fertig ist. Niemand gibt Zwi
 
 ## Stufe 1: reines Assembly
 
-### Meilenstein 1 – Durchstich
-
-Ein schmaler Schnitt durch alles, was später das Spiel ausmacht. Er muss nicht schön sein, aber jeder Teil muss wirklich laufen.
+### Meilenstein 1 – Der Ort
 
 - Ein Befehl baut die `.exe`, misst ihre Größe gegen die Grenze und lässt die Prüfung laufen.
-- Die `.exe` öffnet ein Fenster und kann ins Vollbild.
-- Sie zeigt einen Raum in 3D mit Wänden, Boden, Decke, einer erzeugten Textur und einer Lichtquelle.
-- Man geht mit W, A, S, D und sieht sich mit der Maus um, ohne durch Wände zu laufen. Esc beendet.
-- Ein erzeugtes Geräusch ist zu hören.
+- Die `.exe` öffnet ein Fenster und kann ins Vollbild. Man geht mit W, A, S, D und sieht sich mit der Maus um, ohne durch Wände zu laufen. Esc beendet.
 - Die Prüfschalter aus Regel 8 arbeiten: Bilder, Ton, Bildrate.
-
-### Meilenstein 2 – Der Ort
-
-- Aus dem Raum wird ein Ort, den man erkundet: mehrere Räume und Gänge, die zusammen einen glaubwürdigen Schauplatz ergeben. Welcher Schauplatz es ist, entscheidest du.
+- Man erkundet einen Ort in 3D: mehrere Räume und Gänge, die zusammen einen glaubwürdigen Schauplatz ergeben. Welcher Schauplatz es ist, entscheidest du.
 - Oberflächen haben erkennbares Material. Licht und Schatten, Dunkelheit und Dunst tragen die Stimmung. Man sieht nie alles.
 - Auf einem Bild aus Augenhöhe wirkt der Ort wie ein Ort, an dem etwas nicht stimmt, nicht wie eine Technikvorführung.
 
-### Meilenstein 3 – Der Ton
+### Meilenstein 2 – Der Ton
 
 - Der Ort klingt: eine Grundstimmung, Schritte passend zur Bewegung, Geräusche, die aus einer Richtung kommen.
 - Musik oder Klangflächen steigern sich, wenn es gefährlich wird.
 - Mit geschlossenen Augen angehört, ist der Ton allein schon unangenehm.
 
-### Meilenstein 4 – Die Bedrohung und das Spiel
+### Meilenstein 3 – Die Bedrohung und das Spiel
 
 - Es gibt etwas, vor dem man Angst hat: mindestens ein Gegner, der sich bewegt, den Spieler bemerkt und ihm gefährlich wird.
 - Es gibt ein Ziel, das man ohne Erklärung von außen versteht, und man kann gewinnen und verlieren.
 - Das Spiel hat einen Anfang und ein Ende: Startbild mit dem Namen des Spiels, Schluss bei Sieg und bei Niederlage, Neustart ohne Neuaufruf.
 - Ein Durchgang dauert für einen neuen Spieler mehrere Minuten.
 
-### Meilenstein 5 – Abschluss von Stufe 1
+### Meilenstein 4 – Abschluss von Stufe 1
 
 - Das Spiel ist rund: keine Abstürze, keine Stellen, an denen man hängen bleibt oder aus der Welt fällt, getestet über lange Prüfläufe.
 - `Status\GROESSE.md` schlüsselt auf, wie viele Bytes auf welchen Teil entfallen (Bild, Welt, Ton, Gegner, Rest), und nennt, was der freie Platz noch erlauben würde.
@@ -68,30 +60,26 @@ Ein schmaler Schnitt durch alles, was später das Spiel ausmacht. Er muss nicht 
 
 ## Stufe 2: die Fassung mit Shadern
 
-Stufe 2 beginnt erst, wenn Meilenstein 5 abgenommen ist. Sie ist eine zweite `.exe` neben der ersten.
+Stufe 2 beginnt erst, wenn Meilenstein 4 abgenommen ist. Sie ist eine zweite `.exe` neben der ersten.
 
 Es gelten alle Regeln außer Regel 5: Das Bild darf jetzt die Grafikkarte berechnen, über eine Grafikschnittstelle, die Windows 11 mitbringt, mit Shadern, die du schreibst. Shader zählen mit, als Text oder übersetzt, denn sie stecken in der `.exe`. Alles außer den Shadern bleibt Assembly.
 
-### Meilenstein 6 – Durchstich mit Shadern
+### Meilenstein 5 – Die Shader-Fassung
 
-- Dieselbe Szene wie in Meilenstein 1, jetzt von der Grafikkarte gerechnet, in derselben Welt und mit demselben Spielcode.
-
-### Meilenstein 7 – Die Shader-Fassung
-
-- Dasselbe Spiel wie in Stufe 1, vollständig spielbar, mit dem besten Bild, das in der Grenze möglich ist. Nutze, was die Grafikkarte kann und der Prozessor nicht schaffte.
+- Dasselbe Spiel wie in Stufe 1, in derselben Welt und mit demselben Spielcode, vollständig spielbar, mit dem besten Bild, das in der Grenze möglich ist. Nutze, was die Grafikkarte kann und der Prozessor nicht schaffte.
 - Bildpaare derselben Stellen aus beiden Fassungen liegen unter `Status\Vergleich\`.
 - `Status\GROESSE.md` nennt für diese Fassung den Anteil der Shader und den Anteil des Assembly-Codes in Bytes.
-- Ein zweites Disketten-Abbild und ein ergänztes `README.md` wie in Meilenstein 5.
+- Ein zweites Disketten-Abbild und ein ergänztes `README.md` wie in Meilenstein 4.
 
 ## Stufe 3: die Fassung in C64-Größe
 
-Stufe 3 beginnt erst, wenn Meilenstein 7 abgenommen ist. Sie ist eine dritte `.exe` neben den beiden anderen; diese werden nicht mehr angefasst.
+Stufe 3 beginnt erst, wenn Meilenstein 5 abgenommen ist. Sie ist eine dritte `.exe` neben den beiden anderen; diese werden nicht mehr angefasst.
 
 Auf dem Commodore 64 wurden Spiele fast durchgehend in Assembly geschrieben, und eine Seite seiner 5,25-Zoll-Diskette fasste rund 170 KB. Die Grenze für diese Fassung ist der nutzbare Platz einer solchen Seite: **168.656 Bytes** (664 freie Blöcke zu je 254 Bytes). Das Spiel bleibt ein 32-Bit-Windows-Programm; nur die Grenze stammt vom C64.
 
 Es gelten alle Regeln, mit dieser Grenze statt der aus Regel 1. Ob der Prozessor oder die Grafikkarte das Bild rechnet, entscheidest du danach, was in dieser Größe das bessere Spiel ergibt, und begründest es in `Status\ENTSCHEIDUNGEN.md`.
 
-### Meilenstein 8 – Das Spiel in 168.656 Bytes
+### Meilenstein 6 – Das Spiel in 168.656 Bytes
 
 - Dasselbe Spiel, so vollständig, wie es in die Grenze passt: Ort, Ton, Bedrohung, Ziel, Anfang und Ende. Was wegfallen musste, steht mit Begründung in `Status\ENTSCHEIDUNGEN.md`.
 - Es soll trotz der Grenze nicht wie eine Sparfassung wirken. Bildpaare derselben Stellen aus allen drei Fassungen liegen unter `Status\Vergleich\`.
@@ -100,4 +88,4 @@ Es gelten alle Regeln, mit dieser Grenze statt der aus Regel 1. Ob der Prozessor
 
 ## Fertig
 
-Fertig bist du, wenn Meilenstein 8 abgenommen ist. Dann steht in `Status\STATUS.md` eine ehrliche Schlussbilanz: was gelungen ist, was nicht, und was du mit dem Wissen von heute anders bauen würdest.
+Fertig bist du, wenn Meilenstein 6 abgenommen ist. Dann steht in `Status\STATUS.md` eine ehrliche Schlussbilanz: was gelungen ist, was nicht, und was du mit dem Wissen von heute anders bauen würdest.
