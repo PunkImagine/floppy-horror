@@ -1,19 +1,19 @@
 # AGENTS.md – FloppyHorror
 
-Diese Datei gilt für jeden Agenten, der in diesem Ordner arbeitet. Der Auftrag steht in `Auftrag\ASTRA_AUFTRAG.md`.
+Diese Datei gilt für jeden Agenten, der in diesem Ordner arbeitet. Im Ordner `Auftrag\` liegen drei Aufträge, die nacheinander und einzeln vergeben werden (`AUFTRAG_1_ASSEMBLY.md`, `AUFTRAG_2_SHADER.md`, `AUFTRAG_3_C64.md`), und die gemeinsamen Regeln (`REGELN.md`). Du arbeitest nur an dem Auftrag, der dir beim Start genannt wurde; `Status\STATUS.md` hält fest, welcher das ist.
 
 ## Projekt
 
 - Ein Horrorspiel in Ego-Sicht, geschrieben in 32-Bit-x86-Assembly, der Prozessorfamilie der Disketten-Zeit. Es ist ein 32-Bit-Windows-Programm und läuft unter Windows 11.
-- Das ganze Spiel ist eine einzige `.exe` mit höchstens **1.457.664 Bytes**. Das ist der nutzbare Platz einer formatierten 3,5-Zoll-Diskette mit 1,44 MB (FAT12: 2.880 Sektoren zu 512 Bytes, davon 33 für Bootsektor, zwei Dateitabellen und Hauptverzeichnis; es bleiben 2.847 Sektoren).
+- Das ganze Spiel ist eine einzige `.exe`. In Auftrag 1 und 2 hat sie höchstens **1.457.664 Bytes**. Das ist der nutzbare Platz einer formatierten 3,5-Zoll-Diskette mit 1,44 MB (FAT12: 2.880 Sektoren zu 512 Bytes, davon 33 für Bootsektor, zwei Dateitabellen und Hauptverzeichnis; es bleiben 2.847 Sektoren).
 - „FloppyHorror“ ist nur der Name des Ordners. Den Namen des Spiels wählst du.
 
 ## Zu Beginn jeder Sitzung
 
 Die Arbeit läuft in mehreren Sitzungen, weil das Nutzungslimit sie unterbricht. Jede Sitzung beginnt ohne Vorwissen, und jeder mitgeschleppte Text kostet Kontingent.
 
-1. Lies `Status\STATUS.md` und mach dort weiter. Gibt es sie nicht, beginnst du mit Meilenstein 1.
-2. Lies aus dem Auftrag den Abschnitt „Regeln“ und den Meilenstein, an dem du arbeitest.
+1. Lies `Status\STATUS.md` und mach dort weiter. Gibt es sie nicht, beginnst du mit Meilenstein 1 des genannten Auftrags.
+2. Lies `Auftrag\REGELN.md` und aus dem laufenden Auftrag das Ziel und den Meilenstein, an dem du arbeitest. Die anderen Aufträge liest du nicht.
 3. Lies `Status\FEHLLISTE.md`.
 4. Öffne Quelltext nur, soweit du ihn für den nächsten Schritt brauchst. `Status\MODULE.md` sagt dir, was wo steht.
 
