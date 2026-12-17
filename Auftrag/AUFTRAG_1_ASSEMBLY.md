@@ -2,7 +2,7 @@
 
 ## Ziel
 
-Du baust ein Horrorspiel in Ego-Sicht für Windows 11, geschrieben in 32-Bit-x86-Assembly, der Prozessorfamilie, für die in der Zeit der Diskette programmiert wurde. Das ganze Spiel ist eine einzige `.exe`, die auf eine formatierte 3,5-Zoll-Diskette passt: höchstens **1.457.664 Bytes**. Der Prozessor rechnet jedes Bild selbst, ohne Grafikkarte. In dieser Größe soll es so gut aussehen und klingen, wie es geht. Wer es startet, soll sich fragen, wie das auf eine Diskette passt, und er soll sich gruseln.
+Du baust „Floppy Horror“, ein Horrorspiel in Ego-Sicht für Windows 11, geschrieben in 32-Bit-x86-Assembly, der Prozessorfamilie, für die in der Zeit der Diskette programmiert wurde. Das ganze Spiel ist eine einzige `.exe`, die auf eine formatierte 3,5-Zoll-Diskette passt: höchstens **1.457.664 Bytes**. Der Prozessor rechnet jedes Bild selbst, ohne Grafikkarte. In dieser Größe soll es so gut aussehen und klingen, wie es geht. Wer es startet, soll sich fragen, wie das auf eine Diskette passt, und er soll sich gruseln.
 
 Es gelten die Regeln und die Abnahme aus `Auftrag\REGELN.md`.
 

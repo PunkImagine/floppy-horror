@@ -6,7 +6,7 @@ Diese Datei gilt für jeden Agenten, der in diesem Ordner arbeitet. Im Ordner `A
 
 - Ein Horrorspiel in Ego-Sicht, geschrieben in 32-Bit-x86-Assembly, der Prozessorfamilie der Disketten-Zeit. Es ist ein 32-Bit-Windows-Programm und läuft unter Windows 11.
 - Das ganze Spiel ist eine einzige `.exe`. In Auftrag 1 und 2 hat sie höchstens **1.457.664 Bytes**. Das ist der nutzbare Platz einer formatierten 3,5-Zoll-Diskette mit 1,44 MB (FAT12: 2.880 Sektoren zu 512 Bytes, davon 33 für Bootsektor, zwei Dateitabellen und Hauptverzeichnis; es bleiben 2.847 Sektoren).
-- „FloppyHorror“ ist nur der Name des Ordners. Den Namen des Spiels wählst du.
+- Das Spiel heißt **Floppy Horror**. Der Name steht fest.
 
 ## Zu Beginn jeder Sitzung
 
