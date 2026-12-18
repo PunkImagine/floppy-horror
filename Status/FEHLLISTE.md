@@ -1,3 +1,3 @@
 # Offene Befunde
 
-- M4: Die sichtbare Messung mit `-pace` für die Schlussfassung steht aus. `-vsync` arbeitet verdeckt.
+Keine offenen Befunde zu Auftrag 1. Messgrenzen stehen in `STATUS.md`, behobene Ursachen und Gegenproben in `ENTSCHEIDUNGEN.md`.

@@ -1,10 +1,10 @@
 # Floppy Horror · Auftrag 1 · Assembly
 
-M4 in der Schlussprüfung. Alle 13 Wege von `build.bat --all` mit der 95.744-Byte-EXE bestanden. Alle sechs Ventilfolgen gelöst und Abbild unabhängig ausgelesen. Sichtbares Vollbild und Neubau der Schlussfassung noch offen.
+**M4 abgenommen. Auftrag 1 abgeschlossen.** Alle 13 Wege von `build.bat --all` bestanden. Im sichtbaren Vollbild mit `DwmFlush` 77,2 Bilder/s. Keine offenen Abnahmepunkte. Ein Folgeauftrag ist nicht begonnen.
 
-1. EXE und Abbild aus dem lokalen Commit nachbauen und vergleichen.
-2. Beim freien Rechner das Vollbild mit `python -B Tests/check.py -pace` messen.
-3. Endstand und Schlussbilanz lokal sichern. Kein Folgeauftrag.
+1. Spielen mit `Release/FloppyHorror.exe` (95.744 Bytes). Start mit Enter. Anleitung in `README.md`.
+2. Datendiskette `Release/FloppyHorror.img` (1.474.560 Bytes, FAT12). EXE und Abbild aus `5a3a357` bytegleich nachgebaut.
+3. Für eine Wiederholung baut `build.bat --all` und prüft verdeckt. Nur am freien Rechner zusätzlich `python -B Tests/check.py -pace` für das sichtbare Vollbild.
 
 ## M1 · Der Ort
 
@@ -37,7 +37,7 @@ M4 in der Schlussprüfung. Alle 13 Wege von `build.bat --all` mit der 95.744-Byt
 
 M1–M3: 525,4 / 519,5 / 519,5 Bilder pro Sekunde sind ungedrosselte GDI-Übergaben inklusive `GdiFlush`, keine Messung der Monitoraktualisierungen. Speicherziel derselben Größe mit M1–M3 bei 159,5 / 157,3 / 134,4 Bildern pro Sekunde.
 
-## M4 · Abschluss in Arbeit
+## M4 · Abschluss
 
 Laufnummern beziehen sich auf `Build/20261218-<Nummer>`.
 
@@ -46,9 +46,18 @@ Laufnummern beziehen sich auf `Build/20261218-<Nummer>`.
 | Dauerlauf | `132555-551273`, 151.994 Schritte bei 60 Hz (42 min 13 s Spielzeit), 10.310 gerenderte Bilder, 24.075 Kontakte und 45.852 Schritte Verfolgung. Kein Absturz, keine verletzten Abstände oder Suchfehler. | ERFÜLLT |
 | Flucht und Neustart | 10 Siege in allen sechs Ventilfolgen, 10 Niederlagen und 20 Neustarts in einem Prozess. Die vier zusätzlichen Fluchtwege stimmen über 22.060 Schritte mit den Einzelversuchen überein. | ERFÜLLT |
 | Ecken und Wege | `132427-530316` um den Kessel, `132428-911614` hinter dem Pfeiler, `132432-773883` beim Erscheinen am Sprungturm und `132434-738943` im Sprint zum Gegner. 23.522 verbundene Wegpunkte für 24.964 Zielzellen. | ERFÜLLT |
-| Bild und Ton | `132419-020090` Stand, Gang und Kasse. Flügel, Plan, beide Enden und Zugriff angesehen. WAV mit Schritten, Pfeife, Druckablass, Zugriff und Schluss gehört. Ausgabe am Lautsprecher nicht geprüft. | ERFÜLLT |
+| Bild und Ton | `132419-020090` Stand, Gang und Kasse. Flügel, Plan, beide Enden und Zugriff angesehen. WAV mit Schritten, Pfeife, Druckablass, Zugriff und Schluss gehört. Kein Sample am digitalen Anschlag im Dauerlauf. | ERFÜLLT |
 | Spiegelung und Bildfolge | `132448-681896` und `132455-239510` mit 662 bzw. 9.227 Bildern. 23 Aufnahmen, Ton und vier Spielprotokolle bytegleich. 156,2 Bilder/s verdeckt in 2560 × 1440. | ERFÜLLT |
-| Vollbild | `132719-835157` verdeckt mit `DwmFlush` 98,9 Bilder/s. Sichtbare Messung der Schlussfassung noch offen. | NICHT GEPRÜFT |
+| Vollbild | `132921-937899` mit `-pace` sichtbar bei 2560 × 1440 und 120 Hz. 495 Bilder in 6.412.884 µs, **77,2 Bilder/s**. Jede volle Messsekunde 71–83 Bilder. Median 10,5 ms, P95 27,8 ms, Maximum 51,2 ms. | ERFÜLLT MIT ANMERKUNG |
+| Kontrolle der Ausgabe | `132955-543782` mit `-screen` 97,4 GDI-Übergaben/s. `132719-835157` mit `-vsync` verdeckt 98,9 Bilder/s. Beide und `-pace` liefern dieselben sechs Aufnahmen, Ton und vier Protokolle wie `-hall` in `132421-040664`. | ERFÜLLT |
 | FAT12 und Größe | 1.474.560 Bytes, 95.744 Bytes EXE. Eigener Leser und `7-Zip` lieferten dieselben Bytes. Isolierter Start der entpackten EXE in `132726-243000` mit denselben Bildern, Tönen und Protokollen wie `-test`. Aufschlüsselung in `GROESSE.md`. | ERFÜLLT |
-| Neubau | Letzter bytegleicher Neubau bezog sich auf `bedc839`. | NICHT GEPRÜFT |
+| Neubau | `132815-740482`, alle 54 Eingabedateien direkt aus `5a3a357`. EXE und Abbild bytegleich. In `132843-627011` auch mit Leerzeichen und Umlaut im Pfad gestartet, ungültige Schalter abgelehnt und vorhandene Probedaten geschützt. | ERFÜLLT |
 | Anleitung | `README.md` mit Start, Steuerung, Regeln, Prozessor, Bau und Prüfschaltern. Das Titelbild ist pixelgleich mit `-journey`. | ERFÜLLT |
+
+## Schlussbilanz
+
+**Gelungen.** Der Gang aus der warm beleuchteten Kasse in die kalte Schwimmhalle, die Spiegelungen und die Schritte aus einem anderen Gebäudeteil machen das Bad erkennbar. Die Pfeife kann einen Ausweg öffnen und zugleich die eigene Position verraten. Alle sechs Ventilfolgen sind spielbar. Die komplette EXE einschließlich der Prüfwege belegt 6,57 % der Datensektoren.
+
+**Grenzen.** Das Spiel hat ein Bad und einen Gegner. Wer den Grundriss kennt, kann in wenig mehr als einer Minute entkommen. Die Bildabstände schwanken. Gemessen wurde bis zur Rückkehr der Windows-Aufrufe. Physische Bildausgabe, Maus, Lautsprecher, ein menschlicher Erstversuch, eine frische Windows-Installation und eine echte Diskette wurden nicht geprüft.
+
+**Beim nächsten Bau.** Ich würde die begehbaren Flächen und das Wegenetz schon beim Grundriss gemeinsam prüfen. Ab dem ersten beweglichen Objekt würde ich vollständige und ausgedünnte Bildfolgen vergleichen. Den Test mit verschiedenen Startzeitpunkten würde ich zusammen mit der ersten Ausdaueranzeige bauen. Diese Prüfungen fanden Fehler, die auf einem einzigen erfolgreichen Weg unsichtbar blieben.
