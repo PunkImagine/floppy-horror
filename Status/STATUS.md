@@ -1,8 +1,8 @@
 # Floppy Horror · Auftrag 1 · Assembly
 
-M4 in Arbeit. 93.184 Bytes. `-marathon` prüft 20 vollständige Runden in einem Prozess. Die neue Randroute verlässt ihre Deckung und löst den Neustart am Endbild aus.
+M4 in Arbeit. 93.696 Bytes. Die Wegsuche berücksichtigt jetzt die schmalen Nischen. `-corner`, `-finish`, `-journey`, `-loss` und `-bounds` einzeln bestanden.
 
-1. Grundriss zusätzlich abseits der Wege untersuchen und das Vollbild messen.
+1. Nahaufnahme beim Zugriff beurteilen, Dauerlauf mit neuem Raster wiederholen und Vollbild messen.
 2. FAT12 schreiben, zurücklesen und die finale Größe aufschlüsseln.
 3. Englische Anleitung, Schlussbilanz und lokaler M4-Commit.
 
@@ -41,5 +41,6 @@ M1–M3: 525,4 / 519,5 / 519,5 Bilder pro Sekunde sind ungedrosselte GDI-Überga
 
 | Kriterium | Nachweis | Urteil |
 |---|---|---|
-| Dauerlauf | `Build/20261218-081458-518468`, 159.860 Schritte bei 60 Hz, davon 10.830 gerendert. 10 Siege, 10 Niederlagen, 20 Neustarts, 24.000 Kontakte. Beide Figuren in jedem Schritt gegen 123 Hindernisse geprüft. | ERFÜLLT |
+| Dauerlauf | Zwischenstand `aaa6b67`, `Build/20261218-081458-518468`, 159.860 Schritte bei 60 Hz, davon 10.830 gerendert. 10 Siege, 10 Niederlagen, 20 Neustarts. Neues Raster noch im Dauerlauf prüfen. | ERFÜLLT MIT ANMERKUNG |
+| Ecken und Wege | `Build/20261218-082051-693994` hinter dem Pfeiler. 23.522 verbundene Wegpunkte für 24.964 Zielzellen. Beide Siege mit neuem Raster in `20261218-082055-668185` und `20261218-082239-538575`. | ERFÜLLT |
 | Vollbild, Abbild und Dokumentation | Schlussprüfung steht aus. | NICHT GEPRÜFT |

@@ -8,9 +8,10 @@ import sys
 import wave
 
 import endurance
+import floor
 from measure import PROJECT, EXE, LIMIT, measure, must_fail, check
 
-ROUTES = {"-test", "-hall", "-screen", "-pace", "-east", "-west", "-north", "-loss", "-finish", "-journey", "-bounds", "-marathon"}
+ROUTES = {"-test", "-hall", "-screen", "-pace", "-east", "-west", "-north", "-loss", "-finish", "-journey", "-bounds", "-corner", "-marathon"}
 WINGS = {"-west": (-1776,2522), "-east": (1399,2313), "-north": (631,3847)}
 
 
@@ -51,13 +52,16 @@ def verify_path(rows, flag):
 def verify_story(rows, game, flag):
     check(len(game) == len(rows) and len(game)>1, "Unvollständige Spielspur")
     check(all(g[7] == g[11] == 0 for g in game), "Wegsuche oder Stimmenlimit")
-    if flag not in {"-finish","-journey","-loss","-bounds"}:
+    if flag not in {"-finish","-journey","-loss","-bounds","-corner"}:
         return
     states = [r[7] for r in rows]
     check(states[0] == 0 and states[1] == 1, "Titel oder Start fehlt")
     check(states[-1] == 1 and game[-1][0]==0 and game[-1][3]==0 and game[-1][10]==1,
           "Unvollständiger Neustart")
     check(rows[-1][2:4]==(38,-119), "Falsche Startposition nach Neustart")
+    if flag == "-corner":
+        check(rows[4][2:4] == (293, 180) and states[-2] == 3, "Versteck hinter dem Pfeiler")
+        return
     if flag == "-bounds":
         check(rows[-2][4]>1000 and states[-2]==3 and game[-1][8:10]==(0,1), "Randroute unvollständig")
         return
@@ -93,6 +97,8 @@ def verify_run(work, flag):
         names += ["title","plan","chase","caught","lost","reset"]
     if flag=="-bounds":
         names += ["title","near","door","basin","lost","reset"]
+    if flag=="-corner":
+        names += ["title","near","lost","reset"]
     if flag=="-journey":
         names += ["locked","pressure","poster","plan"]
     captures = [(work / (name+".bmp")).read_bytes() for name in names]
@@ -112,10 +118,12 @@ def verify_run(work, flag):
     game = list(struct.iter_unpack("<12i",(work/"game.bin").read_bytes()))
     verify_story(path,game,flag)
     must_fail(lambda bad: verify_story(path,bad,flag),game[:-1])
-    if flag in {"-loss","-finish","-journey","-bounds"}:
+    if flag in {"-loss","-finish","-journey","-bounds","-corner"}:
         must_fail(lambda bad: verify_story(bad,game,flag),path[:-2]+[path[-1]]*2)
     endurance.audit(work, flag, path, game)
-    if flag not in WINGS and flag not in ("-loss","-finish","-journey","-marathon","-bounds"):
+    if flag in ("-test", "-corner", "-marathon"):
+        floor.inspect(work)
+    if flag in ("-test","-hall","-screen","-pace"):
         rate,*times = struct.unpack(f"<{n+1}I",(work/"timing.bin").read_bytes())
         ordered = sorted(times)
         check(0 < sum(times) <= us and min(times)>0, "Ungültige Bildzeiten")
@@ -130,6 +138,7 @@ def verify_run(work, flag):
 
 def main():
     endurance.self_test()
+    floor.self_test()
     raw, parts = measure()
     print("Bild / Welt / Ton / Gegner / Rest", *parts.values())
     print(f"PE32  {len(raw):,} / {LIMIT:,} B  {hashlib.sha256(raw).hexdigest()[:16]}",flush=True)

@@ -3,6 +3,7 @@
 .data
 poseName db "motion.bin",0
 boxName db "walls.bin",0
+gridName db "grid.bin",0
 resultsName db "totals.bin",0
 align 4
 edgeRoute label dword
@@ -40,6 +41,18 @@ edgeRoute label dword
     stepInput 1600,0,0,0,lostName
     stepInput 2,ENTER_KEY,0,0,resetName
     dd 0
+cornerRoute label dword
+    ; Hide between a tiled pier and the east wall, then make noise.
+    stepInput 58,0,0,0,titleName
+    stepInput 1,ENTER_KEY
+    stepInput 20,0,0,0,standName
+    stepInput 70,8,0,0,walkName
+    stepInput 82,1,0,0,closeName
+    stepInput 3490,0,-1337,0,nearName
+    stepInput 1,WHISTLE_KEY
+    stepInput 2550,0,0,0,lostName
+    stepInput 2,RESTART_KEY,0,0,resetName
+    dd 0
 series label dword
     repeat 5
         dd offset finishRoute,offset lossRoute,offset journeyRoute,offset edgeRoute
@@ -76,6 +89,10 @@ SeriesLength proc uses esi ebx
 SeriesLength endp
 
 BeginAudit proc uses ebx
+    invoke OpenOutput,addr gridName
+    mov ebx,eax
+    invoke OutputBytes,ebx,offset grid,CELLS
+    invoke CloseHandle,ebx
     invoke OpenOutput,addr boxName
     mov ebx,eax
     imul eax,numBoxes,B_SIZE

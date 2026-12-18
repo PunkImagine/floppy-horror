@@ -1,0 +1,107 @@
+"""Flood integer centimetres in horizontal runs, independently of the AI grid."""
+from collections import defaultdict
+from math import isqrt
+
+from endurance import rectangles, in_baths, START
+from measure import check, must_fail
+
+
+def flood(walls, radius, start):
+    # Include the exterior. A missing section of wall must not turn into a
+    # successful containment test just because the scan stopped at the door.
+    blocked = defaultdict(list)
+    for x0, y0, x1, y1 in walls:
+        for y in range(int(y0)-radius+1, int(y1)+radius):
+            dy = max(int(y0)-y, y-int(y1), 0)
+            dx = isqrt(radius*radius-1-dy*dy)
+            blocked[y].append((int(x0)-dx, int(x1)+dx))
+    west, east = min(int(b[0]) for b in walls)-radius-1, max(int(b[2]) for b in walls)+radius+1
+    graph = defaultdict(list)
+    seed = None
+    previous = []
+    for y in range(min(blocked)-1, max(blocked)+2):
+        x = west
+        current = []
+        for left, right in sorted(blocked[y])+[(east+1, east+1)]:
+            if left > x:
+                node = (y, x, left-1)
+                current.append(node)
+                if y == start[1] and x <= start[0] < left:
+                    seed = node
+                for other in previous:
+                    if other[2] >= x and other[1] < left:
+                        graph[other].append(node)
+                        graph[node].append(other)
+            x = max(x, right+1)
+        previous = current
+    check(seed, "Start liegt im Hindernis")
+    pending = [seed]
+    visited = {seed}
+    for node in pending:
+        for other in graph[node]:
+            if other not in visited:
+                visited.add(other)
+                pending.append(other)
+    return visited
+
+
+def contained(spans, inside):
+    for y, left, right in spans:
+        check(inside(left, y) and inside(right, y), f"Außenbereich über Zeile {y} erreichbar")
+
+
+def navigation(grid, spans):
+    free = {(i % 256 * 20 - 2490, i // 256 * 20 - 390) for i, v in enumerate(grid) if not v}
+    pending = [(-210, 2730)]
+    check(pending[0] in free, "Start des Bademeisters nicht begehbar")
+    connected = set(pending)
+    for x, y in pending:
+        for cell in ((x+20, y), (x, y+20), (x-20, y), (x, y-20)):
+            if cell in free and cell not in connected:
+                connected.add(cell)
+                pending.append(cell)
+    check(connected == {p for p in free if in_baths(*p)}, "Unterbrochenes Wegenetz")
+    # Include both roundings at ties. The game checks the centre first,
+    # then its four direct and four diagonal neighbours, in that order.
+    targets = set()
+    for y, left, right in spans:
+        for gy in range((y-1)//20*20+10, y//20*20+11, 20):
+            targets.update((gx, gy) for gx in range((left-1)//20*20+10, right//20*20+11, 20))
+    for x, y in targets:
+        for dx, dy in ((0,0), (20,0), (0,20), (-20,0), (0,-20),
+                       (20,20), (-20,20), (-20,-20), (20,-20)):
+            node = (x+dx, y+dy)
+            if node in free:
+                check(node in connected, "Ziel außerhalb des Wegenetzes")
+                break
+        else:
+            raise ValueError(f"Kein Wegpunkt bei {x}, {y}")
+    return len(connected), len(targets)
+
+
+def self_test():
+    box = [(-6, -6, -5, 6), (5, -6, 6, 6), (-5, -6, 5, -5), (-5, 5, 5, 6)]
+    spans = flood(box, 2, (0, 0))
+    check(spans == {(y, -3, 3) for y in range(-3, 4)}, "Fehler im Prüfraum")
+    inside = lambda x, y: abs(x) <= 5 and abs(y) <= 5
+    contained(spans, inside)
+    must_fail(lambda bad: contained(bad, inside), flood(box[:-1], 2, (0, 0)))
+    grid = bytearray([1])*(256*270)
+    grid[156*256+114] = 0
+    navigation(grid, [(2730, -210, -210)])
+    must_fail(lambda sample: navigation(grid, sample), [(2730, -150, -150)])
+
+
+def inspect(work):
+    walls = list(rectangles((work/"walls.bin").read_bytes()))
+    for radius, start in ((24, START), (18, (-219, 2738))):
+        spans = flood(walls, radius, start)
+        contained(spans, in_baths)
+        for x, y in (START, (-1780, 2850), (2140, 1726), (0, 4580), (-2200, 1260), (0, 1070)):
+            check(any(row == y and left <= x <= right for row, left, right in spans),
+                  f"Ziel {x}, {y} vom Start nicht erreichbar")
+        n = sum(right-left+1 for _, left, right in spans)
+        print(f"Radius {radius} cm, {n} verbundene Zentimeterpunkte, alle innerhalb des Bads")
+        if radius == 24:
+            nodes, targets = navigation((work/"grid.bin").read_bytes(), spans)
+            print(f"{nodes} verbundene Wegpunkte im Bad für {targets} Zielzellen")

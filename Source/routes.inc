@@ -174,25 +174,31 @@ journeyRoute label dword
     stepInput 145,33,0,0,0
     stepInput 82,1,0,0,0
     stepInput 169,1,668,0,0
-    stepInput 241,1,-668,0,0
+    ; The attendant is coming down the same side of the pool. Freeze it
+    ; before contact, sidestep along the columns, then regain the lane.
+    stepInput 126,1,-668,0,0
+    stepInput 1,WHISTLE_KEY
+    stepInput 20,8
+    stepInput 115,1
     stepInput 157,33,0,0,0
+    stepInput 20,4
     stepInput 55,33,-668,0,0
     stepInput 277,1,0,0,0
-    stepInput 1,1024,0,0,0
     stepInput 35,1,-669,0,0
     stepInput 167,1,669,0,0
     stepInput 66,1,-669,0,0
     stepInput 137,1,669,0,0
     stepInput 97,1,668,0,aName
     stepInput 72,16,0,0,spinAName
-    stepInput 60,16,0,0,doneAName
+    stepInput 1,USE_KEY or WHISTLE_KEY
+    stepInput 59,16,0,0,doneAName
     stepInput 59,33,1337,0,0
     stepInput 47,33,-2005,0,0
     stepInput 180,33,2005,0,0
     stepInput 33,1,0,0,0
     stepInput 210,1,-669,0,0
     stepInput 72,1,669,0,0
-    stepInput 1,1024,-669,0,0
+    stepInput 1,0,-669,0,0
     stepInput 363,1,0,0,0
     stepInput 175,33,669,0,0
     stepInput 30,1,0,0,exitName
@@ -273,6 +279,9 @@ SelectRoute proc
         mov sampleOnly,1
     .elseif mode == 'b'
         mov eax,offset edgeRoute
+        mov sampleOnly,1
+    .elseif mode == 'c'
+        mov eax,offset cornerRoute
         mov sampleOnly,1
     .elseif mode == 'w'
         mov eax,offset westRoute

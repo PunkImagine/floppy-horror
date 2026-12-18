@@ -1,12 +1,12 @@
 ; Walkability is derived from the collision geometry. Flooding from a goal
 ; supplies a path even around the pool, behind the lockers or between tanks.
-GRID_ROWS equ 216
+GRID_ROWS equ 270
 CELLS equ GRID_ROWS*256
 .data
 align 16
-gridBase real4 -2500.0,-400.0,0.0,0.0
-gridSize real4 4 dup(25.0)
-gridRadius real4 31.0
+gridBase real4 -2490.0,-390.0,0.0,0.0
+gridSize real4 4 dup(20.0)
+gridRadius real4 4 dup(24.0)
 sightHeight real4 135.0
 align 16
 hunterMargin real4 4 dup(19.0)
@@ -34,30 +34,55 @@ CellPosition proc
     ret
 CellPosition endp
 
+; A square around each centre keeps the full link between neighbouring
+; cells clear, including the corners of thin partitions and locker doors.
+CellBlocked proc uses esi
+    movaps xmm1,xmm0
+    subps xmm1,gridRadius
+    addps xmm0,gridRadius
+    mov esi,offset boxes
+    mov ecx,numBoxes
+    .while ecx
+        .if dword ptr [esi+B_ATTR] & SOLID
+            movaps xmm2,[esi+B_MIN]
+            movaps xmm3,xmm1
+            cmpltps xmm2,xmm0
+            cmpltps xmm3,[esi+B_MAX]
+            andps xmm2,xmm3
+            movmskps eax,xmm2
+            and eax,3
+            .if eax == 3
+                stc
+                ret
+            .endif
+        .endif
+        add esi,B_SIZE
+        dec ecx
+    .endw
+    clc
+    ret
+CellBlocked endp
+
 BakeGrid proc uses ebx esi edi
     mov edi,offset grid
     mov eax,1010101h
     mov ecx,CELLS/4
     rep stosd
-    push bodyR
-    mov eax,gridRadius
-    mov bodyR,eax
     mov ebx,256
     .repeat
         mov eax,ebx
         cmp al,1
         jb edgeCell
-        cmp al,199
+        cmp al,249
         ja edgeCell
         call CellPosition
-        call Blocked
+        call CellBlocked
         jc edgeCell
         mov grid[ebx],0
         inc mapFree
     edgeCell:
         inc ebx
     .until ebx >= CELLS-256
-    pop bodyR
     ret
 BakeGrid endp
 

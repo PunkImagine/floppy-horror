@@ -51,7 +51,7 @@ def clearance(bins, point, radius):
 
 def confirm_sequence(rounds, flag):
     expected = {"-finish": ROUND[:1], "-loss": ROUND[1:2], "-journey": ROUND[2:3],
-                "-bounds": ROUND[3:], "-marathon": ROUND*5}
+                "-bounds": ROUND[3:], "-corner": ROUND[3:], "-marathon": ROUND*5}
     check(rounds == expected.get(flag, []), f"Unerwartete Spielenden oder Ventilfolge in {flag}")
 
 
@@ -77,7 +77,9 @@ def audit(work, flag, path, game):
     counts = TOTALS.unpack((work/"totals.bin").read_bytes())
     ticks, faults, first, stall, failures, steps, events, wins, losses, resets, whistles, turns, overflow, drops, free, lux = counts
     check(ticks == path[-1][0] and not (faults or first or stall or failures), "Kollision oder Wegsuche")
-    check(0 < free <= 256*216 and 0 < lux <= 4*4194304, "Ungültige Welt")
+    grid = (work/"grid.bin").read_bytes()
+    check(len(grid) == 256*270 and grid.count(0) == free > 0 and 0 < lux <= 4*4194304,
+          "Ungültige Welt")
     check(not overflow and not drops, "Stimmen- oder Ausgabepuffer erschöpft")
     data = (work/"motion.bin").read_bytes()
     check(len(data) == ticks * POSE.size, "Unvollständige Bewegungsdaten")
@@ -90,7 +92,7 @@ def audit(work, flag, path, game):
         p, h = (x, y), (hx, hy)
         check(tick == i and state <= WIN and keys == path[segment][1], f"Eingabe bei Schritt {i}")
         check(stamina <= 300 and stun <= 224 and not errors and hunt <= 2
-              and seen <= 1 and heard <= 1 and node < 256*216, f"Zustand bei Schritt {i}")
+              and seen <= 1 and heard <= 1 and node < 256*270, f"Zustand bei Schritt {i}")
         check(clearance(bins, p, 24), f"Spieler bei Schritt {i} in Wand oder außerhalb der Welt")
         check(clearance(bins, h, 18), f"Gegner bei Schritt {i} in Wand oder außerhalb der Welt")
         if old_state is not None:

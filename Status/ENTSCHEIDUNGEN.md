@@ -17,3 +17,5 @@
 - SSE2 mit FTZ und DAZ lässt ausklingende Filterzustände zu Null werden. Das vermeidet einen messbaren Einbruch bei langer Stille.
 - M4: Der alte Dauerlauf in `Build/20261218-020105-324008` kam nur auf 15 Neustarts. R im Versteck hatte keine Wirkung. Die Randroute verlässt nun die Ecke und pfeift. Der Prüfer verlangt alle 20 Spielenden in Reihenfolge und kontrolliert beide Figuren je Schritt.
 - M4: Zusätzliche Kollisionskörper schützen die Rohre, Kesselarmaturen und Rettungsringe. Abstand zur Steigleitung im Eingang vorher 2,34 cm (`Build/20261218-081312-450138`), danach 36,60 cm (`Build/20261218-081417-413649`).
+- Im alten 25-cm-Raster fehlten Ziele am Pfeiler und in den Kabinen. `-corner` belegte 1.047 Suchfehler (`Build/20261218-081828-660282`). 20 cm Zellweite und 24 cm quadratischer Freiraum verbinden auch die Nischen. Der erste Nachtest endete vor dem Zugriff (`20261218-082028-951798`).
+- Das neue Raster bringt den Gegner auf dem Umweg früher ans Becken. Nach zwei Niederlagen (`20261218-082100-092571`, `20261218-082157-553951`) weicht die Prüffigur seitlich aus und pfeift beim Drehen von A. Die Spielregeln bleiben gleich.

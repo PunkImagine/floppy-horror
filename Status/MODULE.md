@@ -34,6 +34,7 @@
 - `routes.inc` – Eingabefolgen und Wegprotokoll.
 - `endurance.inc` – Randroute, verkettete Runden und Bewegungsdaten pro Spielschritt.
 - `Tests/endurance.py` – unabhängige Prüfung der Positionen, Spielenden und Neustarts.
+- `Tests/floor.py` – Erreichbarkeit auf dem Zentimeterraster, Abgleich mit dem tatsächlichen Wegenetz.
 - `Tests/measure.py` – PE-Prüfer, Bereichsgrößen und Gegenproben.
 - `mixer.inc` – Klangsteuerung.
 - `voices.inc` – Oszillatoren, Hüllkurven und Rauschfilter.

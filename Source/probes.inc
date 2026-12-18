@@ -1,7 +1,7 @@
 include routes.inc
 .data
 allowedFlags db "-test",0,"-hall",0,"-screen",0,"-pace",0,"-west",0,"-east",0,"-north",0
-             db "-loss",0,"-finish",0,"-journey",0,"-bounds",0,"-marathon",0,0
+             db "-loss",0,"-finish",0,"-journey",0,"-bounds",0,"-corner",0,"-marathon",0,0
 rateName db "timing.bin",0
 soundName db "sound.wav",0
 statName db "stats.bin",0
@@ -101,7 +101,7 @@ RunProbe proc
     mov statAudio,eax
     call SelectRoute
     call BeginAudit
-    .if mode != 'l' && mode != 'f' && mode != 'j' && mode != 'm' && mode != 'b'
+    .if !sampleOnly || mode == 'w' || mode == 'e' || mode == 'n'
         mov actions,ENTER_KEY
         call UpdateWorld
         mov actions,0
