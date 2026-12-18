@@ -2,8 +2,8 @@
 
 **Auftrag 1B · E1 in Arbeit.** Originale gesichert. Tastaturmenüs, Lampe, Verstecke, Verfolgung und drei wechselnde Schreckmomente eingebaut. 107.008 Bytes, davon 92.672 ohne Prüfungen. Ziel sind mindestens 1.384.781 Bytes ohne Prüfschalter und höchstens 1.457.664 Bytes insgesamt.
 
-1. Bedienprobe mit echten Eingaben vorbereiten. Der erste Lauf steht noch aus.
-2. Vollbild und Bedienung prüfen, sobald der Rechner frei ist. `Tests/live.py` liest die Freigabe über die Standardeingabe.
+1. 26 Vorproben der Wegwahl erfolgreich. Echte Bedienprobe ausstehend.
+2. Sobald frei, Vollbild und Bedienung prüfen. Ausgabe der Anwesenheitsabfrage unmittelbar an `python -B Tests/live.py full` übergeben. Das Programm akzeptiert nur `frei`.
 3. E1 abschließen, E2 planen, dann den ersten neuen Teil ganz bauen und prüfen.
 
 Auftrag 1 ist abgeschlossen (Commit `b802985`, Marke `v1-95kb`). Seine Tabellen und Schlussbilanz stehen in `Status\AUFTRAG_1_BILANZ.md`.

@@ -237,6 +237,16 @@ class Game:
         self.send()
         self.for_ticks(2)
 
+    def exit_key(self,key):
+        check(not self.held,"Beim Beenden sind noch Tasten gedrückt")
+        t = millis()
+        pair = (Input*2)(packet(key,True,t),packet(key,False,t))
+        self.guard()
+        check(send(2,pair,c.sizeof(Input))==2,"Fehlende Taste zum Beenden")
+        print(clock()-self.start,self.s.serial,0,0,key,file=self.sent,flush=True)
+        check(self.proc.wait(timeout=3)==0,"Fehler beim Schließen")
+        self.log(key,"beendet")
+
     def mark(self,note):
         s=self.s
         self.log(note,"Bild",s.serial,"Takt",s.time,"Zustand",s.state,"Position",round(s.x),round(s.y),
@@ -334,13 +344,13 @@ class Game:
         check(not self.s.hide,"Versteck nicht verlassen")
 
     def baths(self):
-        self.walk(38,1078)
+        self.walk(38,1078,"shift" if self.s.time>90 else "")
         self.tap("f")
         self.along((-1284,1078),(-1284,1350),(-1724,1350))
         self.tap("tab")
         self.along((-2050,1350),(-2050,2510),(-1778,2510),(-1778,2860))
         self.turn(0,0,"click")
-        self.walk(-1785,2390,"shift")
+        self.walk(-1778,2480,"shift")
         self.hide(3,642)
         self.along((-1285,2491,"ctrl"),(-1285,2774,"ctrl"),(-655,2774),(-300,2885),
                    (300,2885),(655,2774),(1800,2740),(1800,1726),(2144,1726))
@@ -404,9 +414,7 @@ class Game:
         if mode!="route":
             self.lose()
         self.finish_measurement(first,self.s.serial)
-        self.send("esc")
-        check(self.proc.wait(timeout=3)==0,"Fehler beim Schließen")
-        self.log("Esc beendet")
+        self.exit_key("esc")
 
     def stop(self):
         if self.proc and self.owned():
