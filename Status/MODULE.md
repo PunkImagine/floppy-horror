@@ -33,3 +33,7 @@
 - `display.inc` – Spielfenster, Eingabe, Vollbild und Präsentation.
 - `routes.inc` – Eingabefolgen und Wegprotokoll.
 - `Tests/measure.py` – PE-Prüfer, Bereichsgrößen und Gegenproben.
+- `mixer.inc` – Entwurf der Klangsteuerung für M2.
+- `voices.inc` – Oszillatoren, Hüllkurven und Rauschfilter.
+- `reverb.inc` – Hall mit vier gekoppelten Verzögerungen.
+- `acoustics.inc` – ortsbezogene Geräusche, Grundton und Gefahr.

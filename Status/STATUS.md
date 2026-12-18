@@ -4,4 +4,4 @@ M1 läuft. Eingang, Becken, Umkleiden, Duschen und Filteranlage wurden aus Augen
 
 1. Nach Freigabe durch den Dienst den aktuellen Build samt Messung prüfen.
 2. Sichtbares Vollbild bei freiem Rechner vermessen, aktuellen Ton hören.
-3. M1 abschließen und M2-Ton ausarbeiten.
+3. M1 abschließen, M2 anschließen und hören. `mixer.inc` samt Teilmodulen ist schon mit MASM übersetzt, noch ohne Lauf. Im Einstieg dazu nach M1 `sound.inc` ersetzen.
