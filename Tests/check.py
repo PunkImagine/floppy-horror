@@ -36,7 +36,10 @@ def verify_path(rows, flag):
         x,y = WINGS[flag]
         check(abs(rows[-1][2]-x)<5 and abs(rows[-1][3]-y)<5, "Ziel im Seitenflügel verfehlt")
     if flag in {"-hall","-screen"}:
-        check(rows[-1][4] > 0 and rows[-1][2] <= 330 and rows[-1][3] > 920, "Kollision an der Bank fehlt")
+        x,y,hits = rows[-1][2:5]
+        # Nearest point on the corner of the bench. Logs round to centimetres.
+        gap = (max(0,351-x)**2 + max(0,y-910)**2)**0.5
+        check(hits > 0 and 23 <= gap <= 28 and 920 <= y < 934, "Kollision an der Bank fehlt")
     check(any(r[2:4] != rows[0][2:4] for r in rows), "Keine Bewegung")
 
 
@@ -59,6 +62,9 @@ def verify_run(work, flag):
     path = list(struct.iter_unpack("<8i",(work/"path.bin").read_bytes()))
     print(" | ".join(f"{r[0]} ({r[2]},{r[3]})/{r[5]}°" for r in path))
     verify_path(path, flag)
+    if flag in {"-hall","-screen"}:
+        inside = path[:-1] + [(path[-1][0],8,410,905,28,90,4,0)]
+        must_fail(lambda bad: verify_path(bad,flag),inside)
     must_fail(lambda bad: verify_path(bad,flag),path+path[:1])
     verify_sound(work/"sound.wav",path[-1][0])
     must_fail(lambda ticks: verify_sound(work/"sound.wav",ticks),path[-1][0]+1)
