@@ -55,6 +55,20 @@ cornerRoute label dword
     stepInput 2550,0,0,0,lostName
     stepInput 2,RESTART_KEY,0,0,resetName
     dd 0
+diveRoute label dword
+    ; Reach the dormant attendant's position before the lights go out.
+    stepInput 58,0,0,0,titleName
+    stepInput 1,ENTER_KEY
+    stepInput 325,1,0,0,standName
+    stepInput 193,4,0,0,walkName
+    stepInput 458,1,0,0,closeName
+    stepInput 123,8
+    stepInput 350,0,0,0,roomName
+    stepInput 1,0
+    stepInput 166,0,616,0,chaseName
+    stepInput 620,0,0,0,lostName
+    stepInput 2,RESTART_KEY,0,0,resetName
+    dd 0
 series label dword
     repeat 5
         dd offset finishRoute,offset lossRoute,offset journeyRoute,offset edgeRoute

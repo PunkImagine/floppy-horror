@@ -1,8 +1,8 @@
 # Floppy Horror · Auftrag 1 · Assembly
 
-M4 in der Schlussprüfung. Alle zwölf Wege von `build.bat --all` bestanden. Die EXE mit 94.720 Bytes und das zurückgelesene Abbild liegen in `Release`. Sichtbare Messung der Schlussfassung noch offen.
+M4 in der Schlussprüfung. Die zwölf Wege aus `a5193e2` bestanden. Der neue Weg `-dive` prüft das Erscheinen am Sprungturm. EXE jetzt 95.232 Bytes. Nachweise der Tabelle bis zur Wiederholung noch aus `a5193e2`.
 
-1. Verfolgung abseits der festen Wege auf Grenzfälle prüfen.
+1. Verfolgung abseits der festen Wege prüfen und alle 13 Wege wiederholen.
 2. Beim freien Rechner das Vollbild mit `python -B Tests/check.py -pace` messen.
 3. Endstand und Schlussbilanz lokal sichern. Kein Folgeauftrag.
 

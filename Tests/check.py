@@ -12,10 +12,10 @@ import floor
 from measure import PROJECT, EXE, LIMIT, measure, must_fail, check
 
 HALL = {"-hall", "-screen", "-pace", "-vsync"}
-STORIES = {"-finish", "-journey", "-loss", "-bounds", "-corner"}
+STORIES = {"-finish", "-journey", "-loss", "-bounds", "-corner", "-dive"}
 WINGS = {"-west": (-1776,2522), "-east": (1399,2313), "-north": (631,3847)}
 ROUTES = HALL | STORIES | set(WINGS) | {"-test", "-replay", "-marathon"}
-SUITE = ["-test", "-hall", "-west", "-east", "-north", "-corner", "-bounds",
+SUITE = ["-test", "-hall", "-west", "-east", "-north", "-corner", "-dive", "-bounds",
          "-loss", "-finish", "-journey", "-replay", "-marathon"]
 
 
@@ -70,6 +70,10 @@ def verify_story(rows, game, flag):
     if flag == "-corner":
         check(rows[4][2:4] == (293, 180) and states[-2] == 3, "Versteck hinter dem Pfeiler")
         return
+    if flag == "-dive":
+        check(rows[6][2:4] == (-217, 2739) and game[6][3] == 0 and game[7][3]
+              and game[7][4:6] == (219, 2738) and states[-2] == 3, "Erscheinen am Sprungturm")
+        return
     if flag == "-bounds":
         check(rows[-2][4]>1000 and states[-2]==3 and game[-1][8:10]==(0,1), "Randroute unvollständig")
         return
@@ -106,12 +110,14 @@ def verify_run(work, flag):
         names += ["title","exit","won","reset"]+[f"{s}-{v}" for v in "abc" for s in ("valve","spin","open")]
     if flag=="-loss":
         names += ["title","plan","chase","caught","lost","reset"]
-    if flag in ("-loss", "-bounds", "-corner"):
+    if flag in ("-loss", "-bounds", "-corner", "-dive"):
         names += ["grab", "sink"]
     if flag=="-bounds":
         names += ["title","near","door","basin","lost","reset"]
     if flag=="-corner":
         names += ["title","near","lost","reset"]
+    if flag=="-dive":
+        names += ["title","room","chase","lost","reset"]
     if flag=="-journey":
         names += ["locked","pressure","poster","plan","door","basin","tower"]
     captures = [(work / (name+".bmp")).read_bytes() for name in names]

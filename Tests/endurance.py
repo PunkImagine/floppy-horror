@@ -51,8 +51,15 @@ def clearance(bins, point, radius):
 
 def confirm_sequence(rounds, flag):
     expected = {"-finish": ROUND[:1], "-loss": ROUND[1:2], "-journey": ROUND[2:3],
-                "-bounds": ROUND[3:], "-corner": ROUND[3:], "-marathon": ROUND*5}
+                "-bounds": ROUND[3:], "-corner": ROUND[3:], "-dive": ROUND[3:], "-marathon": ROUND*5}
     check(rounds == expected.get(flag, []), f"Unerwartete Spielenden oder Ventilfolge in {flag}")
+
+
+def appearance(player, hunter):
+    x, y = player
+    expected_x = 219 if round(hypot(x+219, y-2738)) < 219 else -219
+    check(hunter == (expected_x, 2738) and round(hypot(x-expected_x, y-2738)) >= 219,
+          "Erscheinen zu nah an der Spielfigur oder auf der falschen Turmseite")
 
 
 def self_test():
@@ -69,6 +76,9 @@ def self_test():
     confirm_sequence(ROUND*5, "-marathon")
     must_fail(lambda seq: confirm_sequence(seq, "-marathon"), ROUND*4)
     must_fail(lambda seq: confirm_sequence(seq, "-marathon"), ROUND[::-1]*5)
+    appearance((-217.5, 2738.94), (219, 2738))
+    appearance((219, 2738), (-219, 2738))
+    must_fail(lambda h: appearance((-217.5, 2738.94), h), (-219, 2738))
 
 
 def audit(work, flag, path, game):
@@ -95,6 +105,8 @@ def audit(work, flag, path, game):
               and seen <= 1 and heard <= 1 and node < 256*270, f"Zustand bei Schritt {i}")
         check(clearance(bins, p, 24), f"Spieler bei Schritt {i} in Wand oder außerhalb der Welt")
         check(clearance(bins, h, 18), f"Gegner bei Schritt {i} in Wand oder außerhalb der Welt")
+        if hunt:
+            check(hypot(x-hx, y-hy) >= 61.999, f"Figuren überlappen sich in Schritt {i}")
         if state == GRAB:
             check(62 <= hypot(x-hx, y-hy) < 98, f"Abstand beim Zugriff in Schritt {i}")
         if old_state is not None:
@@ -104,8 +116,11 @@ def audit(work, flag, path, game):
                 restarts += old_state != TITLE
                 valves = []
             else:
-                check(hypot(x-px, y-py) <= 5.851 and hypot(hx-gx, hy-gy) <= 3.941,
-                      f"Positionssprung bei Schritt {i}")
+                check(hypot(x-px, y-py) <= 5.851, f"Positionssprung der Spielfigur bei Schritt {i}")
+                if hunt and not prior_hunt:
+                    appearance(p, h)
+                else:
+                    check(hypot(hx-gx, hy-gy) <= 3.941, f"Positionssprung des Gegners bei Schritt {i}")
                 check(age == prior_age + (old_state == PLAY), f"Spielzeit bei Schritt {i}")
                 if mask != last_mask:
                     check(mask <= 7 and mask > last_mask and (mask ^ last_mask) in (1, 2, 4)
@@ -126,7 +141,7 @@ def audit(work, flag, path, game):
                   f"Widerspruch im Wegprotokoll bei Schritt {i}")
             segment += 1
         px, py, gx, gy = x, y, hx, hy
-        prior_age, old_state, last_mask = age, state, mask
+        prior_age, old_state, last_mask, prior_hunt = age, state, mask, hunt
     confirm_sequence(rounds, flag)
     check(segment == len(path) and wins == sum(s == WIN for s, _ in rounds)
           and len(rounds) == wins + losses == resets == restarts

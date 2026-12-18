@@ -72,6 +72,12 @@ PatrolGoal proc
 PatrolGoal endp
 
 WakeHunter proc
+    ; A quick swimmer can already be at the foot of the tower. Its two
+    ; sides are 438 cm apart, so at least one is clear by 219 cm.
+    call DistanceToPlayer
+    .if eax < 219
+        xor dword ptr hunter,80000000h
+    .endif
     mov hunterState,1
     mov hunterAlert,294
     mov hintTicks,253

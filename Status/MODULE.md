@@ -32,7 +32,7 @@
 - `device.inc` – PCM-Ausgabe mit `waveOut`.
 - `display.inc` – Spielfenster, Eingabe, Vollbild und Präsentation.
 - `routes.inc` – Eingabefolgen und Wegprotokoll.
-- `endurance.inc` – Randroute, verkettete Runden und Bewegungsdaten pro Spielschritt.
+- `endurance.inc` – Rand-, Pfeiler- und Turmroute, verkettete Runden und Bewegungsdaten pro Spielschritt.
 - `Tests/endurance.py` – unabhängige Prüfung der Positionen, Spielenden und Neustarts.
 - `Tests/floor.py` – Erreichbarkeit auf dem Zentimeterraster, Abgleich mit dem tatsächlichen Wegenetz.
 - `Tests/floppy.py` – reproduzierbares FAT12-Abbild und Gegenproben vom Teilsektor bis zur vollen Diskette.

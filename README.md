@@ -4,7 +4,7 @@ The clock at Stadtbad Ost has stopped at 03:15. You hear a whistle from the far 
 
 ![The original title screen, with the attendant at the edge of the diving pool](Docs/Title.png)
 
-Floppy Horror is a short first-person horror game for Windows 11, written in 32-bit x86 assembly. The entire game fits in **94,720 bytes**. Even the title image above is larger than the executable that draws it.
+Floppy Horror is a short first-person horror game for Windows 11, written in 32-bit x86 assembly. The entire game fits in **95,232 bytes**. Even the title image above is larger than the executable that draws it.
 
 ## Play
 
@@ -34,7 +34,7 @@ The attendant can hear running from farther away than walking. Use a second door
 
 [FloppyHorror.img](Release/FloppyHorror.img) is a 1,474,560-byte FAT12 **data disk**. Open it with a FAT-capable archive reader to extract the same executable. Its short name is `FLOPPY~1.EXE`. You can play directly from the standalone EXE without a disk drive, emulator or installer.
 
-Of the 2,880 sectors, 33 hold the boot sector, two allocation tables and the root directory. The limit is **2,847 × 512 = 1,457,664 bytes**. The game occupies 185 sectors, leaving 2,662 free. It uses more memory at runtime for generated textures, lighting, geometry and audio buffers.
+Of the 2,880 sectors, 33 hold the boot sector, two allocation tables and the root directory. The limit is **2,847 × 512 = 1,457,664 bytes**. The game occupies 186 sectors, leaving 2,661 free. It uses more memory at runtime for generated textures, lighting, geometry and audio buffers.
 
 The project rules require one unpacked PE32 executable, original assembly code and Windows system libraries only. There is no C runtime, network access or external game data. The diagnostic routes count toward the same size limit.
 
@@ -72,6 +72,7 @@ python -B Tests\check.py -journey -replay
 | `-hall` | Pool, diving tower and bench contact, with every frame rendered |
 | `-west`, `-east`, `-north` | Changing rooms, showers and filter plant |
 | `-corner`, `-bounds` | Hiding behind a pillar, sliding along walls, sprinting into a grab |
+| `-dive` | Reaching the diving tower early and watching the attendant approach from the other side |
 | `-loss` | Chase, grab, drowning and restart |
 | `-finish`, `-journey` | Two escapes with different valve orders and a restart |
 | `-replay` | Every frame of the longer escape. Pair it with `-journey` to compare images, sound and game state. |
