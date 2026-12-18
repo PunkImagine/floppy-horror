@@ -11,6 +11,9 @@ TOTALS = Struct("<16I")
 TITLE, PLAY, GRAB, LOSS, WIN = range(5)
 START = (38, -119)
 ROUND = [(WIN, (2, 3, 7)), (LOSS, ()), (WIN, (2, 6, 7)), (LOSS, ())]
+OTHER_ORDERS = [(WIN, (1, 3, 7)), (LOSS, ()), (WIN, (1, 5, 7)), (LOSS, ()),
+                (WIN, (4, 5, 7)), (LOSS, ()), (WIN, (4, 6, 7)), (LOSS, ())]
+MARATHON = ROUND + OTHER_ORDERS + ROUND*2
 
 
 def rectangles(raw):
@@ -51,7 +54,7 @@ def clearance(bins, point, radius):
 
 def confirm_sequence(rounds, flag):
     expected = {"-finish": ROUND[:1], "-loss": ROUND[1:2], "-journey": ROUND[2:3],
-                "-bounds": ROUND[3:], "-corner": ROUND[3:], "-dive": ROUND[3:], "-marathon": ROUND*5}
+                "-bounds": ROUND[3:], "-corner": ROUND[3:], "-dive": ROUND[3:], "-marathon": MARATHON}
     check(rounds == expected.get(flag, []), f"Unerwartete Spielenden oder Ventilfolge in {flag}")
 
 
@@ -62,7 +65,28 @@ def appearance(player, hunter):
           "Erscheinen zu nah an der Spielfigur oder auf der falschen Turmseite")
 
 
+def breath_after(energy, locked, keys, age):
+    # Recovery follows the current round, including after an odd-length run.
+    walking = (keys & 3) in (1, 2) or (keys & 12) in (4, 8)
+    if energy >= 95:
+        locked = False
+    if walking and keys & 32 and not locked and energy:
+        return energy-1, energy == 1
+    return min(300, energy + int(age % 2 == 0)), locked
+
+
+def verify_breath(previous, locked, keys, age, measured):
+    expected, locked = breath_after(previous, locked, keys, age)
+    check(expected == measured, f"Ausdauer bei Rundenschritt {age}: {measured} statt {expected}")
+    return locked
+
+
 def self_test():
+    check(verify_breath(1, False, 33, 1, 0), "Laufsperre fehlt")
+    check(verify_breath(93, True, 33, 2, 94), "Erholung fehlt")
+    check(not verify_breath(95, True, 33, 3, 94), "Sprint bleibt gesperrt")
+    check(not verify_breath(96, False, 1, 235, 96), "Erholung verschoben")
+    must_fail(lambda n: verify_breath(96, False, 1, 235, n), 97)
     bins = index_boxes([(0, 0, 80, 100)])
 
     def player(point):
@@ -73,9 +97,10 @@ def self_test():
     check(clearance(bins, (-18, 30), 18), "Gegnerradius")
     for point in [(-23.99, 50), (-18, -15), (10, 10), (2000, 0), (float("nan"), 0)]:
         must_fail(player, point)
-    confirm_sequence(ROUND*5, "-marathon")
-    must_fail(lambda seq: confirm_sequence(seq, "-marathon"), ROUND*4)
-    must_fail(lambda seq: confirm_sequence(seq, "-marathon"), ROUND[::-1]*5)
+    confirm_sequence(MARATHON, "-marathon")
+    must_fail(lambda seq: confirm_sequence(seq, "-marathon"), ROUND*5)
+    must_fail(lambda seq: confirm_sequence(seq, "-marathon"), MARATHON[:-1])
+    must_fail(lambda seq: confirm_sequence(seq, "-marathon"), MARATHON[::-1])
     appearance((-217.5, 2738.94), (219, 2738))
     appearance((219, 2738), (-219, 2738))
     must_fail(lambda h: appearance((-217.5, 2738.94), h), (-219, 2738))
@@ -95,6 +120,7 @@ def audit(work, flag, path, game):
     check(len(data) == ticks * POSE.size, "Unvollständige Bewegungsdaten")
     segment = 0
     old_state = None
+    locked = False
     last_mask = restarts = openings = pursuit_ticks = 0
     rounds, valves = [], []
     for i, record in enumerate(POSE.iter_unpack(data), 1):
@@ -115,6 +141,7 @@ def audit(work, flag, path, game):
                       and p == START and stamina == 300 and h == (-219, 2738), f"Start bei Schritt {i}")
                 restarts += old_state != TITLE
                 valves = []
+                locked = False
             else:
                 check(hypot(x-px, y-py) <= 5.851, f"Positionssprung der Spielfigur bei Schritt {i}")
                 if hunt and not prior_hunt:
@@ -122,6 +149,8 @@ def audit(work, flag, path, game):
                 else:
                     check(hypot(hx-gx, hy-gy) <= 3.941, f"Positionssprung des Gegners bei Schritt {i}")
                 check(age == prior_age + (old_state == PLAY), f"Spielzeit bei Schritt {i}")
+                if old_state == PLAY:
+                    locked = verify_breath(prior_stamina, locked, keys, age, stamina)
                 if mask != last_mask:
                     check(mask <= 7 and mask > last_mask and (mask ^ last_mask) in (1, 2, 4)
                           and keys & 16 and state == PLAY, f"Ventil bei Schritt {i}")
@@ -141,6 +170,7 @@ def audit(work, flag, path, game):
                   f"Widerspruch im Wegprotokoll bei Schritt {i}")
             segment += 1
         px, py, gx, gy = x, y, hx, hy
+        prior_stamina = stamina
         prior_age, old_state, last_mask, prior_hunt = age, state, mask, hunt
     confirm_sequence(rounds, flag)
     check(segment == len(path) and wins == sum(s == WIN for s, _ in rounds)
@@ -150,6 +180,8 @@ def audit(work, flag, path, game):
     if rounds:
         check(steps and events and pursuit_ticks, "Kein aktiver Gegner")
     if flag == "-marathon":
+        check(len({order for state, order in rounds if state == WIN}) == 6,
+              "Die sechs Ventilfolgen fehlen im Dauerlauf")
         check(ticks >= 40*3600 and whistles >= 5 and path[-1][4] >= 5000,
               "Dauerlauf ohne ausreichende Spielzeit, Pfeife oder Wandkontakte")
     print(f"{ticks} Positionen pro Figur, {len(walls)} Hindernisse, {pursuit_ticks} Schritte Verfolgung, "

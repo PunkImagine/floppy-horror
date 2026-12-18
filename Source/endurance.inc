@@ -69,8 +69,12 @@ diveRoute label dword
     stepInput 620,0,0,0,lostName
     stepInput 2,RESTART_KEY,0,0,resetName
     dd 0
+include orders.inc
 series label dword
-    repeat 5
+    dd offset finishRoute,offset lossRoute,offset journeyRoute,offset edgeRoute
+    dd offset routeABC,offset lossRoute,offset routeACB,offset edgeRoute
+    dd offset routeCAB,offset lossRoute,offset routeCBA,offset edgeRoute
+    repeat 2
         dd offset finishRoute,offset lossRoute,offset journeyRoute,offset edgeRoute
     endm
     dd 0
@@ -93,9 +97,10 @@ SeriesLength proc uses esi ebx
     xor edx,edx
     .while dword ptr [esi]
         mov ebx,[esi]
-        .while dword ptr [ebx]
-            add edx,[ebx]
-            add ebx,20
+        .while word ptr [ebx]
+            movzx eax,word ptr [ebx]
+            add edx,eax
+            add ebx,INPUT_BYTES
         .endw
         add esi,4
     .endw

@@ -133,7 +133,8 @@ MovePlayer proc uses ebx
             movss xmm5,quietRate
             mulss xmm4,half
         .endif
-        .if stamina < 300 && (tick & 1)
+        ; The same sprint must last equally long after any title or restart.
+        .if stamina < 300 && !(playTicks & 1)
             inc stamina
         .endif
     .endif

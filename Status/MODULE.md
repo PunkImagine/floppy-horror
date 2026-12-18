@@ -33,6 +33,7 @@
 - `display.inc` – Spielfenster, Eingabe, Vollbild und Präsentation.
 - `routes.inc` – Eingabefolgen und Wegprotokoll.
 - `endurance.inc` – Rand-, Pfeiler- und Turmroute, verkettete Runden und Bewegungsdaten pro Spielschritt.
+- `orders.inc` – Eingabefolgen für die vier weiteren Ventilreihenfolgen im Dauerlauf.
 - `Tests/endurance.py` – unabhängige Prüfung der Positionen, Spielenden und Neustarts.
 - `Tests/floor.py` – Erreichbarkeit auf dem Zentimeterraster, Abgleich mit dem tatsächlichen Wegenetz.
 - `Tests/floppy.py` – reproduzierbares FAT12-Abbild und Gegenproben vom Teilsektor bis zur vollen Diskette.

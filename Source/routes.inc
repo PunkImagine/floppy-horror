@@ -1,8 +1,11 @@
 ; Input scripts. Each entry applies the same mouse counts and action bits
 ; as the live game, then holds those keys for the specified simulation ticks.
 .data
+; Unsigned duration and key mask, signed mouse deltas, optional BMP name.
+INPUT_BYTES equ 12
 stepInput macro holdTicks,buttons,horizontal:=<0>,vertical:=<0>,capture:=<0>
-    dd holdTicks,buttons,horizontal,vertical,capture
+    dw holdTicks,buttons,horizontal,vertical
+    dd capture
 endm
 backName db "pressure.bmp",0
 lockedName db "locked.bmp",0
@@ -304,9 +307,10 @@ SelectRoute proc
     .endif
     mov route,eax
     xor edx,edx
-    .while dword ptr [eax]
-        add edx,[eax]
-        add eax,20
+    .while word ptr [eax]
+        movzx ecx,word ptr [eax]
+        add edx,ecx
+        add eax,INPUT_BYTES
     .endw
     mov routeTicks,edx
     .if mode == 'm'
@@ -322,7 +326,7 @@ SelectRoute endp
 ReadEntry proc
     .if !entryTicks
         mov ecx,route
-        .if mode == 'm' && !dword ptr [ecx]
+        .if mode == 'm' && !word ptr [ecx]
             mov eax,seriesIndex
             cmp eax,seriesEnd
             jae Fatal
@@ -330,20 +334,20 @@ ReadEntry proc
             mov route,ecx
             add seriesIndex,4
         .endif
-        mov eax,[ecx]
+        movzx eax,word ptr [ecx]
         mov entryTicks,eax
-        mov eax,[ecx+4]
+        movzx eax,word ptr [ecx+2]
         mov actions,eax
-        mov eax,[ecx+8]
+        movsx eax,word ptr [ecx+4]
         mov lookDX,eax
-        mov eax,[ecx+12]
+        movsx eax,word ptr [ecx+6]
         mov lookDY,eax
-        mov eax,[ecx+16]
+        mov eax,[ecx+8]
         mov entryFile,eax
         .if mode == 'm' && seriesIndex != offset series+4
             mov entryFile,0
         .endif
-        add route,20
+        add route,INPUT_BYTES
     .endif
     dec entryTicks
     ret
