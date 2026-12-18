@@ -2,10 +2,14 @@ include routes.inc
 .data
 allowedFlags db "-test",0,"-hall",0,"-screen",0,"-pace",0,"-vsync",0,"-west",0,"-east",0,"-north",0,"-replay",0
              db "-loss",0,"-finish",0,"-journey",0,"-bounds",0,"-corner",0,"-dive",0,"-marathon",0,"-ui",0,"-off",0
-             db "-ambush",0,"-kiting",0,0
+             db "-ambush",0,"-kiting",0,"-ghost",0,0
 rateName db "timing.bin",0
 grabName db "grab.bmp",0
 sinkName db "sink.bmp",0
+vision1 db "visitor.bmp",0
+vision2 db "hand.bmp",0
+vision3 db "throat.bmp",0
+visionFiles dd offset vision1,offset vision2,offset vision3
 soundName db "sound.wav",0
 statName db "stats.bin",0
 bmpHeader db "BM"
@@ -134,6 +138,11 @@ RunProbe proc
         call ReadEntry
         call StepGame
         call AuditStep
+        .if (mode == 'f' || mode == 'g' || mode == 'j' || mode == 'r') && scareTicks == 19 && gameState == IN_BATHS
+            call DrawFrame
+            mov eax,scareType
+            invoke DumpFrame,visionFiles[eax*4-4]
+        .endif
         .if tick <= 2
             call QueueSound
         .endif

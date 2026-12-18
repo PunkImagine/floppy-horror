@@ -1,0 +1,450 @@
+"""Foreground-only Windows input and read-only presentation checks.
+
+Run only after the presence check has released the workstation. The executable
+is launched with no arguments. A single foreign input or focus loss cancels
+the run. No window is activated, enumerated, repositioned or sent game input
+with window messages.
+"""
+from collections import namedtuple
+import ctypes as c
+from datetime import datetime
+import hashlib
+from math import atan2, hypot, pi
+import struct
+import subprocess
+import sys
+import time
+
+from measure import EXE, PROJECT, check, must_fail
+
+K = c.WinDLL("kernel32",use_last_error=True)
+U = c.WinDLL("user32",use_last_error=True)
+P, D, I = c.c_void_p, c.c_uint32, c.c_int32
+
+
+def api(dll, name, result, *args):
+    f = getattr(dll,name)
+    f.restype, f.argtypes = result, args
+    return f
+
+
+open_view = api(K,"OpenFileMappingA",P,D,I,c.c_char_p)
+map_view = api(K,"MapViewOfFile",P,P,D,D,D,c.c_size_t)
+unmap_view = api(K,"UnmapViewOfFile",I,P)
+close_file = api(K,"CloseHandle",I,P)
+counter = api(K,"QueryPerformanceCounter",I,P)
+millis = api(K,"GetTickCount",D)
+foreground = api(U,"GetForegroundWindow",P)
+visible = api(U,"IsWindowVisible",I,P)
+iconic = api(U,"IsIconic",I,P)
+owner = api(U,"GetWindowThreadProcessId",D,P,P)
+window_class = api(U,"GetClassNameW",I,P,P,I)
+last_input = api(U,"GetLastInputInfo",I,P)
+send = api(U,"SendInput",D,D,P,I)
+post = api(U,"PostMessageW",I,P,D,P,P)
+
+
+class Key(c.Structure):
+    _fields_ = [("vk",c.c_ushort),("scan",c.c_ushort),("flags",D),("when",D),("tag",P)]
+
+
+class Mouse(c.Structure):
+    _fields_ = [("x",I),("y",I),("wheel",D),("flags",D),("when",D),("tag",P)]
+
+
+class Packet(c.Union):
+    _fields_ = [("key",Key),("mouse",Mouse)]
+
+
+class Input(c.Structure):
+    _fields_ = [("kind",D),("packet",Packet)]
+
+
+KEYS = dict(up=38,down=40,left=37,right=39,enter=13,esc=27,f11=122,tab=9,
+            shift=16,ctrl=17,space=32,**{v:ord(v.upper()) for v in "wasdeqrf"})
+TAG = 0x46484D31
+ROW = struct.Struct("<Q10I6f3Ii18I")
+Frame = namedtuple("Frame","stamp tick time state choice help active full width height keys "
+                   "x y yaw pitch gx gy gap hunt stamina valve crank mask lamp door hide seen "
+                   "stun cooldown bumps dropped overflow scare remain vision heard sprint quiet serial")
+HEADER = struct.Struct("<IIQQ")
+SIZE = 64+256*ROW.size
+assert ROW.size == 160 and len(Frame._fields)==39 and c.sizeof(Input) == (40 if c.sizeof(P)==8 else 28)
+
+
+def packet(key, down, t):
+    if key=="click":
+        return Input(0,Packet(mouse=Mouse(0,0,0,2 if down else 4,t,TAG)))
+    extended = int(key in ("up","left","down","right"))
+    return Input(1,Packet(key=Key(KEYS[key],0,extended | (0 if down else 2),t,TAG)))
+
+
+def clock():
+    q = c.c_longlong()
+    check(counter(c.byref(q)),"Kein Leistungszähler")
+    return q.value
+
+
+def last():
+    pair = (D*2)(8,0)
+    check(last_input(c.byref(pair)),"Letzte Eingabe unbekannt")
+    return pair[1]
+
+
+def guarded(ours,active,user,allowed):
+    check(ours and active and user in allowed,"Eingriff oder Fokusverlust, Eingabeprüfung abgebrochen")
+
+
+def fps(frames,hz):
+    intervals = [(b.stamp-a.stamp)*1e3/hz for a,b in zip(frames,frames[1:])]
+    check(intervals and min(intervals)>0 and all(b.serial==a.serial+1 for a,b in zip(frames,frames[1:])),
+          "Bildfolge lückenhaft")
+    ordered = sorted(intervals)
+    n = len(ordered)
+    end = int((frames[-1].stamp-frames[0].stamp)//hz)
+    per_second = [0]*end
+    for f in frames[1:]:
+        bucket = (f.stamp-frames[0].stamp-1)//hz
+        if bucket<end:
+            per_second[bucket] += 1
+    return per_second, (ordered[n//2], ordered[(95*n-1)//100], max(ordered))
+
+
+def self_test():
+    guarded(True,True,55,{55})
+    for args in [(False,True,55,{55}), (True,False,55,{55}), (True,True,56,{55})]:
+        must_fail(lambda case:guarded(*case),args)
+    r = Frame(*ROW.unpack(bytes(160)))
+    sample = [r._replace(serial=i,stamp=i*10) for i in range(201)]
+    check(fps(sample,1000)==([100,100],(10,10,10)),"Fehler des Bildzählers")
+    must_fail(lambda data:fps(data,1000),sample[:90]+sample[91:])
+    slow = [r._replace(serial=i,stamp=i*20) for i in range(101)]
+    check(fps(slow,1000)==([50,50],(20,20,20)),"Langsame Sekunde übersehen")
+    check(packet("left",False,3).packet.key.flags==3 and packet("click",True,5).packet.mouse.flags==2,
+          "Tastenzuordnung")
+
+
+class Game:
+    def __init__(self):
+        self.work = PROJECT/"Build"/datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+        self.work.mkdir()
+        self.report = (self.work/"live.txt").open("x",encoding="utf-8",newline="\n")
+        self.raw = (self.work/"presents.bin").open("xb")
+        self.sent = (self.work/"inputs.txt").open("x",encoding="ascii",newline="\n")
+        self.log("Spiel ohne Schalter",hashlib.sha256(EXE.read_bytes()).hexdigest())
+        self.held = set()
+        self.ptr = self.file = self.wnd = self.proc = None
+        self.n = 0
+        self.frames = []
+        self.s = None
+
+    def log(self,*fields):
+        print(*fields,flush=True)
+        print(*fields,file=self.report,flush=True)
+
+    def owned(self):
+        if not self.wnd or self.proc.poll() is not None:
+            return False
+        pid = D()
+        buf = c.create_unicode_buffer(40)
+        return bool(owner(self.wnd,c.byref(pid)) and pid.value==self.proc.pid
+                    and window_class(self.wnd,buf,40) and buf.value=="FHBathWindow")
+
+    def active(self):
+        return bool(foreground()==self.wnd and visible(self.wnd) and not iconic(self.wnd))
+
+    def guard(self):
+        current = last()
+        guarded(self.owned(),self.active(),current,self.expected)
+        if current==self.recent:
+            self.expected={current}
+
+    def launch(self):
+        # The caller runs the separate presence policy immediately before this
+        # program and supplies its decision on stdin. No project-external paths.
+        status = sys.stdin.readline().strip()
+        check(status.startswith("frei "),"Rechner nicht freigegeben")
+        self.recent = last()
+        self.expected = {self.recent}
+        self.start = clock()
+        self.proc = subprocess.Popen([EXE],cwd=self.work)
+        name = f"Local\\FloppyHorror.{self.proc.pid:08X}".encode("ascii")
+        t0 = time.perf_counter()
+        while self.proc.poll() is None and time.perf_counter()-t0<6:
+            if not self.file:
+                self.file = open_view(4,False,name)
+                if self.file:
+                    self.ptr = map_view(self.file,4,0,0,SIZE)
+                    check(self.ptr,"Keine Lesesicht")
+            if self.ptr:
+                n,self.wnd,self.hz,_ = HEADER.unpack(c.string_at(self.ptr,HEADER.size))
+                if n and self.owned() and self.active():
+                    self.guard()
+                    self.read()
+                    self.log("Erstes Titelbild nach ms",round(1000*(self.frames[0].stamp-self.start)/self.hz,3),
+                             "Hz des Zählers",self.hz)
+                    check(self.s.state==0 and self.s.active,"Kein bedienbarer Titel")
+                    return
+            time.sleep(.002)
+        raise ValueError("Kein aktives Spielfenster")
+
+    def read(self):
+        n = D.from_address(self.ptr).value
+        check(self.n<=n<self.n+256,"Bildprotokoll überlaufen")
+        while self.n<n:
+            data = c.string_at(self.ptr+64+(self.n%256)*ROW.size,ROW.size)
+            self.s = Frame(*ROW.unpack(data))
+            self.n+=1
+            check(self.s.serial==self.n,"Lücke im Bildprotokoll")
+            self.frames.append(self.s)
+            self.raw.write(data)
+        return self.s
+
+    def wait(self, test, reason, timeout=3):
+        start = time.perf_counter()
+        while True:
+            self.guard()
+            if test(self.read()):
+                return self.s
+            check(time.perf_counter()-start < timeout, "Zeitüberschreitung bei "+reason)
+            time.sleep(.001)
+
+    def for_ticks(self,n):
+        end = self.s.tick+n
+        return self.wait(lambda s:s.tick>=end,"Spielschritte",n/60+3)
+
+    def send(self,*keys,dx=0,dy=0):
+        self.guard()
+        now = millis()
+        pressed = set(keys)
+        events = [packet(k,False,now) for k in sorted(self.held-pressed)]
+        if dx or dy:
+            events.append(Input(0,Packet(mouse=Mouse(dx,-dy,0,1,now,TAG))))
+        events += [packet(k,True,now) for k in keys if k not in self.held]
+        if not events:
+            return
+        batch = (Input*len(events))(*events)
+        self.guard()
+        check(send(len(events),batch,c.sizeof(Input))==len(events),"Windows hat Eingaben abgewiesen")
+        self.expected={self.recent,now}
+        self.recent=now
+        self.held=pressed
+        print(clock()-self.start,self.s.serial,dx,dy,"+".join(keys) or "-",file=self.sent,flush=True)
+
+    def tap(self,key):
+        self.send(key)
+        self.for_ticks(3)
+        self.send()
+        self.for_ticks(2)
+
+    def mark(self,note):
+        s=self.s
+        self.log(note,"Bild",s.serial,"Takt",s.time,"Zustand",s.state,"Position",round(s.x),round(s.y),
+                 "Ventile",s.mask,"Abstand",s.gap,"Kontakte",s.bumps)
+
+    def angle(self,yaw,pitch=0):
+        return (round(((yaw-self.s.yaw+pi)%(2*pi)-pi)/.00235),round((pitch-self.s.pitch)/.00235))
+
+    def aim(self,yaw,pitch=0):
+        dx,dy = self.angle(yaw,pitch)
+        if dx or dy:
+            self.send(dx=dx,dy=dy)
+            self.wait(lambda s:self.angle(yaw,pitch)==(0,0),"Blickrichtung")
+
+    def walk(self,x,y,mode=""):
+        start = self.s
+        dx,dy = x-start.x,y-start.y
+        dist = hypot(dx,dy)
+        rate = {"":3.65,"ctrl":1.8,"shift":5.85}[mode]
+        if dist<rate*.5:
+            return
+        mx,my = self.angle(atan2(dx,dy))
+        self.send(*((mode,"w") if mode else ("w",)),dx=mx,dy=my)
+        self.wait(lambda s: s.state!=1 or ((x-s.x)*dx+(y-s.y)*dy)<rate*.5*dist,
+                  f"Gang nach {x},{y}",dist/min(rate,3.65)/60+2)
+        self.send()
+        check(self.s.state==1 and hypot(x-self.s.x,y-self.s.y)<28,
+              f"Ziel verfehlt bei {x},{y}")
+
+    def along(self,*waypoints):
+        for p in waypoints:
+            self.walk(*p)
+
+    def menu(self):
+        for key,pick in (("up",2),("right",0),("a",2),("w",1),("s",2),("d",0),("down",1)):
+            self.tap(key)
+            check(self.s.choice==pick,"Auswahl mit "+key)
+        self.tap("enter")
+        check(self.s.help,"Steuerung nicht geöffnet")
+        self.for_ticks(43)
+        self.tap("enter")
+        self.tap("left")
+        check(not self.s.help and self.s.choice==2,"Zurück mit Enter")
+        self.tap("right")
+        check(self.s.choice==0,"Spielen fehlt")
+        self.mark("Titel, Steuerung, alle Richtungen")
+        self.tap("f11")
+        self.wait(lambda s:s.full,"Vollbild")
+        self.tap("f11")
+        self.wait(lambda s:not s.full,"Fenster")
+        self.tap("f11")
+        self.wait(lambda s:s.full,"Vollbild")
+        self.for_ticks(30)
+        self.log("Vollbild",self.s.width,self.s.height)
+
+    def play(self):
+        now = clock()
+        self.send("enter")
+        self.wait(lambda s:s.state==1 and s.full,"Spielbeginn")
+        self.log("Erstes Spielbild nach ms",round(1000*(self.s.stamp-now)/self.hz,3))
+        self.send()
+        self.for_ticks(3)
+
+    def basic_controls(self):
+        for button,mask in zip(("w","a","s","d","tab","e","click"),(1,4,2,8,256,16,16)):
+            self.send(button)
+            self.wait(lambda s:s.keys==mask,"Taste "+button)
+            self.for_ticks(6)
+            self.send()
+            self.wait(lambda s:s.keys==0,"Loslassen "+button)
+        self.aim(.3525,-.235)
+        self.log("Mausachsen",self.s.yaw,self.s.pitch)
+        self.aim(0)
+        self.tap("f")
+        check(not self.s.lamp,"Licht aus")
+        self.tap("f")
+        check(self.s.lamp,"Licht an")
+        self.mark("Gehen, Plan, Benutzen, Blick, Licht")
+
+    def turn(self,idx,angle,button="e"):
+        self.aim(angle)
+        self.wait(lambda s:s.valve==idx,"Reichweite des Ventils")
+        self.send(button)
+        self.wait(lambda s:s.mask & (1<<idx),"Ventil drehen")
+        self.send()
+        self.mark("Ventil "+"ABC"[idx]+" mit "+button)
+
+    def hide(self,idx,duration):
+        check(self.s.door==idx,"Versteck verfehlt")
+        self.tap("q")
+        check(self.s.hide==idx and not self.s.seen,"Kein sicherer Einstieg")
+        self.mark("Versteck "+str(idx))
+        self.for_ticks(duration)
+        self.tap("q")
+        check(not self.s.hide,"Versteck nicht verlassen")
+
+    def baths(self):
+        self.walk(38,1078)
+        self.tap("f")
+        self.along((-1284,1078),(-1284,1350),(-1724,1350))
+        self.tap("tab")
+        self.along((-2050,1350),(-2050,2510),(-1778,2510),(-1778,2860))
+        self.turn(0,0,"click")
+        self.walk(-1785,2390,"shift")
+        self.hide(3,642)
+        self.along((-1285,2491,"ctrl"),(-1285,2774,"ctrl"),(-655,2774),(-300,2885),
+                   (300,2885),(655,2774),(1800,2740),(1800,1726),(2144,1726))
+        self.turn(1,pi/2)
+        self.walk(2120,2190,"shift")
+        self.hide(6,919)
+        self.along((2120,1726),(1779,1726),(1779,2745),(1160,2745),(659,2825,"ctrl"),
+                   (659,3900,"ctrl"),(659,4513),(0,4513),(0,4597))
+        self.turn(2,0)
+        self.tap("space")
+        check(self.s.stun and self.s.cooldown,"Pfiff blieb wirkungslos")
+        self.along((717,4585,"shift"),(717,3730,"shift"),(675,3060),(675,1078),(38,1078),(38,-74))
+        self.aim(pi)
+        self.send("e")
+        self.wait(lambda s:s.state==4,"Ausgang")
+        self.send()
+        self.mark("Entkommen")
+
+    def ending(self):
+        self.for_ticks(24)
+        self.tap("right")
+        check(self.s.choice==1,"Beenden fehlt")
+        self.tap("a")
+        check(self.s.choice==0,"Wiederholen fehlt")
+        self.play()
+        check(self.s.mask==0 and self.s.lamp,"Unvollständiger Neustart")
+        self.mark("Neustart über Schlussmenü")
+
+    def lose(self):
+        self.along((38,1078),(-665,1078),(-665,2760))
+        self.wait(lambda s:s.state==3,"Niederlage",30)
+        self.mark("Niederlage")
+        self.tap("down")
+        check(self.s.choice==1,"Keine Auswahl nach Niederlage")
+        self.tap("up")
+        self.tap("r")
+        check(self.s.state==1 and self.s.time<20,"R startet nicht neu")
+        self.mark("Neustart mit R")
+
+    def finish_measurement(self,first,last):
+        frames = self.frames[first-1:last]
+        check(all(f.full and f.active for f in frames),"Vollbild unterbrochen")
+        per_second, times = fps(frames,self.hz)
+        self.log("Vollbild",first,last,len(per_second),"Sekunden, Minimum",min(per_second),
+                 "Median/P95/Max ms",*(round(x,3) for x in times))
+        self.log("Unter 60",[(i,n) for i,n in enumerate(per_second) if n<60])
+        self.log("Audiopuffer verloren, Stimmen erschöpft",frames[-1].dropped,frames[-1].overflow)
+        check(not frames[-1].dropped and not frames[-1].overflow,"Tonaussetzer")
+        return per_second,times
+
+    def exercise(self,mode):
+        self.launch()
+        self.menu()
+        self.play()
+        first = self.s.serial
+        if mode!="route":
+            self.basic_controls()
+        if mode!="smoke":
+            self.baths()
+            self.ending()
+        if mode!="route":
+            self.lose()
+        self.finish_measurement(first,self.s.serial)
+        self.send("esc")
+        check(self.proc.wait(timeout=3)==0,"Fehler beim Schließen")
+        self.log("Esc beendet")
+
+    def stop(self):
+        if self.proc and self.owned():
+            if self.held and self.active():
+                keys = [packet(k,False,millis()) for k in sorted(self.held)]
+                send(len(keys),(Input*len(keys))(*keys),c.sizeof(Input))
+            # Cleanup only. All controls, including regular exit, use SendInput.
+            post(self.wnd,16,0,0)
+        if self.proc:
+            try:
+                self.proc.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                # The only process this test can ever close is its own child.
+                self.proc.terminate()
+                self.proc.wait()
+            self.log("Rückgabe", self.proc.returncode, "Bilder", self.n)
+        if self.ptr:
+            unmap_view(self.ptr)
+        if self.file:
+            close_file(self.file)
+        self.report.close()
+        self.raw.close()
+        self.sent.close()
+
+
+if __name__=="__main__":
+    self_test()
+    if sys.argv[1:]!=["selftest"]:
+        check(len(sys.argv)==2 and sys.argv[1] in ("full","smoke","route"),"Prüfart fehlt")
+        game=Game()
+        try:
+            print(game.work.name,flush=True)
+            game.exercise(sys.argv[1])
+        except Exception as exc:
+            game.log("Abbruch",str(exc))
+            if game.s:
+                game.mark("Letzter Stand")
+                game.log("Letztes Bild",game.s)
+            raise
+        finally:
+            game.stop()

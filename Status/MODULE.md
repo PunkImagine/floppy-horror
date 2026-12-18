@@ -48,6 +48,9 @@
 - `hunt.inc` – Wahrnehmung, Verfolgung, Suche und Zugriff.
 - `shelter.inc` – Zugänge, Blickposition im Versteck und beobachteter Einstieg.
 - `slats.inc` – Blick durch die Schlitze und Warnung.
+- `visions.inc` – wechselnde Erscheinungen aus dreidimensionalen Körpern und Verteilung beim Gehen.
+- `telemetry.inc` – schreibt nach der echten Bildausgabe einen Ringpuffer mit Zeitstempeln und Spielzuständen.
+- `Tests/live.py` – schickt Windows-Eingaben an das eigene aktive Spiel und liest den Bildverlauf.
 - `Tests/lab.py` – Eingabefolgen mit der echten Simulation erproben.
 - `Tests/lab.bat` – Testprogramm ohne Fenster, Zeichnen und Ton bauen.
 - `Tests/lab.inc` – Eingabeintervalle einlesen und Spielzustände protokollieren, nur im Testprogramm.

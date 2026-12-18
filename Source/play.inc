@@ -17,6 +17,7 @@ exitChime dd ?
 BeginPlay proc
     call ResetPlayer
     call ResetHunter
+    call NewNight
     mov choice,0
     mov helpPage,0
     mov torch,1
@@ -248,6 +249,7 @@ UpdateWorld proc
         .endif
         .if gameState == IN_BATHS
             call Hunt
+            call Disturb
         .endif
     .elseif gameState == CAUGHT
         mov isWalking,0
@@ -276,5 +278,6 @@ ComposeWorld proc uses esi
         inc esi
     .until esi >= 3
     call DrawAttendant
+    call VisionMesh
     ret
 ComposeWorld endp

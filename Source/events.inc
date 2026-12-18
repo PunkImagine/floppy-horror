@@ -87,6 +87,36 @@ GuardSounds proc
     ret
 GuardSounds endp
 
+FrightSounds proc
+    .if frightVoice == 1
+        ; Two beating, falling cries above a short intake of water.
+        invoke Strike,2142,385,3321,12,828,9,SINE,0
+        invoke Strike,2119,403,3914,-12,937,32,SINE,0
+        invoke Strike,389,60,7800,0,1312,77,PULSE,0
+        invoke Strike,751,137,28407,0,726,16,SCRAPE,259
+        invoke Strike,5,0,25364,37,2406,234,HISS,91
+    .elseif frightVoice == 2
+        ; The cascade of nail taps crosses the stereo field.
+        imul eax,frightSide,68
+        invoke Strike,1131,967,4197,eax,301,7,SINE,0
+        imul eax,frightSide,57
+        invoke Strike,311,1380,22555,eax,481,0,SCRAPE,137
+        invoke Strike,136,38,15191,0,731,54,SINE,0
+        imul eax,frightSide,-53
+        invoke Strike,753,309,16453,eax,1293,86,SCRAPE,389
+        imul eax,frightSide,-71
+        invoke Strike,1389,718,4576,eax,821,153,SINE,0
+    .else
+        invoke Strike,87,27,17805,7,2172,12,SINE,0
+        invoke Strike,275,22,10170,-6,1116,56,PULSE,0
+        invoke Strike,319,41,5882,20,1862,149,PULSE,0
+        invoke Strike,926,127,33952,-4,1167,6,SCRAPE,156
+        invoke Strike,0,0,21541,-36,2082,34,HISS,311
+    .endif
+    mov frightVoice,0
+    ret
+FrightSounds endp
+
 StorySounds proc
     .if doorSound
         invoke Strike,105,73,9205,18,390,2,SINE,0
@@ -102,6 +132,9 @@ StorySounds proc
         invoke Strike,1150,551,4125,6,47,1,SCRAPE,265
     .endif
     .if gameState == IN_BATHS
+        .if frightVoice
+            call FrightSounds
+        .endif
         .if startChime
             mov startChime,0
             invoke Strike,118,56,6350,2,1351,4,SINE,0

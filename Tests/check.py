@@ -14,9 +14,9 @@ from measure import PROJECT, EXE, LIMIT, measure, must_fail, check
 HALL = {"-hall", "-screen", "-pace", "-vsync"}
 STORIES = {"-finish", "-journey", "-loss", "-bounds", "-corner", "-dive", "-ambush", "-kiting"}
 WINGS = {"-west": (-1776,2522), "-east": (1399,2313), "-north": (631,3847)}
-ROUTES = HALL | STORIES | set(WINGS) | {"-test", "-replay", "-marathon", "-ui", "-off"}
+ROUTES = HALL | STORIES | set(WINGS) | {"-test", "-replay", "-marathon", "-ui", "-off", "-ghost"}
 SUITE = ["-test", "-off", "-ui", "-hall", "-west", "-east", "-north", "-corner", "-dive", "-bounds",
-         "-loss", "-ambush", "-kiting", "-finish", "-journey", "-replay", "-marathon"]
+         "-loss", "-ambush", "-kiting", "-finish", "-ghost", "-journey", "-replay", "-marathon"]
 
 
 def verify_bmp(data):
@@ -109,10 +109,34 @@ def check_cover(rows, events, flag):
               and sum(e[14] for e in events)>800, "Verstecke oder Schleichen fehlen")
 
 
+def spooks(events):
+    attacks = [(i,e[7]) for i,e in enumerate(events) if e[8]==42]
+    check(sorted(kind for i,kind in attacks)==[1,2,3], "Drei verschiedene Erscheinungen fehlen")
+    for i,kind in attacks:
+        check(all((r[7],r[8])==(kind,42-j) for j,r in enumerate(events[i:i+42])),
+              "Fehlerhafter Verlauf einer Erscheinung")
+    return attacks
+
+
+def variation(a,b):
+    def samples(work):
+        events = list(struct.iter_unpack("<16I",(work/"events.bin").read_bytes()))
+        motion = list(endurance.POSE.iter_unpack((work/"motion.bin").read_bytes()))
+        return ([r[1:] for r in motion if r[1]],
+                [(kind,*(round(x) for x in motion[i][4:6])) for i,kind in spooks(events)])
+    poses, start = samples(a)
+    other, again = samples(b)
+    check(poses==other and start!=again and set(start).isdisjoint(again),
+          "Geänderter Weg oder dieselben Schreckmomente")
+    print("Gleicher Weg, veränderte Erscheinungen",start,again)
+
+
 def verify_run(work, flag):
     continuous = flag in HALL or flag in ("-test", "-off", "-replay")
     if flag == "-replay":
         flag = "-journey"
+    if flag == "-ghost":
+        flag = "-finish"
     us, n, init, faces, polys, hits, moves, w, h, device, stopped = struct.unpack(
         "<11I", (work/"stats.bin").read_bytes())
     print(f"{w}x{h} {'sichtbar' if flag in ('-screen','-pace') else 'DIB'}, {device} Audiopuffer")
@@ -126,6 +150,7 @@ def verify_run(work, flag):
     if flag in HALL:
         names += ["basin","tower","bay"]
     if flag in {"-finish","-journey"}:
+        names += ["visitor","hand","throat"]
         names += ["title","exit","won","reset"]+[f"{s}-{v}" for v in "abc" for s in ("valve","spin","open")]
     if flag=="-loss":
         names += ["title","plan","chase","caught","lost","reset"]
@@ -156,6 +181,9 @@ def verify_run(work, flag):
     if flag in ("-finish","-ambush","-kiting"):
         check_cover(path,events,flag)
         must_fail(lambda bad: check_cover(path,bad,flag),[events[0]]*len(events))
+    if flag in ("-finish","-journey"):
+        spooks(events)
+        must_fail(spooks,[events[0]]*len(events))
     if flag in ("-test","-off"):
         check(all(e[2] == (flag == "-test") for e in events), "Lampenumschaltung")
     if flag == "-ui":
@@ -234,6 +262,9 @@ def main():
         runs[flag] = work
     if "-replay" in runs and "-journey" in runs:
         compare_routes(runs["-journey"], runs["-replay"])
+    if "-ghost" in runs and "-finish" in runs:
+        variation(runs["-finish"],runs["-ghost"])
+        must_fail(lambda bad:variation(runs["-finish"],bad),runs["-finish"])
     check(raw == EXE.read_bytes(), "Programm während der Prüfung verändert")
 
 

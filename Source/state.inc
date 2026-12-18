@@ -194,6 +194,8 @@ scareType dd ?
 scareTicks dd ?
 scareCount dd ?
 runSeed dd ?
+frightVoice dd ?
+frightSide dd ?
 coverTime dd ?
 lampExposure dd ?
 chaseTime dd ?

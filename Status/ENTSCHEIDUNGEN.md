@@ -45,3 +45,5 @@
 - Q prüft die Sicht vor dem Löschen des Lichts. Der Körper bleibt auf der zuletzt begehbaren Stelle und nur die Kamera wechselt. Damit gibt es keinen Sprung in eine Wand beim Verlassen.
 - Die in Auftrag 1 gewonnenen sechs Wege scheiterten mit der neuen Wahrnehmung. Die Eingaben wurden mit der unveränderten Spiellogik neu erprobt, einschließlich des Vorabversuchs am verschlossenen Ausgang. Die vorige Ruheposition der Randprobe ist jetzt früher einsehbar.
 - Der eigene Testbau unter `Build` nimmt nur Dauer, Tasten und Blickänderungen entgegen. Die ausgelieferte Datei enthält diesen Anschluss nicht.
+- Die Erscheinungen richten sich nach der Bewegung. Zwei gleiche Eingabefolgen mit anderem Startzeitpunkt prüfen die Variation, genaue Wiederholungen prüfen die Reproduzierbarkeit. Der Beobachter am normalen Spielfenster liest nur fertige Bildzustände.
+- `A2150` beim ersten Bau des Schlunds kam von einem unzulässigen Register bei `fidiv`. Der Divisor liegt jetzt im Speicher. Die erste Hand hatte in 142121-095834 einen offenen Übergang. Beide angrenzenden Ringe teilen nun dieselbe Achse, die Überbelichtung durch die Lampe ist behoben.

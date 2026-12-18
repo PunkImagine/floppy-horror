@@ -32,7 +32,7 @@ LightSetting proc
         .if hiddenIn
             mov beamEnabled,0
         .endif
-        .if scareTicks > 18 && scareType != 2
+        .if scareTicks > 10
             movdqa xmm0,xmmword ptr cutPower
         .endif
     .endif
@@ -155,6 +155,8 @@ flatLux:
 lit:
     mov eax,depth
     shl eax,4
+    test dword ptr [esi+F_FLAGS],LIVE
+    jnz emissive
     .if dword ptr [esi+F_M] != T_LAMP
         pmullw xmm1,xmmword ptr sceneGain
         psrlw xmm1,7
@@ -167,6 +169,7 @@ lit:
         paddw xmm1,xmm2
         pminsw xmm1,xmmword ptr word255
     .endif
+emissive:
     pmullw xmm0,xmm1
     psrlw xmm0,7
     pmullw xmm0,xmmword ptr distanceGain[eax]

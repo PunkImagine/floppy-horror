@@ -189,6 +189,9 @@ PlayHUD proc
         call Slats
         ret
     .endif
+    .if scareTicks && !crank
+        ret
+    .endif
     invoke RectFill,20,19,174,37,darkInk
     invoke PrintText,offset labelValves,31,34,1,1,4,cream
     invoke Badge,0,104,25

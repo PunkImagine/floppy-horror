@@ -43,6 +43,7 @@ include navigation.inc
 include hunt.inc
 include shelter.inc
 include attendant.inc
+include visions.inc
 segmentMark Host
 include play.inc
 include overlay.inc
@@ -52,6 +53,7 @@ include lab.inc
 endif
 segmentMark Diagnostics
 include probes.inc
+include telemetry.inc
 segmentMark Entry
 
 main proc

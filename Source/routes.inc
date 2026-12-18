@@ -161,7 +161,7 @@ finishRoute label dword
     stepInput 1,128,0,0,resetName
     dd 0
 journeyRoute label dword
-    stepInput 58,0,0,0,titleName
+    stepInput 71,0,0,0,titleName
     stepInput 1,64
     stepInput 97,0,0,0,standName
     stepInput 81,0,-247
@@ -318,7 +318,7 @@ SelectRoute proc
     .elseif mode == 'j'
         mov eax,offset journeyRoute
         mov sampleOnly,1
-    .elseif mode == 'f'
+    .elseif mode == 'f' || mode == 'g'
         mov eax,offset finishRoute
         mov sampleOnly,1
     .elseif mode == 'a'
@@ -362,6 +362,9 @@ SelectRoute proc
         add eax,INPUT_BYTES
     .endw
     mov routeTicks,edx
+    .if mode == 'g'
+        add routeTicks,13
+    .endif
     .if mode == 'm'
         call SeriesLength
         mov sampleOnly,1
@@ -384,6 +387,9 @@ ReadEntry proc
             add seriesIndex,4
         .endif
         movzx eax,word ptr [ecx]
+        .if mode == 'g' && ecx == offset finishRoute
+            add eax,13
+        .endif
         mov entryTicks,eax
         movzx eax,word ptr [ecx+2]
         mov actions,eax
