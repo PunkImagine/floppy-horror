@@ -279,5 +279,6 @@ ComposeWorld proc uses esi
     .until esi >= 3
     call DrawAttendant
     call VisionMesh
+    call CoverMesh
     ret
 ComposeWorld endp

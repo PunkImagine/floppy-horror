@@ -5,6 +5,7 @@ guardStride dd ?
 rattleTick dd ?
 stepTally dd ?
 warningAge dd ?
+doorEcho dd ?
 .data
 lostAttack dd 0
 .code
@@ -118,14 +119,28 @@ FrightSounds proc
 FrightSounds endp
 
 StorySounds proc
-    .if doorSound
-        invoke Strike,105,73,9205,18,390,2,SINE,0
-        invoke Strike,484,255,6204,-6,706,1,SCRAPE,216
-        .if doorSound == 1
-            invoke Strike,1106,508,2791,28,185,3,SINE,0
-        .endif
-        mov doorSound,0
+    .if doorEcho
+        dec doorEcho
     .endif
+    .if doorSound && !doorEcho
+        mov doorEcho,8
+        .if coverDoor <= 3
+            invoke Strike,105,73,9205,18,390,2,SINE,0
+            invoke Strike,484,255,6204,-6,706,1,SCRAPE,216
+            .if doorSound == 1
+                invoke Strike,1106,508,2791,28,185,3,SINE,0
+            .endif
+        .elseif coverDoor <= 7
+            invoke Strike,0,0,14840,-43,603,31,HISS,437
+            invoke Strike,1821,1498,3875,18,333,35,SINE,0
+            invoke Strike,226,503,10775,63,420,53,SCRAPE,223
+        .else
+            invoke Strike,187,172,8690,33,1609,7,SINE,0
+            invoke Strike,307,244,3694,-43,1131,28,SINE,0
+            invoke Strike,86,59,20151,5,402,17,SCRAPE,63
+        .endif
+    .endif
+    mov doorSound,0
     .if menuSound
         mov menuSound,0
         invoke Strike,352,208,4402,-13,82,1,SINE,0

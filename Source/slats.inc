@@ -5,7 +5,7 @@ curtainLabel db "Q   HINTER DEN VORHANG",0
 pipeLabel db "Q   HINTER DIE ROHRE",0
 insideLabel db "VERBORGEN    /    Q   HERAUS",0
 riskLabel db "ER HAT DICH GESEHEN!   Q   RAUS!",0
-leftDoor db "DIE T",93,"R WAR NICHT SCHNELL GENUG.",0
+leftDoor db "ER SAH DICH HINEINGEHEN.",0
 footFall db "ER HAT DICH EINGEHOLT.",0
 beacon db "ER HAT DEIN LICHT GESEHEN.",0
 tipCover db "VERSTECKE DICH ERST AUSSER SICHT. MIT Q WIEDER RAUS.",0
@@ -14,6 +14,10 @@ tipDark db "DR",93,"CKE F. IM DUNKELN SIEHT ER DICH ERST AUS DER N",91,"HE.",0
 .code
 Slats proc uses ebx esi edi
     invoke DimScene,104,020409h
+    .if hiddenIn > 3
+        invoke RectFill,211,444,538,44,darkInk
+        jmp coverStatus
+    .endif
     invoke RectFill,0,0,960,126,050808h
     invoke RectFill,0,414,960,126,040707h
     invoke RectFill,0,126,138,288,070d0dh
@@ -38,6 +42,7 @@ Slats proc uses ebx esi edi
         invoke RectFill,852,esi,8,2,050909h
         add esi,321
     .until esi > 428
+coverStatus:
     .if coverSeen
         invoke TextCenter,offset riskLabel,458,2,2,4,vermilion
     .else

@@ -6,6 +6,7 @@ import re
 PROJECT = Path(__file__).resolve().parents[1]
 EXE = PROJECT / "Release" / "FloppyHorror.exe"
 LIMIT = 1457664
+MIN_GAME = 1384781
 DLLS = {"kernel32.dll", "user32.dll", "gdi32.dll", "winmm.dll", "dwmapi.dll"}
 
 
@@ -14,7 +15,7 @@ def check(ok, issue):
         raise ValueError(issue)
 
 
-def verify_pe(raw):
+def verify_pe(raw, content=False):
     check(len(raw) <= LIMIT, "FAT12-Kapazität überschritten")
     check(raw[:2] == b"MZ", "DOS-Kopf fehlt")
     pe = struct.unpack_from("<I", raw, 60)[0]
@@ -37,14 +38,18 @@ def verify_pe(raw):
         name = file_offset(struct.unpack_from("<I",raw,at+12)[0])
         imports.add(raw[name:raw.index(b"\0",name)].decode("ascii").lower())
         at += 20
-    check(imports == DLLS, "Unerwartete Imports")
+    check(imports == (DLLS-{"dwmapi.dll"} if content else DLLS), "Unerwartete Imports")
+    if content:
+        for marker in (b"-test\0",b"-finish\0",b"GetCommandLineA\0",b"WriteFile\0",
+                       b"CreateFileMappingA\0",b"CreateDIBSection\0",b"motion.bin\0"):
+            check(marker not in raw,"Prüffunktion im reinen Spiel")
     return imports
 
 
 def sizes(raw, text):
     marks = {name:int(value,16) for value,name in re.findall(
         r"^\s*000[13]:(\w+)\s+_(\w+(?:Code|Data))\s",text,re.M)}
-    areas = ("Image", "World", "Sound", "Enemy", "Host")
+    areas = ("Image", "World", "Sound", "Enemy", "Host", "Diagnostics", "Entry", "Last")
     parts = {}
     for before, after in zip(areas, areas[1:]):
         parts[before] = sum(marks[after+t]-marks[before+t] for t in ("Data","Code"))
@@ -61,6 +66,14 @@ def must_fail(test, value):
     raise AssertionError("Ungültige Eingabe akzeptiert")
 
 
+def game_bytes(raw, text):
+    verify_pe(raw,content=True)
+    parts = sizes(raw,text)
+    check(parts["Diagnostics"]==0 and all(n>0 for k,n in parts.items() if k!="Diagnostics"),
+          "Nichtleerer Prüfbereich oder leerer Spielbereich")
+    return parts
+
+
 def measure():
     raw = EXE.read_bytes()
     verify_pe(raw)
@@ -70,4 +83,13 @@ def measure():
     text = (PROJECT / "Build" / "game.map").read_text(encoding="ascii")
     parts = sizes(raw,text)
     must_fail(lambda bad: sizes(raw,bad),re.sub(r"0001:\w+(\s+_SoundCode)",r"0001:ffffffff\1",text))
+    content = (PROJECT/"Build/content.exe").read_bytes()
+    content_map = (PROJECT/"Build/content.map").read_text(encoding="ascii")
+    regions = game_bytes(content,content_map)
+    must_fail(lambda bad:game_bytes(content,bad),text)
+    must_fail(lambda bad:game_bytes(bad,content_map),raw)
+    check(0 < parts["Diagnostics"] <= len(raw)-len(content),"Ungültige Prüfgröße")
+    for k in ("Image","World"):
+        check(parts[k]==regions[k], "Abweichung im Spielbereich "+k)
+    print(f"Spiel ohne Prüfer {len(content)} B, Prüfer einschließlich PE-Differenz {len(raw)-len(content)} B")
     return raw, parts

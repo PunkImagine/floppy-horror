@@ -2,9 +2,9 @@
 
 The clock at Stadtbad Ost has stopped at 03:15. You hear a whistle from the far end of the pool. You still have the whistle in your hand.
 
-![The original title screen, with the attendant at the edge of the diving pool](Docs/Title.png)
+![The title screen, with the attendant at the edge of the diving pool](Docs/Title.png)
 
-Floppy Horror is a short first-person horror game for Windows 11, written in 32-bit x86 assembly. The entire game fits in **95,744 bytes**. Even the title image above is larger than the executable that draws it.
+Floppy Horror is a first-person horror game for Windows 11, written in 32-bit x86 assembly. The current build occupies **107,008 bytes**. The first release is preserved as [FloppyHorror-v1.exe](Release/FloppyHorror-v1.exe) and [FloppyHorror-v1.img](Release/FloppyHorror-v1.img).
 
 ## Play
 
@@ -16,25 +16,27 @@ The signs and prompts are in German. **A** is in the changing rooms (*Umkleide*)
 
 | Input | Action |
 |---|---|
-| W A S D or arrow keys | Walk forward, left, back or right |
+| W A S D or arrow keys | Walk forward, left, back or right. In a menu, change the highlighted option. |
 | Mouse | Look around |
 | E or left mouse button | Hold to turn a valve. Use at the exit to leave. |
 | Shift | Sprint while you have breath left |
 | Ctrl | Walk quietly |
+| F | Toggle the flashlight. The attendant can spot the beam from much farther away. |
+| Q | Hide or leave cover. Watch the blue squares on the floor plan. The lamp goes out when you hide. |
 | Space | Blow the whistle. It stops the attendant briefly at close range and gives away your position. It takes 20 seconds to recharge. |
 | Tab | Hold to see the floor plan. The hunt continues. |
 | F11 | Switch between windowed and borderless fullscreen |
-| Enter | Start from the title or play again after either ending |
+| Enter | Confirm the selected option or leave the controls page |
 | R | Restart after either ending |
 | Esc | Quit |
 
-The attendant can hear running from farther away than walking. Use a second doorway to break sight and listen before turning a wheel.
+The attendant gains speed in a chase. Break the line of sight, cut your light and listen before turning a wheel. A locker, curtain or bank of pipes can hide you. If the warning turns red, he saw you get in. Get out and use the whistle while he is close.
 
 ## What fits on the disk
 
 [FloppyHorror.img](Release/FloppyHorror.img) is a 1,474,560-byte FAT12 **data disk**. Open it with a FAT-capable archive reader to extract the same executable. Its short name is `FLOPPY~1.EXE`. You can play directly from the standalone EXE without a disk drive, emulator or installer.
 
-Of the 2,880 sectors, 33 hold the boot sector, two allocation tables and the root directory. The limit is **2,847 × 512 = 1,457,664 bytes**. The game occupies 187 sectors, leaving 2,660 free. It uses more memory at runtime for generated textures, lighting, geometry and audio buffers.
+Of the 2,880 sectors, 33 hold the boot sector, two allocation tables and the root directory. The limit is **2,847 × 512 = 1,457,664 bytes**. The game uses more memory at runtime for generated textures, lighting, geometry and audio buffers.
 
 The project rules require one unpacked PE32 executable, original assembly code and Windows system libraries only. There is no C runtime, network access or external game data. The diagnostic routes count toward the same size limit.
 
@@ -58,7 +60,7 @@ For the full unattended suite, run
 .\build.bat --all
 ```
 
-The suite uses a hidden window and a full-size memory surface. It leaves raw evidence in separate timestamped directories under `Build`. Allow about 1 GB of free space per suite. The long run alone writes about 486 MB of audio.
+The suite uses a hidden window and a full-size memory surface. It leaves raw evidence in separate timestamped directories under `Build`. Allow about 2 GB of free space per suite. The build also measures `Build/content.exe`, a second link of the same assembly sources with the test code and data excluded.
 
 To repeat selected routes without rebuilding, run, for example,
 
@@ -69,6 +71,10 @@ python -B Tests\check.py -journey -replay
 | Switch | What it exercises |
 |---|---|
 | `-test` | Standing, walking and approaching the ticket booth |
+| `-off`, `-ui` | Same three views in the dark, or menu navigation and controls |
+| `-interiors` | Enter and leave all eleven hiding places |
+| `-ambush`, `-kiting` | Get caught after a witnessed entry, or by trying to outrun the attendant |
+| `-ghost` | Repeat the escape with a different time on the title screen to check the timing of apparitions |
 | `-hall` | Pool, diving tower and bench contact, with every frame rendered |
 | `-west`, `-east`, `-north` | Changing rooms, showers and filter plant |
 | `-corner`, `-bounds` | Hiding behind a pillar, sliding along walls, sprinting into a grab |

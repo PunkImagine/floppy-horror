@@ -61,13 +61,18 @@ titleText db "Floppy Horror",0
 .data?
 frequency dq ?
 startup dq ?
+ifndef GAME_ONLY
 mode dd ?
+else
+mode equ 0
+endif
 retcode dd ?
 .code
 Fatal proc
     invoke ExitProcess,13
 Fatal endp
 
+ifndef GAME_ONLY
 OpenOutput proc filename:dword
     ; Only create new probe files. Never truncate an existing recording.
     invoke CreateFileA,filename,40000000h,0,0,1,80h,0
@@ -86,6 +91,7 @@ OutputBytes proc handle:dword,buffer:dword,amount:dword
     jne Fatal
     ret
 OutputBytes endp
+endif
 RegisterRawInputDevices proto :dword,:dword,:dword
 GetRawInputData proto :dword,:dword,:dword,:dword,:dword
 GetLastInputInfo proto :dword

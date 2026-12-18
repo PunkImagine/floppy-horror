@@ -246,6 +246,98 @@ journeyRoute label dword
     stepInput 73,16,0,0,escapeName
     stepInput 1,128,0,0,resetName
     dd 0
+; Reach and leave every hiding place in a single ordinary walk.
+cover1Name db "cover1.bmp",0
+cover2Name db "cover2.bmp",0
+cover3Name db "cover3.bmp",0
+cover4Name db "cover4.bmp",0
+cover5Name db "cover5.bmp",0
+cover6Name db "cover6.bmp",0
+cover7Name db "cover7.bmp",0
+cover8Name db "cover8.bmp",0
+cover9Name db "cover9.bmp",0
+cover10Name db "cover10.bmp",0
+cover11Name db "cover11.bmp",0
+align 4
+insideRoute label dword
+    stepInput 58,0,0,0,titleName
+    stepInput 1,64
+    stepInput 30,0,0,0,standName
+    stepInput 72,1,0,-43,walkName
+    stepInput 78,1,0,43,closeName
+    stepInput 178,1
+    stepInput 362,1,-668
+    stepInput 74,1,667
+    stepInput 121,1,-667
+    stepInput 1,4096
+    stepInput 52,0,0,0,cover1Name
+    stepInput 1,4096
+    stepInput 89,1,-1
+    stepInput 25,1,-670
+    stepInput 38,1,675
+    stepInput 1,4096
+    stepInput 52,0,0,0,cover4Name
+    stepInput 1,4096
+    stepInput 38,1,1332
+    stepInput 225,1,-668
+    stepInput 89,1,670
+    stepInput 1,4096
+    stepInput 52,0,0,0,cover2Name
+    stepInput 1,4096
+    stepInput 89,1,1335
+    stepInput 170,1,669
+    stepInput 38,1,-670
+    stepInput 1,4096
+    stepInput 52,0,0,0,cover5Name
+    stepInput 1,4096
+    stepInput 38,1,-1336
+    stepInput 74,1
+    stepInput 59,1,666
+    stepInput 1,4096
+    stepInput 642,0,0,0,cover3Name
+    stepInput 1,4096
+    stepInput 274,513,-671
+    stepInput 157,513,-663
+    stepInput 173,1,668
+    stepInput 101,1,-129
+    stepInput 165,1,129
+    stepInput 102,1,130
+    stepInput 314,1,-117
+    stepInput 278,1,656
+    stepInput 85,1,-670
+    stepInput 120,1,671
+    stepInput 1,4096
+    stepInput 52,0,0,0,cover7Name
+    stepInput 1,4096
+    stepInput 250,1,1336
+    stepInput 1,4096
+    stepInput 320,0,0,0,cover6Name
+    stepInput 1,4096
+    stepInput 130,1,1328
+    stepInput 93,1,676
+    stepInput 279,1,669
+    stepInput 170,1,-667
+    stepInput 281,513,66
+    stepInput 539,513,601
+    stepInput 112,1,-668
+    stepInput 1,4096
+    stepInput 52,0,0,0,cover11Name
+    stepInput 1,4096
+    stepInput 137,1
+    stepInput 1,4096
+    stepInput 52,0,0,0,cover10Name
+    stepInput 1,4096
+    stepInput 119,1
+    stepInput 67,1,667
+    stepInput 123,1,670
+    stepInput 1,4096
+    stepInput 52,0,0,0,cover8Name
+    stepInput 1,4096
+    stepInput 129,1,-1
+    stepInput 1,4096
+    stepInput 52,0,0,0,cover9Name
+    stepInput 1,4096
+    dd 0
 lossRoute label dword
     stepInput 58,0,0,0,titleName
     stepInput 1,ENTER_KEY
@@ -320,6 +412,9 @@ SelectRoute proc
         mov sampleOnly,1
     .elseif mode == 'f' || mode == 'g'
         mov eax,offset finishRoute
+        mov sampleOnly,1
+    .elseif mode == 'i'
+        mov eax,offset insideRoute
         mov sampleOnly,1
     .elseif mode == 'a'
         mov eax,offset ambushRoute

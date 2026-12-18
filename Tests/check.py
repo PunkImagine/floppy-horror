@@ -14,9 +14,9 @@ from measure import PROJECT, EXE, LIMIT, measure, must_fail, check
 HALL = {"-hall", "-screen", "-pace", "-vsync"}
 STORIES = {"-finish", "-journey", "-loss", "-bounds", "-corner", "-dive", "-ambush", "-kiting"}
 WINGS = {"-west": (-1776,2522), "-east": (1399,2313), "-north": (631,3847)}
-ROUTES = HALL | STORIES | set(WINGS) | {"-test", "-replay", "-marathon", "-ui", "-off", "-ghost"}
+ROUTES = HALL | STORIES | set(WINGS) | {"-test", "-replay", "-marathon", "-ui", "-off", "-ghost", "-interiors"}
 SUITE = ["-test", "-off", "-ui", "-hall", "-west", "-east", "-north", "-corner", "-dive", "-bounds",
-         "-loss", "-ambush", "-kiting", "-finish", "-ghost", "-journey", "-replay", "-marathon"]
+         "-loss", "-interiors", "-ambush", "-kiting", "-finish", "-ghost", "-journey", "-replay", "-marathon"]
 
 
 def verify_bmp(data):
@@ -145,6 +145,8 @@ def verify_run(work, flag):
     names = ["stand","walk","close"]
     if flag=="-ui":
         names += ["title","focus","help","quit"]
+    if flag=="-interiors":
+        names += [f"cover{i}" for i in range(1,12)]
     if flag in WINGS:
         names += ["door","room","near","far"]
     if flag in HALL:
@@ -186,6 +188,13 @@ def verify_run(work, flag):
         must_fail(spooks,[events[0]]*len(events))
     if flag in ("-test","-off"):
         check(all(e[2] == (flag == "-test") for e in events), "Lampenumschaltung")
+    if flag=="-interiors":
+        def all_doors(log):
+            check(sorted(e[3] for e in log if e[6]==1)==list(range(1,12))
+                  and not any(e[4] or (e[2] and e[3]) for e in log)
+                  and not log[-1][3] and path[-1][7]==1,"Fehlendes oder unsicheres Versteck")
+        all_doors(events)
+        must_fail(all_doors, [e for e in events if e[3]!=4])
     if flag == "-ui":
         def verify_menu(samples):
             picks = [samples[r[0]-1][:2] for r in path]
@@ -242,7 +251,7 @@ def main():
     endurance.self_test()
     floor.self_test()
     raw, parts = measure()
-    print("Bild / Welt / Ton / Gegner / Rest", *parts.values())
+    print("Bild / Welt / Ton / Gegner / Fenster / Prüfbereich / Einstieg / Rest", *parts.values())
     print(f"PE32  {len(raw):,} / {LIMIT:,} B  {hashlib.sha256(raw).hexdigest()[:16]}",flush=True)
     flags = sys.argv[1:] or ["-test"]
     if flags == ["--all"]:

@@ -1,5 +1,38 @@
 include events.inc
+.data
+steelDoor real4 0.089
+rubberFlap real4 0.31
+.data?
+insideMix real4 2 dup(?)
 .code
+; Attenuate high frequencies through a closed door or curtain. Preserve
+; the stereo position of footsteps so that a safe exit can be heard.
+ShelterFilter proc uses esi
+    mov esi,offset mixBus
+    .if !hiddenIn || hiddenIn > 7
+        movq xmm0,qword ptr mixBus[CHUNK*2-8]
+    .else
+        movq xmm0,qword ptr insideMix
+        movss xmm2,steelDoor
+        .if hiddenIn > 3
+            movss xmm2,rubberFlap
+        .endif
+        splat xmm2
+        mov ecx,AUDIOFRAMES
+        .repeat
+            movq xmm1,qword ptr [esi]
+            subps xmm1,xmm0
+            mulps xmm1,xmm2
+            addps xmm0,xmm1
+            movq qword ptr [esi],xmm0
+            add esi,8
+            dec ecx
+        .until zero?
+    .endif
+    movq qword ptr insideMix,xmm0
+    ret
+ShelterFilter endp
+
 MixSound proc
     .if !audioReady
         call PrepareWaves
@@ -12,6 +45,7 @@ MixSound proc
         mov nextKnock,131
         mov nextStep,0
         mov guardStride,0
+        mov doorEcho,0
         mov nextPulse,0
         mov nextBreath,0
         mov screamCooldown,0
@@ -50,6 +84,7 @@ MixSound proc
     call StorySounds
     call Pressure
     call RenderVoices
+    call ShelterFilter
     call Diffuse
     ret
 MixSound endp

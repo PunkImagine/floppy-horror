@@ -94,3 +94,82 @@ CoverCamera proc
     call UpdateYaw
     ret
 CoverCamera endp
+
+; Hang a pair of folded rubber screens in the cubicle opening.
+; The inner edges stand closer together at head height.
+ScreenFold proc uses ebx edi,px:sdword,slant:sdword
+    local y0:sdword,dy:sdword
+    mov ebx,px
+    mov y0,38
+    mov dy,-6
+    mov edi,8
+    .repeat
+        invoke Quad,ebx,y0,-35,5,dy,0,slant,0,70,T_GAUZE
+        .if eax
+            imul edx,edi,9
+            mov [eax+F_S],edx
+            test edi,1
+            jz brightFold
+            shr edx,2
+        brightFold:
+            add edx,44
+            imul edx,10101h
+            add edx,012920h
+            mov [eax+F_COLOR],edx
+        .endif
+        mov eax,dy
+        add y0,eax
+        neg dy
+        add ebx,5
+        dec edi
+    .until !edi
+    ret
+ScreenFold endp
+
+CoverMesh proc uses ebx esi
+    .if hiddenIn <= 3 || gameState != IN_BATHS
+        ret
+    .endif
+    mov ebx,numFaces
+    .if hiddenIn <= 7
+        invoke ScreenFold,11,-6
+        invoke ScreenFold,-51,6
+        pipe -9,37,-35,-5,37,35,1,T_STEEL
+        pipe 10,37,-35,6,37,35,1,T_ENAMEL
+    .else
+        pipe -60,46,-22,60,46,-22,10,T_RUST,16
+        pipe -60,46,22,60,46,22,9,T_PIPE,16
+        pipe -25,46,22,-18,46,22,11,T_STEEL,16
+        pipe 12,46,-22,17,46,-22,13,T_PIPE,16
+        pipe 20,46,-22,22,46,-22,13,T_STEEL,16
+        pipe 29,33,-40,29,33,40,5,T_DARKRED,12
+        pipe -31,41,-40,-31,41,40,4,T_STEEL,10
+        mov esi,ebx
+        .while esi < numFaces
+            mov edx,esi
+            shl edx,7
+            movss xmm0,real4 ptr faces[edx+F_N+8]
+            subss xmm0,real4 ptr faces[edx+F_N]
+            subss xmm0,real4 ptr faces[edx+F_N+4]
+            loadi xmm1,38
+            mulss xmm0,xmm1
+            cvtss2si eax,xmm0
+            add eax,83
+            imul eax,10101h
+            mov dword ptr faces[edx+F_COLOR],eax
+            inc esi
+        .endw
+    .endif
+    mov eax,cosYaw
+    mov rotCos,eax
+    mov eax,sinYaw
+    xor eax,80000000h
+    mov rotSin,eax
+    call SetBasis
+    movaps xmm0,player
+    movaps basisO,xmm0
+    mov eax,eyeLevel
+    mov basisO[8],eax
+    invoke TransformBatch,ebx
+    ret
+CoverMesh endp

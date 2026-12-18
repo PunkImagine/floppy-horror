@@ -8,7 +8,9 @@ windowClass dd 0023h,0,0,0,0,0,0,0,0,offset className
 monitorInfo dd 40,9 dup(0)
 rawMouse dw 1,2
 dd 0,0
+ifndef GAME_ONLY
 lastInput dd 8,0
+endif
 .data?
 hWnd dd ?
 hDC dd ?
@@ -38,9 +40,11 @@ interrupted dd ?
 .code
 
 MouseBounds proc
+ifndef GAME_ONLY
     .if mode
         ret
     .endif
+endif
     .if active && clientW && clientH
         invoke GetClientRect,hWnd,offset rc
         invoke ClientToScreen,hWnd,offset rc
@@ -91,9 +95,11 @@ FitScreen endp
 ToggleScreen proc
     local isVisible:dword
     mov eax,10000000h
+ifndef GAME_ONLY
     .if mode
         xor eax,eax
     .endif
+endif
     mov isVisible,eax
     .if !fullscreen
         invoke GetWindowRect,hWnd,offset savedRect
@@ -131,11 +137,13 @@ Present proc
         cmp eax,0
         jle Fatal
         invoke GdiFlush
+ifndef GAME_ONLY
         .if mode == 'p' || mode == 'v'
             invoke DwmFlush
             test eax,eax
             js Fatal
         .endif
+endif
     .endif
     ret
 Present endp
@@ -288,14 +296,17 @@ OpenDisplay proc uses ebx esi edi
     sar esi,1
     sar edi,1
     xor ebx,ebx
+ifndef GAME_ONLY
     .if mode
         mov ebx,080000a8h
     .endif
+endif
     invoke CreateWindowExA,ebx,offset className,offset titleText,WINSTYLE,esi,edi,eax,edx,0,0,windowClass[16],0
     mov hWnd,eax
     test eax,eax
     jz Fatal
     mov running,1
+ifndef GAME_ONLY
     .if mode
         ; Exercise the actual HWND callback, including F11 in both directions.
         invoke SendMessageA,hWnd,100h,7ah,0
@@ -312,12 +323,14 @@ OpenDisplay proc uses ebx esi edi
         jne Fatal
         mov taps,0
     .else
+endif
         mov eax,hWnd
         mov dword ptr rawMouse[8],eax
         invoke RegisterRawInputDevices,addr rawMouse,1,12
         mov rawOn,eax
         test eax,eax
         jz Fatal
+ifndef GAME_ONLY
     .endif
     call FitScreen
     .if mode && mode != 's' && mode != 'p'
@@ -338,10 +351,14 @@ OpenDisplay proc uses ebx esi edi
         invoke SelectObject,hDC,eax
         mov oldSurface,eax
     .else
+endif
         invoke GetDC,hWnd
         mov hDC,eax
+ifndef GAME_ONLY
         .if !mode
+endif
             invoke ShowWindow,hWnd,5
+ifndef GAME_ONLY
         .else
             invoke GetLastInputInfo,addr lastInput
             mov eax,lastInput[4]
@@ -352,13 +369,17 @@ OpenDisplay proc uses ebx esi edi
             jz Fatal
         .endif
     .endif
+endif
     call FitScreen
     ret
 OpenDisplay endp
 
 CloseDisplay proc
+ifndef GAME_ONLY
     .if !mode
+endif
         invoke ClipCursor,0
+ifndef GAME_ONLY
     .else
         invoke SendMessageA,hWnd,100h,1bh,0
         cmp running,0
@@ -369,8 +390,11 @@ CloseDisplay proc
         invoke DeleteObject,benchSurface
         invoke DeleteDC,hDC
     .else
+endif
         invoke ReleaseDC,hWnd,hDC
+ifndef GAME_ONLY
     .endif
+endif
     mov hDC,0
     invoke DestroyWindow,hWnd
     ret

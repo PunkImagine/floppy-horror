@@ -18,7 +18,9 @@ StepGame endp
 RunWindow proc
     call OpenDisplay
     call OpenSound
+ifndef GAME_ONLY
     call StartJournal
+endif
     invoke timeBeginPeriod,1
     invoke QueryPerformanceCounter,addr simStart
     mov fixedDebt,2000000
@@ -60,13 +62,17 @@ RunWindow proc
             .endif
             call DrawFrame
             call Present
+ifndef GAME_ONLY
             call LogPresentation
+endif
         .else
             invoke Sleep,1
         .endif
     .endw
     invoke timeEndPeriod,1
+ifndef GAME_ONLY
     call StopJournal
+endif
     call CloseSound
     call CloseDisplay
     ret

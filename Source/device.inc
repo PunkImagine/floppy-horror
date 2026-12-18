@@ -18,11 +18,13 @@ OpenSound proc uses edi ebx
         mov device,0
         ret
     .endif
+ifndef GAME_ONLY
     .if mode
         invoke waveOutPause,device
         test eax,eax
         jnz Fatal
     .endif
+endif
     xor ebx,ebx
     mov edi,offset headers
     .repeat

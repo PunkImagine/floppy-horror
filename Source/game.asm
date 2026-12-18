@@ -52,8 +52,10 @@ ifdef ROUTE_LAB
 include lab.inc
 endif
 segmentMark Diagnostics
+ifndef GAME_ONLY
 include probes.inc
 include telemetry.inc
+endif
 segmentMark Entry
 
 main proc
@@ -71,17 +73,23 @@ ifdef ROUTE_LAB
     call StartGame
     call TrialLoop
 else
+ifndef GAME_ONLY
     call ParseMode
+endif
     call MakeTextures
     call MakeBaths
     call BakeWorld
     call StartWorkers
     call StartGame
+ifndef GAME_ONLY
     .if mode
         call RunProbe
     .else
+endif
         call RunWindow
+ifndef GAME_ONLY
     .endif
+endif
 endif
     invoke ExitProcess,retcode
 main endp

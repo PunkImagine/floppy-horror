@@ -8,12 +8,18 @@ set "TMP=%TEMP%"
 set "VSCMD_SKIP_SENDTELEMETRY=1"
 if not defined FH_DEV_ENV call "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Auxiliary\Build\vcvars32.bat" >nul
 if errorlevel 1 exit /b 1
-ml /nologo /c /coff /safeseh /WX /I Source /FoBuild\game.obj Source\game.asm
+call :assemble game Release\FloppyHorror.exe
 if errorlevel 1 exit /b 1
-link /nologo /machine:x86 /subsystem:windows,6.01 /nodefaultlib /safeseh /nxcompat /dynamicbase /incremental:no /opt:ref /wx /brepro /map:Build\game.map /out:Release\FloppyHorror.exe Build\game.obj kernel32.lib user32.lib gdi32.lib winmm.lib dwmapi.lib
+call :assemble content Build\content.exe /DGAME_ONLY=1
 if errorlevel 1 exit /b 1
 set "PYTHONUTF8=1"
 python -B Tests\check.py %*
 if errorlevel 1 exit /b 1
 python -B Tests\floppy.py
+exit /b %errorlevel%
+
+:assemble
+ml /nologo /c /coff /safeseh /WX %3 /I Source /FoBuild\%1.obj Source\game.asm
+if errorlevel 1 exit /b 1
+link /nologo /machine:x86 /subsystem:windows,6.01 /nodefaultlib /safeseh /nxcompat /dynamicbase /incremental:no /opt:ref /wx /brepro /map:Build\%1.map /out:%2 Build\%1.obj kernel32.lib user32.lib gdi32.lib winmm.lib dwmapi.lib
 exit /b %errorlevel%

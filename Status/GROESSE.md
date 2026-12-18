@@ -24,3 +24,13 @@ Obergrenze 1.457.664 Bytes. Alle Werte sind Bytes auf dem Datenträger.
 Die fünf markierten Bereiche ergeben 86.103 Bytes. Dazu kommen 434 Bytes vor der ersten Marke und 9.207 Bytes für PE-Struktur, Windows-Aufrufe, Relokationen und Ausrichtung. Die letzten beiden Posten bilden mit 17.987 Bytes aus der letzten Tabellenzeile den Rest von 27.628 Bytes.
 
 Das Abbild hat 2.880 Sektoren zu 512 Bytes. Für Bootsektor, beide FAT-Kopien und Hauptverzeichnis gehen 33 Sektoren ab. Die EXE belegt genau 187 der 2.847 Datensektoren, also 6,57 % des nutzbaren Platzes. 2.660 Sektoren bleiben frei. Das böte Platz für weitere Gebäudeflügel mit eigenen Geräuschen und Verfolgungswegen. Zum Vergleich passen rechnerisch noch 14 vollständige Programme dieser Größe in die freien Datensektoren.
+
+## Auftrag 1B · E1
+
+`build.bat` baut zusätzlich die eigenständige Messfassung `Build/content.exe` mit `GAME_ONLY`. Sie enthält weder Prüfdaten noch Schaltererkennung, Dateiausgabe, Bildprotokoll oder versteckte Ausgabefläche. `Tests/measure.py` kontrolliert auch die beiden Link-Karten und Importlisten.
+
+| Stand | Spiel ohne Prüfungen | Prüfungen inkl. PE-Differenz | EXE | Frei auf FAT12 |
+|---|---:|---:|---:|---:|
+| E1 | 92.672 | 14.336 | 107.008 | 1.350.656 |
+
+Die Messfassung besteht aus 9.671 Bytes Bild, 47.277 Welt, 7.389 Ton, 8.614 Gegner und Verstecke, 10.782 Spielablauf und Fenster, 87 Einstieg und 8.852 Bytes vor der ersten Marke und PE-Struktur. Der zusammenhängende Prüfbereich der Release-Datei belegt 12.103 Bytes. Die restliche Differenz entsteht unter anderem durch bedingte Zweige, Windows-Aufrufe und die Sektorausrichtung.

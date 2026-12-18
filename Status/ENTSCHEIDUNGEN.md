@@ -47,3 +47,5 @@
 - Der eigene Testbau unter `Build` nimmt nur Dauer, Tasten und Blickänderungen entgegen. Die ausgelieferte Datei enthält diesen Anschluss nicht.
 - Die Erscheinungen richten sich nach der Bewegung. Zwei gleiche Eingabefolgen mit anderem Startzeitpunkt prüfen die Variation, genaue Wiederholungen prüfen die Reproduzierbarkeit. Der Beobachter am normalen Spielfenster liest nur fertige Bildzustände.
 - `A2150` beim ersten Bau des Schlunds kam von einem unzulässigen Register bei `fidiv`. Der Divisor liegt jetzt im Speicher. Die erste Hand hatte in 142121-095834 einen offenen Übergang. Beide angrenzenden Ringe teilen nun dieselbe Achse, die Überbelichtung durch die Lampe ist behoben.
+- Vorhänge und Rohre sind eigene Verdeckungen vor der ruhenden Kamera. Gedämpfter Schall im Spind und hinter der Gummibahn erhält die Richtung der Schritte. Hinter den Rohren bleibt der Raum offen.
+- Ein zweiter Link mit `GAME_ONLY` entfernt auch die außerhalb des Prüfblocks bedingten Fenster- und Messpfade. Die Differenz beider Dateigrößen berücksichtigt die Auswirkungen auf Importtabellen und Ausrichtung.
