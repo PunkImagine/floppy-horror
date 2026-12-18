@@ -256,10 +256,11 @@ gameFile dd ?
 .data
 gameName db "game.bin",0
 traceName db "path.bin",0
+include endurance.inc
 .code
 SelectRoute proc
     mov eax,offset shortRoute
-    .if mode == 'h' || mode == 's'
+    .if mode == 'h' || mode == 's' || mode == 'p'
         mov eax,offset hallRoute
     .elseif mode == 'j'
         mov eax,offset journeyRoute
@@ -269,6 +270,9 @@ SelectRoute proc
         mov sampleOnly,1
     .elseif mode == 'l'
         mov eax,offset lossRoute
+        mov sampleOnly,1
+    .elseif mode == 'b'
+        mov eax,offset edgeRoute
         mov sampleOnly,1
     .elseif mode == 'w'
         mov eax,offset westRoute
@@ -287,6 +291,10 @@ SelectRoute proc
         add eax,20
     .endw
     mov routeTicks,edx
+    .if mode == 'm'
+        call SeriesLength
+        mov sampleOnly,1
+    .endif
     invoke OpenOutput,addr traceName
     mov traceFile,eax
     invoke OpenOutput,addr gameName
@@ -296,6 +304,14 @@ SelectRoute endp
 ReadEntry proc
     .if !entryTicks
         mov ecx,route
+        .if mode == 'm' && !dword ptr [ecx]
+            mov eax,seriesIndex
+            cmp eax,seriesEnd
+            jae Fatal
+            mov ecx,[eax]
+            mov route,ecx
+            add seriesIndex,4
+        .endif
         mov eax,[ecx]
         mov entryTicks,eax
         mov eax,[ecx+4]
@@ -306,6 +322,9 @@ ReadEntry proc
         mov lookDY,eax
         mov eax,[ecx+16]
         mov entryFile,eax
+        .if mode == 'm' && seriesIndex != offset series+4
+            mov entryFile,0
+        .endif
         add route,20
     .endif
     dec entryTicks

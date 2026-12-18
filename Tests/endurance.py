@@ -1,0 +1,137 @@
+"""Recheck the recorded 60 Hz simulation independently of the game's Blocked routine."""
+from collections import defaultdict
+from math import floor, hypot
+from struct import Struct
+
+from measure import check, must_fail
+
+POSE = Struct("<4I4f8I")
+BOX = Struct("<8fI12x")
+TOTALS = Struct("<16I")
+TITLE, PLAY, GRAB, LOSS, WIN = range(5)
+START = (38, -119)
+ROUND = [(WIN, (2, 3, 7)), (LOSS, ()), (WIN, (2, 6, 7)), (LOSS, ())]
+
+
+def rectangles(raw):
+    check(len(raw) and len(raw) % BOX.size == 0, "Ungültige Wandliste")
+    for x, y, z, _, right, top, ceiling, _, flags in BOX.iter_unpack(raw):
+        if flags & 1:
+            check(x < right and y < top and z < ceiling, "Entarteter Kollisionskörper")
+            yield x, y, right, top
+
+
+def in_baths(x, y):
+    return ((-320 <= x <= 320 and -200 <= y <= 840)
+            or (-2330 <= x <= 2330 and 840 <= y <= 3040)
+            or (-900 <= x <= 900 and 3040 <= y <= 4770))
+
+
+def index_boxes(walls):
+    bins = defaultdict(list)
+    for box in walls:
+        x, y, right, top = box
+        for i in range(floor((x-24)/128), floor((right+24)/128)+1):
+            for j in range(floor((y-24)/128), floor((top+24)/128)+1):
+                bins[i, j].append(box)
+    return bins
+
+
+def clearance(bins, point, radius):
+    x, y = point
+    if not in_baths(x, y):
+        return False
+    for left, bottom, right, top in bins[floor(x/128), floor(y/128)]:
+        dx = max(left-x, 0, x-right)
+        dy = max(bottom-y, 0, y-top)
+        if dx*dx + dy*dy < radius*radius - 0.001:
+            return False
+    return True
+
+
+def confirm_sequence(rounds, flag):
+    expected = {"-finish": ROUND[:1], "-loss": ROUND[1:2], "-journey": ROUND[2:3],
+                "-bounds": ROUND[3:], "-marathon": ROUND*5}
+    check(rounds == expected.get(flag, []), f"Unerwartete Spielenden oder Ventilfolge in {flag}")
+
+
+def self_test():
+    bins = index_boxes([(0, 0, 80, 100)])
+
+    def player(point):
+        check(clearance(bins, point, 24), "Kollision")
+
+    player((-24, 50))
+    player((-18, -16))
+    check(clearance(bins, (-18, 30), 18), "Gegnerradius")
+    for point in [(-23.99, 50), (-18, -15), (10, 10), (2000, 0), (float("nan"), 0)]:
+        must_fail(player, point)
+    confirm_sequence(ROUND*5, "-marathon")
+    must_fail(lambda seq: confirm_sequence(seq, "-marathon"), ROUND*4)
+    must_fail(lambda seq: confirm_sequence(seq, "-marathon"), ROUND[::-1]*5)
+
+
+def audit(work, flag, path, game):
+    walls = list(rectangles((work/"walls.bin").read_bytes()))
+    bins = index_boxes(walls)
+    counts = TOTALS.unpack((work/"totals.bin").read_bytes())
+    ticks, faults, first, stall, failures, steps, events, wins, losses, resets, whistles, turns, overflow, drops, free, lux = counts
+    check(ticks == path[-1][0] and not (faults or first or stall or failures), "Kollision oder Wegsuche")
+    check(0 < free <= 256*216 and 0 < lux <= 4*4194304, "Ungültige Welt")
+    check(not overflow and not drops, "Stimmen- oder Ausgabepuffer erschöpft")
+    data = (work/"motion.bin").read_bytes()
+    check(len(data) == ticks * POSE.size, "Unvollständige Bewegungsdaten")
+    segment = 0
+    old_state = None
+    last_mask = restarts = openings = pursuit_ticks = 0
+    rounds, valves = [], []
+    for i, record in enumerate(POSE.iter_unpack(data), 1):
+        tick, state, keys, age, x, y, hx, hy, hunt, seen, heard, node, mask, errors, stamina, stun = record
+        p, h = (x, y), (hx, hy)
+        check(tick == i and state <= WIN and keys == path[segment][1], f"Eingabe bei Schritt {i}")
+        check(stamina <= 300 and stun <= 224 and not errors and hunt <= 2
+              and seen <= 1 and heard <= 1 and node < 256*216, f"Zustand bei Schritt {i}")
+        check(clearance(bins, p, 24), f"Spieler bei Schritt {i} in Wand oder außerhalb der Welt")
+        check(clearance(bins, h, 18), f"Gegner bei Schritt {i} in Wand oder außerhalb der Welt")
+        if old_state is not None:
+            if old_state != PLAY and state == PLAY:
+                check(old_state in (TITLE, LOSS, WIN) and age == mask == hunt == stun == 0
+                      and p == START and stamina == 300 and h == (-219, 2738), f"Start bei Schritt {i}")
+                restarts += old_state != TITLE
+                valves = []
+            else:
+                check(hypot(x-px, y-py) <= 5.851 and hypot(hx-gx, hy-gy) <= 3.941,
+                      f"Positionssprung bei Schritt {i}")
+                check(age == prior_age + (old_state == PLAY), f"Spielzeit bei Schritt {i}")
+                if mask != last_mask:
+                    check(mask <= 7 and mask > last_mask and (mask ^ last_mask) in (1, 2, 4)
+                          and keys & 16 and state == PLAY, f"Ventil bei Schritt {i}")
+                    valves.append(mask)
+                    openings += 1
+                if old_state != state:
+                    check((old_state, state) in ((PLAY, GRAB), (GRAB, LOSS), (PLAY, WIN)),
+                          f"Unzulässiger Zustandswechsel bei Schritt {i}")
+                    if state in (WIN, LOSS):
+                        rounds.append((state, tuple(valves)))
+        if hunt == 2 and state == PLAY:
+            pursuit_ticks += 1
+        if i == path[segment][0]:
+            row, info = path[segment], game[segment]
+            check((round(x), round(y), state) == (*row[2:4], row[7])
+                  and (mask, hunt, round(hx), round(hy)) == (info[0], *info[3:6]),
+                  f"Widerspruch im Wegprotokoll bei Schritt {i}")
+            segment += 1
+        px, py, gx, gy = x, y, hx, hy
+        prior_age, old_state, last_mask = age, state, mask
+    confirm_sequence(rounds, flag)
+    check(segment == len(path) and wins == sum(s == WIN for s, _ in rounds)
+          and len(rounds) == wins + losses == resets == restarts
+          and (wins, losses, resets) == game[-1][8:11] and turns == openings,
+          "Abweichende Gesamtzahlen")
+    if rounds:
+        check(steps and events and pursuit_ticks, "Kein aktiver Gegner")
+    if flag == "-marathon":
+        check(ticks >= 40*3600 and whistles >= 5 and path[-1][4] >= 5000,
+              "Dauerlauf ohne ausreichende Spielzeit, Pfeife oder Wandkontakte")
+    print(f"{ticks} Positionen pro Figur, {len(walls)} Hindernisse, {pursuit_ticks} Schritte Verfolgung, "
+          f"{wins} Siege, {losses} Niederlagen, {resets} Neustarts")

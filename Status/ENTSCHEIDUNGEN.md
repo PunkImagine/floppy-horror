@@ -15,3 +15,5 @@
 - Der Bademeister hört Schritte und Ventile, prüft Sicht und findet Wege im aus der Kollision abgeleiteten Raster. Eine Pfeife hält ihn kurz an und verrät die Position. Die ersten Probewege endeten an den Ventilen. Ein geringeres Anfangstempo mit Zunahme pro Ventil ließ eine zweite Reihenfolge zu.
 - Die Außenansicht beim Sieg trennt das Schlussbild räumlich vom großen Ausgangsschild. Die Kamera ändert dafür nicht die gespeicherte Spielerposition.
 - SSE2 mit FTZ und DAZ lässt ausklingende Filterzustände zu Null werden. Das vermeidet einen messbaren Einbruch bei langer Stille.
+- M4: Der alte Dauerlauf in `Build/20261218-020105-324008` kam nur auf 15 Neustarts. R im Versteck hatte keine Wirkung. Die Randroute verlässt nun die Ecke und pfeift. Der Prüfer verlangt alle 20 Spielenden in Reihenfolge und kontrolliert beide Figuren je Schritt.
+- M4: Zusätzliche Kollisionskörper schützen die Rohre, Kesselarmaturen und Rettungsringe. Abstand zur Steigleitung im Eingang vorher 2,34 cm (`Build/20261218-081312-450138`), danach 36,60 cm (`Build/20261218-081417-413649`).

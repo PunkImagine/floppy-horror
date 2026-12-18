@@ -1,5 +1,8 @@
 include routes.inc
 .data
+allowedFlags db "-test",0,"-hall",0,"-screen",0,"-pace",0,"-west",0,"-east",0,"-north",0
+             db "-loss",0,"-finish",0,"-journey",0,"-bounds",0,"-marathon",0,0
+rateName db "timing.bin",0
 soundName db "sound.wav",0
 statName db "stats.bin",0
 bmpHeader db "BM"
@@ -14,6 +17,9 @@ dw 4,16
 db "data"
 waveSize dd 180*CHUNK
 .data?
+refreshRate dd ?
+lastFrameUS dd ?
+frameTimes dd 495 dup(?)
 caughtSaved dd ?
 waveFile dd ?
 startMeasure dq ?
@@ -31,7 +37,7 @@ statAudio dd ?
 statInterrupted dd ?
 statEnd label dword
 .code
-ParseMode proc uses esi
+ParseMode proc uses esi edi
     invoke GetCommandLineA
     mov esi,eax
     .if byte ptr [esi] == 34
@@ -50,9 +56,26 @@ ParseMode proc uses esi
     .while byte ptr [esi] == 32
         inc esi
     .endw
-    .if byte ptr [esi] == '-'
-        movzx eax,byte ptr [esi+1]
-        mov mode,eax
+    .if byte ptr [esi]
+        mov edi,offset allowedFlags
+        .while byte ptr [edi]
+            xor ecx,ecx
+            .while byte ptr [edi+ecx]
+                mov al,[edi+ecx]
+                .break .if al != byte ptr [esi+ecx]
+                inc ecx
+            .endw
+            .if !byte ptr [edi+ecx] && !byte ptr [esi+ecx]
+                movzx eax,byte ptr [esi+1]
+                mov mode,eax
+                ret
+            .endif
+            .while byte ptr [edi]
+                inc edi
+            .endw
+            inc edi
+        .endw
+        invoke ExitProcess,2
     .endif
     ret
 ParseMode endp
@@ -71,11 +94,14 @@ RunProbe proc
     invoke ElapsedUS,addr startup
     mov initTime,eax
     call OpenDisplay
+    invoke GetDeviceCaps,hDC,116
+    mov refreshRate,eax
     call OpenSound
     mov eax,prepared
     mov statAudio,eax
     call SelectRoute
-    .if mode != 'l' && mode != 'f' && mode != 'j'
+    call BeginAudit
+    .if mode != 'l' && mode != 'f' && mode != 'j' && mode != 'm' && mode != 'b'
         mov actions,ENTER_KEY
         call UpdateWorld
         mov actions,0
@@ -90,7 +116,7 @@ RunProbe proc
     invoke QueryPerformanceCounter,addr startMeasure
     .repeat
         call PumpMessages
-        .if mode == 's'
+        .if mode == 's' || mode == 'p'
             invoke GetLastInputInfo,addr lastInput
             mov eax,lastInput[4]
             .if eax != firstInput || !running
@@ -100,6 +126,7 @@ RunProbe proc
         .endif
         call ReadEntry
         call StepGame
+        call AuditStep
         .if tick <= 2
             call QueueSound
         .endif
@@ -111,6 +138,14 @@ RunProbe proc
         .if !sampleOnly || !entryTicks || !(tick & 15)
             call DrawFrame
             call Present
+            .if rendered < 495
+                invoke ElapsedUS,addr startMeasure
+                mov ecx,rendered
+                mov edx,eax
+                sub edx,lastFrameUS
+                mov frameTimes[ecx*4],edx
+                mov lastFrameUS,eax
+            .endif
             inc rendered
         .endif
         invoke OutputBytes,waveFile,offset mixBuffer,CHUNK
@@ -133,6 +168,17 @@ RunProbe proc
     mov statH,eax
     call CloseDisplay
     call CloseSound
+    call EndAudit
+    invoke OpenOutput,addr rateName
+    mov waveFile,eax
+    invoke OutputBytes,waveFile,offset refreshRate,4
+    mov ecx,rendered
+    .if ecx > 495
+        mov ecx,495
+    .endif
+    shl ecx,2
+    invoke OutputBytes,waveFile,offset frameTimes,ecx
+    invoke CloseHandle,waveFile
     mov eax,numFaces
     mov statFaces,eax
     mov eax,numPolys

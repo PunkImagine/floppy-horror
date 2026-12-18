@@ -1,0 +1,180 @@
+; Diagnostic mode only. Repeat actual input routes without repairing state
+; between runs. Log each pose for an independent collision check.
+.data
+poseName db "motion.bin",0
+boxName db "walls.bin",0
+resultsName db "totals.bin",0
+align 4
+edgeRoute label dword
+    stepInput 62,0,0,0,titleName
+    stepInput 1,ENTER_KEY
+    stepInput 30,0,0,0,standName
+    stepInput 81,2,0,1207
+    stepInput 100,10,-461,-1810
+    stepInput 100,5,936,1072
+    stepInput 87,2,-475,-399
+    stepInput 216,8
+    stepInput 311,5,0,401
+    stepInput 79,2,338,-850
+    stepInput 180,33,-583,26
+    stepInput 109,9,180,476
+    stepInput 298,513,-337,47
+    stepInput 81,12,71,-77
+    stepInput 145,1,825,1128
+    stepInput 55,4,0,-453
+    stepInput 112,33,667
+    stepInput 56,512,228,417
+    stepInput 100,1,1327,-1542,walkName
+    stepInput 400,1,0,0,nearName
+    stepInput 590,10,-316,610
+    stepInput 277,33,38
+    stepInput 220,5,-358,-412
+    stepInput 400,16,1015
+    stepInput 266,1,-912,21,closeName
+    ; Wait out two patrols in cover. Walk clear of the corner, then call
+    ; the attendant into the doorway. Enter only restarts after a loss.
+    stepInput 8400,0,0,1207
+    stepInput 82,1,1159,-528,doorName
+    stepInput 104,1,-668,0,basinName
+    stepInput 1,WHISTLE_KEY
+    stepInput 1600,0,0,0,lostName
+    stepInput 2,ENTER_KEY,0,0,resetName
+    dd 0
+series label dword
+    repeat 5
+        dd offset finishRoute,offset lossRoute,offset journeyRoute,offset edgeRoute
+    endm
+    dd 0
+.data?
+seriesIndex dd ?
+seriesEnd dd ?
+poseHandle dd ?
+poseRecord dd 16 dup(?)
+faults dd ?
+firstFault dd ?
+totalChecks dd ?
+maxStall dd ?
+auditCounts dd 16 dup(?)
+.code
+
+SeriesLength proc uses esi ebx
+    mov esi,offset series
+    xor edx,edx
+    .while dword ptr [esi]
+        mov ebx,[esi]
+        .while dword ptr [ebx]
+            add edx,[ebx]
+            add ebx,20
+        .endw
+        add esi,4
+    .endw
+    mov seriesIndex,offset series+4
+    mov seriesEnd,esi
+    mov route,offset finishRoute
+    mov routeTicks,edx
+    ret
+SeriesLength endp
+
+BeginAudit proc uses ebx
+    invoke OpenOutput,addr boxName
+    mov ebx,eax
+    imul eax,numBoxes,B_SIZE
+    invoke OutputBytes,ebx,offset boxes,eax
+    invoke CloseHandle,ebx
+    invoke OpenOutput,addr poseName
+    mov poseHandle,eax
+    ret
+BeginAudit endp
+
+RecordFault proc
+    inc faults
+    .if !firstFault
+        mov eax,tick
+        mov firstFault,eax
+    .endif
+    ret
+RecordFault endp
+
+AuditStep proc
+    inc totalChecks
+    movaps xmm0,player
+    call Blocked
+    jnc legalPlayer
+    call RecordFault
+legalPlayer:
+    .if hunterState
+        push bodyR
+        mov eax,guardRadius
+        mov bodyR,eax
+        movaps xmm0,hunter
+        call Blocked
+        pop bodyR
+        jnc legalHunter
+        call RecordFault
+    .endif
+legalHunter:
+    mov eax,stallFrames
+    .if eax > maxStall
+        mov maxStall,eax
+    .endif
+    mov eax,tick
+    mov poseRecord,eax
+    mov eax,gameState
+    mov poseRecord[4],eax
+    mov eax,actions
+    mov poseRecord[8],eax
+    mov eax,playTicks
+    mov poseRecord[12],eax
+    movq xmm0,qword ptr player
+    movq qword ptr poseRecord[16],xmm0
+    movq xmm0,qword ptr hunter
+    movq qword ptr poseRecord[24],xmm0
+    mov eax,hunterState
+    mov poseRecord[32],eax
+    mov eax,hunterSeen
+    mov poseRecord[36],eax
+    mov eax,hunterHeard
+    mov poseRecord[40],eax
+    mov eax,hunterNext
+    mov poseRecord[44],eax
+    mov eax,valveMask
+    mov poseRecord[48],eax
+    mov eax,huntFailures
+    mov poseRecord[52],eax
+    mov eax,stamina
+    mov poseRecord[56],eax
+    mov eax,stunned
+    mov poseRecord[60],eax
+    invoke OutputBytes,poseHandle,offset poseRecord,64
+    ret
+AuditStep endp
+
+auditValue macro idx,field
+    mov eax,field
+    mov auditCounts[4*idx],eax
+endm
+
+EndAudit proc uses ebx
+    invoke CloseHandle,poseHandle
+    auditValue 0,totalChecks
+    auditValue 1,faults
+    auditValue 2,firstFault
+    auditValue 3,maxStall
+    auditValue 4,huntFailures
+    auditValue 5,huntSteps
+    auditValue 6,huntEvents
+    auditValue 7,winCount
+    auditValue 8,lostCount
+    auditValue 9,restartCount
+    auditValue 10,whistles
+    auditValue 11,turnEvents
+    auditValue 12,mixOverflow
+    auditValue 13,dropped
+    auditValue 14,mapFree
+    auditValue 15,endLux
+    invoke OpenOutput,addr resultsName
+    mov ebx,eax
+    invoke OutputBytes,ebx,offset auditCounts,64
+    invoke CloseHandle,ebx
+    ret
+EndAudit endp

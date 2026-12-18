@@ -35,8 +35,6 @@ GetWindowRect proto :dword,:dword
 MonitorFromWindow proto :dword,:dword
 GetMonitorInfoA proto :dword,:dword
 ClientToScreen proto :dword,:dword
-GetCursorPos proto :dword
-SetCursorPos proto :dword,:dword
 SetCursor proto :dword
 ClipCursor proto :dword
 StretchDIBits proto :dword,:dword,:dword,:dword,:dword,:dword,:dword,:dword,:dword,:dword,:dword,:dword,:dword
@@ -47,6 +45,8 @@ SelectObject proto :dword,:dword
 DeleteObject proto :dword
 DeleteDC proto :dword
 GdiFlush proto
+DwmFlush proto
+GetDeviceCaps proto :dword,:dword
 waveOutOpen proto :dword,:dword,:dword,:dword,:dword,:dword
 waveOutPrepareHeader proto :dword,:dword,:dword
 waveOutWrite proto :dword,:dword,:dword
@@ -89,5 +89,4 @@ RegisterRawInputDevices proto :dword,:dword,:dword
 GetRawInputData proto :dword,:dword,:dword,:dword,:dword
 GetLastInputInfo proto :dword
 SendMessageA proto :dword,:dword,:dword,:dword
-GetForegroundWindow proto
 waveOutPause proto :dword

@@ -28,6 +28,7 @@ Lobby proc
     pipe -235,-194,339,-235,798,339,6,T_RUST
     pipe 278,762,0,278,762,289,10,T_RUST
     pipe 307,762,0,307,762,289,7,T_RUST
+    brick 258,743,0,320,800,289,-1,SOLID
     brick 261,743,33,318,779,43,T_BLACK
     brick 261,743,184,318,779,194,T_BLACK
     ; Ticket booth, with a slit below the security grille.
@@ -81,6 +82,7 @@ Lobby proc
     plate 143,798,133,110,0,110,T_CLOCK,0,0
     brick -268,790,194,-184,797,201,T_RUST
     ring -225,780,160
+    brick -261,774,0,-189,800,196,-1,SOLID
     pipe -223,785,127,-211,764,66,2,T_GAUZE,5
     pipe -211,764,66,-210,765,15,2,T_GAUZE,5
     brick -297,658,0,-250,718,46,T_WOOD,3

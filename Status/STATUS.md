@@ -1,8 +1,8 @@
 # Floppy Horror · Auftrag 1 · Assembly
 
-M3 ist spielbar und lokal geprüft. 90.112 Bytes. Zwei echte Siegwege, Verlust und Neustart. Alle drei Fassungen liefen im sichtbaren Vollbildfenster, jeweils bei freiem Rechner ohne Eingriff.
+M4 in Arbeit. 93.184 Bytes. `-marathon` prüft 20 vollständige Runden in einem Prozess. Die neue Randroute verlässt ihre Deckung und löst den Neustart am Endbild aus.
 
-1. Dauerläufe, Kollisionsgrenzen und die Ausgabe im Bildschirmlauf prüfen.
+1. Grundriss zusätzlich abseits der Wege untersuchen und das Vollbild messen.
 2. FAT12 schreiben, zurücklesen und die finale Größe aufschlüsseln.
 3. Englische Anleitung, Schlussbilanz und lokaler M4-Commit.
 
@@ -36,3 +36,10 @@ M3 ist spielbar und lokal geprüft. 90.112 Bytes. Zwei echte Siegwege, Verlust u
 | Lauf | `Build/20261218-015714-524388`, sichtbares Vollbild 2560 × 1440, 495 Bilder in 952.897 µs. | ERFÜLLT MIT ANMERKUNG |
 
 M1–M3: 525,4 / 519,5 / 519,5 Bilder pro Sekunde sind ungedrosselte GDI-Übergaben inklusive `GdiFlush`, keine Messung der Monitoraktualisierungen. Speicherziel derselben Größe mit M1–M3 bei 159,5 / 157,3 / 134,4 Bildern pro Sekunde.
+
+## M4 · Abschluss in Arbeit
+
+| Kriterium | Nachweis | Urteil |
+|---|---|---|
+| Dauerlauf | `Build/20261218-081458-518468`, 159.860 Schritte bei 60 Hz, davon 10.830 gerendert. 10 Siege, 10 Niederlagen, 20 Neustarts, 24.000 Kontakte. Beide Figuren in jedem Schritt gegen 123 Hindernisse geprüft. | ERFÜLLT |
+| Vollbild, Abbild und Dokumentation | Schlussprüfung steht aus. | NICHT GEPRÜFT |

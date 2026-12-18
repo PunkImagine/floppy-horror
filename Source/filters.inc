@@ -1,6 +1,9 @@
 ; Filtration plant, north of the two emergency routes.
 vessel macro px,py
     brick px-99,py-99,0,px+99,py+99,389,-1,3
+    ; Cover the curved sides, foot and protruding gauge with two cross bars.
+    brick px-127,py-62,0,px+127,py+62,356,-1,SOLID
+    brick px-62,py-127,0,px+62,py+127,356,-1,SOLID
     pipe px,py,0,px,py,36,128,T_BLACK,12
     invoke Tube,px,py,36,px,py,64,126,113,12,T_RUST
     pipe px,py,64,px,py,356,113,T_ENAMEL,16

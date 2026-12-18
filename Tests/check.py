@@ -7,9 +7,10 @@ import subprocess
 import sys
 import wave
 
+import endurance
 from measure import PROJECT, EXE, LIMIT, measure, must_fail, check
 
-ROUTES = {"-test", "-hall", "-screen", "-east", "-west", "-north", "-loss", "-finish", "-journey"}
+ROUTES = {"-test", "-hall", "-screen", "-pace", "-east", "-west", "-north", "-loss", "-finish", "-journey", "-bounds", "-marathon"}
 WINGS = {"-west": (-1776,2522), "-east": (1399,2313), "-north": (631,3847)}
 
 
@@ -25,8 +26,12 @@ def verify_sound(path, ticks):
     with wave.open(str(path)) as sound:
         check(sound.getnframes() == ticks*800 and sound.getnchannels() == 2, "Tonlänge")
         check(sound.getframerate() == 48000 and sound.getsampwidth() == 2, "PCM-Format")
-        samples = sound.readframes(sound.getnframes())
-        check(len(samples) == ticks*3200 and len(set(samples[:96000])) > 8, "Stille oder kurzer Ton")
+        for start in range(0, ticks, 60):
+            count = min(60, ticks-start)*800
+            samples = sound.readframes(count)
+            check(len(samples) == count*4 and samples.count(0) != len(samples), "Stille oder kurzer Ton")
+            if not start:
+                check(len(set(samples[:96000])) > 8, "Kein Spielton")
 
 
 def verify_path(rows, flag):
@@ -35,7 +40,7 @@ def verify_path(rows, flag):
     if flag in WINGS:
         x,y = WINGS[flag]
         check(abs(rows[-1][2]-x)<5 and abs(rows[-1][3]-y)<5, "Ziel im Seitenflügel verfehlt")
-    if flag in {"-hall","-screen"}:
+    if flag in {"-hall","-screen","-pace"}:
         x,y,hits = rows[-1][2:5]
         # Nearest point on the corner of the bench. Logs round to centimetres.
         gap = (max(0,351-x)**2 + max(0,y-910)**2)**0.5
@@ -46,13 +51,16 @@ def verify_path(rows, flag):
 def verify_story(rows, game, flag):
     check(len(game) == len(rows) and len(game)>1, "Unvollständige Spielspur")
     check(all(g[7] == g[11] == 0 for g in game), "Wegsuche oder Stimmenlimit")
-    if flag not in {"-finish","-journey","-loss"}:
+    if flag not in {"-finish","-journey","-loss","-bounds"}:
         return
     states = [r[7] for r in rows]
     check(states[0] == 0 and states[1] == 1, "Titel oder Start fehlt")
     check(states[-1] == 1 and game[-1][0]==0 and game[-1][3]==0 and game[-1][10]==1,
           "Unvollständiger Neustart")
     check(rows[-1][2:4]==(38,-119), "Falsche Startposition nach Neustart")
+    if flag == "-bounds":
+        check(rows[-2][4]>1000 and states[-2]==3 and game[-1][8:10]==(0,1), "Randroute unvollständig")
+        return
     check(any(g[3]==2 and g[6]<650 for g in game), "Verfolgung fehlt")
     if flag == "-loss":
         check(states[-2]==3 and game[-1][8:10]==(0,1), "Niederlage fehlt")
@@ -71,18 +79,20 @@ def verify_story(rows, game, flag):
 def verify_run(work, flag):
     us, n, init, faces, polys, hits, moves, w, h, device, stopped = struct.unpack(
         "<11I", (work/"stats.bin").read_bytes())
-    print(f"{w}x{h} {'sichtbar' if flag=='-screen' else 'DIB'}, {device} Audiopuffer")
+    print(f"{w}x{h} {'sichtbar' if flag in ('-screen','-pace') else 'DIB'}, {device} Audiopuffer")
     check(not stopped, "Eingabe beim sichtbaren Lauf")
     check(w*h>0 and faces>=polys>0 and us>0 and n>0, "Ungültige Laufmessung")
     names = ["stand","walk","close"]
     if flag in WINGS:
         names += ["door","room","near","far"]
-    if flag in {"-hall","-screen"}:
+    if flag in {"-hall","-screen","-pace"}:
         names += ["basin","tower","bay"]
     if flag in {"-finish","-journey"}:
         names += ["title","exit","won","reset"]+[f"{s}-{v}" for v in "abc" for s in ("valve","spin","open")]
     if flag=="-loss":
         names += ["title","plan","chase","caught","lost","reset"]
+    if flag=="-bounds":
+        names += ["title","near","door","basin","lost","reset"]
     if flag=="-journey":
         names += ["locked","pressure","poster","plan"]
     captures = [(work / (name+".bmp")).read_bytes() for name in names]
@@ -93,20 +103,23 @@ def verify_run(work, flag):
     path = list(struct.iter_unpack("<8i",(work/"path.bin").read_bytes()))
     print(f"{len(path)} Abschnitte, Zielposition {path[-1][2:4]}")
     verify_path(path, flag)
-    if flag in {"-hall","-screen"}:
+    if flag in {"-hall","-screen","-pace"}:
         inside = path[:-1] + [(path[-1][0],8,410,905,28,90,4,0)]
         must_fail(lambda bad: verify_path(bad,flag),inside)
     must_fail(lambda bad: verify_path(bad,flag),path+path[:1])
     verify_sound(work/"sound.wav",path[-1][0])
     must_fail(lambda ticks: verify_sound(work/"sound.wav",ticks),path[-1][0]+1)
-    if (work/"game.bin").exists():
-        game = list(struct.iter_unpack("<12i",(work/"game.bin").read_bytes()))
-        verify_story(path,game,flag)
-        must_fail(lambda bad: verify_story(path,bad,flag),game[:-1])
-        if flag in {"-loss","-finish","-journey"}:
-            must_fail(lambda bad: verify_story(bad,game,flag),path[:-2]+[path[-1]]*2)
-            print("Siege / Niederlagen / Neustarts", *game[-1][8:11])
-    if flag not in WINGS and flag not in ("-loss","-finish","-journey"):
+    game = list(struct.iter_unpack("<12i",(work/"game.bin").read_bytes()))
+    verify_story(path,game,flag)
+    must_fail(lambda bad: verify_story(path,bad,flag),game[:-1])
+    if flag in {"-loss","-finish","-journey","-bounds"}:
+        must_fail(lambda bad: verify_story(bad,game,flag),path[:-2]+[path[-1]]*2)
+    endurance.audit(work, flag, path, game)
+    if flag not in WINGS and flag not in ("-loss","-finish","-journey","-marathon","-bounds"):
+        rate,*times = struct.unpack(f"<{n+1}I",(work/"timing.bin").read_bytes())
+        ordered = sorted(times)
+        check(0 < sum(times) <= us and min(times)>0, "Ungültige Bildzeiten")
+        print(f"Hz {rate} / Median {ordered[n//2]} / P95 {ordered[n*95//100]} / P99 {ordered[n*99//100]} / Maximum {max(times)} µs")
         check(n==path[-1][0], "Ausgelassene Bilder")
         check(n*1000000 >= 60*us, "Unter 60 Bildern/s")
         print(f"{n} Bilder in {us} µs, {n*1e6/us:.1f} fps")
@@ -116,6 +129,7 @@ def verify_run(work, flag):
 
 
 def main():
+    endurance.self_test()
     raw, parts = measure()
     print("Bild / Welt / Ton / Gegner / Rest", *parts.values())
     print(f"PE32  {len(raw):,} / {LIMIT:,} B  {hashlib.sha256(raw).hexdigest()[:16]}",flush=True)

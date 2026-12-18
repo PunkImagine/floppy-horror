@@ -132,6 +132,7 @@ ShowerRoom proc
     plate 942,1802,122,0,100,142,T_POSTER,0,0
     plate 1403,3039,133,110,0,110,T_CLOCK,0,0
     ring 1802,3018,153
+    brick 1766,3012,0,1838,3040,189,-1,SOLID
     lightBar 1310,1485,324
     lightBar 1819,2273,313
     lightBar 1959,978,321

@@ -132,6 +132,11 @@ Present proc
         cmp eax,0
         jle Fatal
         invoke GdiFlush
+        .if mode == 'p'
+            invoke DwmFlush
+            test eax,eax
+            js Fatal
+        .endif
     .endif
     ret
 Present endp
@@ -312,7 +317,7 @@ OpenDisplay proc uses ebx esi edi
         jz Fatal
     .endif
     call FitScreen
-    .if mode && mode != 's'
+    .if mode && mode != 's' && mode != 'p'
         ; Full-size offscreen path for a busy workstation.
         invoke CreateCompatibleDC,0
         mov hDC,eax

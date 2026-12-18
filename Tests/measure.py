@@ -6,7 +6,7 @@ import re
 PROJECT = Path(__file__).resolve().parents[1]
 EXE = PROJECT / "Release" / "FloppyHorror.exe"
 LIMIT = 1457664
-DLLS = {"kernel32.dll", "user32.dll", "gdi32.dll", "winmm.dll"}
+DLLS = {"kernel32.dll", "user32.dll", "gdi32.dll", "winmm.dll", "dwmapi.dll"}
 
 
 def check(ok, issue):
