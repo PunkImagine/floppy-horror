@@ -14,8 +14,8 @@ from measure import PROJECT, EXE, LIMIT, measure, must_fail, check
 HALL = {"-hall", "-screen", "-pace", "-vsync"}
 STORIES = {"-finish", "-journey", "-loss", "-bounds", "-corner", "-dive"}
 WINGS = {"-west": (-1776,2522), "-east": (1399,2313), "-north": (631,3847)}
-ROUTES = HALL | STORIES | set(WINGS) | {"-test", "-replay", "-marathon"}
-SUITE = ["-test", "-hall", "-west", "-east", "-north", "-corner", "-dive", "-bounds",
+ROUTES = HALL | STORIES | set(WINGS) | {"-test", "-replay", "-marathon", "-ui"}
+SUITE = ["-test", "-ui", "-hall", "-west", "-east", "-north", "-corner", "-dive", "-bounds",
          "-loss", "-finish", "-journey", "-replay", "-marathon"]
 
 
@@ -102,6 +102,8 @@ def verify_run(work, flag):
     check(not stopped, "Eingabe beim sichtbaren Lauf")
     check(w*h>0 and faces>=polys>0 and us>0 and n>0, "Ungültige Laufmessung")
     names = ["stand","walk","close"]
+    if flag=="-ui":
+        names += ["title","focus","help","quit"]
     if flag in WINGS:
         names += ["door","room","near","far"]
     if flag in HALL:
@@ -128,6 +130,16 @@ def verify_run(work, flag):
     path = list(struct.iter_unpack("<8i",(work/"path.bin").read_bytes()))
     print(f"{len(path)} Abschnitte, Zielposition {path[-1][2:4]}")
     verify_path(path, flag)
+    events = list(struct.iter_unpack("<16I", (work/"events.bin").read_bytes()))
+    check(len(events)==path[-1][0], "Unvollständige Ereignisfolge")
+    if flag == "-ui":
+        def verify_menu(samples):
+            picks = [samples[r[0]-1][:2] for r in path]
+            check(picks[:12] == [(0,0),(1,0),(1,0),(1,1),(1,1),(0,0),
+                                  (0,0),(2,0),(2,0),(0,0),(0,0),(0,0)]
+                  and path[10][7] == 0 and path[11][7] == 1, "Menüauswahl")
+        verify_menu(events)
+        must_fail(verify_menu, [events[0]]*len(events))
     if flag in HALL:
         inside = path[:-1] + [(path[-1][0],8,410,905,28,90,4,0)]
         must_fail(lambda bad: verify_path(bad,flag),inside)
@@ -158,7 +170,7 @@ def verify_run(work, flag):
 def compare_routes(a, b):
     def results(work):
         names = {p.name for p in work.glob("*.bmp")}
-        names.update(["sound.wav", "game.bin", "path.bin", "motion.bin", "totals.bin"])
+        names.update(["sound.wav", "game.bin", "path.bin", "motion.bin", "totals.bin", "events.bin"])
         return {name: hashlib.sha256((work/name).read_bytes()).digest() for name in names}
 
     def identical(other):
@@ -169,7 +181,7 @@ def compare_routes(a, b):
     reference = results(a)
     identical(results(b))
     must_fail(identical, dict(reference, **{"stand.bmp": bytes(32)}))
-    print(f"{len(reference)-5} Bilder, Ton und vier Spielprotokolle bytegleich")
+    print(f"{len(reference)-6} Bilder, Ton und fünf Spielprotokolle bytegleich")
 
 
 def main():

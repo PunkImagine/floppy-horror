@@ -14,7 +14,6 @@ hWnd dd ?
 hDC dd ?
 fullscreen dd ?
 active dd ?
-running dd ?
 rawOn dd ?
 keyState dd ?
 taps dd ?
@@ -153,6 +152,10 @@ KeyEvent proc vk:dword,down:dword
         mov edx,8
     .elseif eax == 'E'
         mov edx,16
+    .elseif eax == 'F'
+        mov edx,TORCH_KEY
+    .elseif eax == 'Q'
+        mov edx,HIDE_KEY
     .elseif eax == 10h
         mov edx,32
     .elseif eax == 13

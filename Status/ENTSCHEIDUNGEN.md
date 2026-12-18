@@ -1,5 +1,12 @@
 # Entscheidungen
 
+## Auftrag 1B
+
+- Die Originalfassungen liegen unter dem Namenszusatz `-v1`, damit der Bau der aktuellen Fassung sie nicht ersetzen kann.
+- Beide Pfeilachsen und WASD bewegen dieselbe Auswahl. Die Steuerungstafel kehrt mit Enter zu Spielen zurück, damit Esc überall dieselbe Wirkung hat.
+
+## Auftrag 1
+
 - Schauplatz ist ein stillgelegtes Hallenbad bei Nacht. Wasser, Fliesen und die Akustik eines leeren Bades verbinden Bild, Ton und Bedrohung.
 - Das Zielsystem ist Windows 11 mit x86-32, x87 und SSE2. Ein Software-Rasterizer ermöglicht freie Kameraneigung und echte dreidimensionale Einbauten.
 - Prüfläufe schreiben nur auf ausdrücklichen Schalter ins Arbeitsverzeichnis. Unbeaufsichtigte Proben dürfen weder Eingaben abfangen noch Ton über die Lautsprecher ausgeben.

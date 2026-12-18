@@ -50,6 +50,7 @@
 - `play.inc` – Zustände, Ziel und Bedienung.
 - `lettering.inc` – Titelschrift und Druckspuren.
 - `interface.inc` – Spielanzeigen und Menüs.
+- `menu.inc` – auswählbare Menüpunkte und Steuerungstafel.
 - `map.inc` – Lageplan aus Kollisionsgeometrie.
 - `overlay.inc` – Bildübergänge und Anzeige je Zustand.
 - `outside.inc` – nasse Straße, Schlusskamera und Regen.

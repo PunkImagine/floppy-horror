@@ -1,13 +1,9 @@
 .data
 startLabel db "STADTBAD OST   /   03:15",0
 startHint db "DREI VENTILE. EIN AUSGANG.",0
-startAction db "SPIEL STARTEN",0
+arrowMark db ">",0
 restartAction db "NEUER VERSUCH",0
 againAction db "NOCH EINMAL",0
-enterKeyText db "ENTER",0
-exitKeyText db "ESC  BEENDEN",0
-controlText db "WASD  GEHEN     MAUS  BLICK     E  BENUTZEN     TAB  PLAN",0
-controlsMore db "SHIFT  RENNEN   STRG  SCHLEICHEN   LEER  PFEIFE   F11  VOLLBILD",0
 drownedText db "ERTRUNKEN",0
 wonText db "DRAUSSEN",0
 lostLine db "ER HAT DEINE SCHRITTE GEH",92,"RT.",0
@@ -78,7 +74,13 @@ DimScene proc uses edi,gain:dword,tint:dword
     ret
 DimScene endp
 
+include menu.inc
+
 TitleCard proc
+    .if helpPage
+        call Guide
+        ret
+    .endif
     call TitleWash
     invoke RectFill,60,67,12,12,vermilion
     invoke PrintText,offset startLabel,86,66,2,2,4,cream
@@ -86,13 +88,10 @@ TitleCard proc
     invoke LogoLine,offset lineBase,209,vermilion
     call Distress
     invoke PrintText,offset startHint,62,326,2,2,4,muted
-    invoke RectFill,60,395,93,36,accent
-    invoke PrintText,offset enterKeyText,73,406,2,2,4,darkInk
-    invoke PrintText,offset startAction,173,405,2,2,5,cream
-    invoke PrintText,offset exitKeyText,394,409,1,1,3,muted
-    invoke RectFill,60,463,462,1,465b55h
-    invoke PrintText,offset controlText,61,479,1,1,3,cream
-    invoke PrintText,offset controlsMore,61,500,1,1,3,muted
+    invoke MenuTab,0,offset menuStart,369
+    invoke MenuTab,1,offset menuHelp,407
+    invoke MenuTab,2,offset menuExit,445
+    invoke PrintText,offset menuKeys,61,502,1,1,3,cream
     ret
 TitleCard endp
 
@@ -133,21 +132,20 @@ EndCard proc
         invoke PrintText,offset drownedText,59,172,10,12,10,vermilion
         invoke PrintText,offset lostLine,62,286,2,2,3,cream
         invoke PrintText,offset lostAdvice,62,321,1,2,3,muted
-        invoke PrintText,offset restartAction,173,405,2,2,5,cream
+        invoke MenuTab,0,offset restartAction,393
     .else
         invoke DimScene,116,02090ah
         call TitleWash
         invoke PrintText,offset wonText,59,172,10,12,10,cream
         invoke PrintText,offset victoryLine,62,286,2,2,3,cream
         invoke PrintText,offset afterLine,62,321,1,2,3,muted
-        invoke PrintText,offset againAction,173,405,2,2,5,cream
+        invoke MenuTab,0,offset againAction,393
     .endif
     invoke PrintText,offset startLabel,61,72,2,2,4,muted
     invoke RectFill,61,113,519,2,accent
     invoke PrintText,offset timeLabel,62,137,2,2,3,accent
-    invoke RectFill,60,395,93,36,accent
-    invoke PrintText,offset enterKeyText,73,406,2,2,4,darkInk
-    invoke PrintText,offset exitKeyText,62,488,1,1,3,muted
+    invoke MenuTab,1,offset menuExit,431
+    invoke PrintText,offset menuAgain,61,491,1,1,3,cream
     ret
 EndCard endp
 

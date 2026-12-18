@@ -17,6 +17,13 @@ exitChime dd ?
 BeginPlay proc
     call ResetPlayer
     call ResetHunter
+    mov choice,0
+    mov helpPage,0
+    mov torch,1
+    mov hiddenIn,0
+    mov coverDoor,0
+    mov coverSeen,0
+    mov lossReason,0
     mov gameState,IN_BATHS
     mov playTicks,0
     mov sceneTicks,0
@@ -42,6 +49,7 @@ StartGame proc
     call ResetPlayer
     call ResetHunter
     mov gameState,TITLE_SCREEN
+    mov torch,1
     movaps xmm0,titleEye
     movaps player,xmm0
     mov eax,titleTilt
@@ -53,6 +61,54 @@ StartGame proc
     call UpdateYaw
     ret
 StartGame endp
+
+; Both axes move through the same list. Navigate on key edges so a
+; held movement key cannot make a selection for a dead swimmer.
+MenuInput proc
+    mov ecx,1
+    .if gameState == TITLE_SCREEN
+        inc ecx
+    .elseif pressed & RESTART_KEY
+        inc restartCount
+        call BeginPlay
+        ret
+    .endif
+    .if helpPage
+        .if pressed & ENTER_KEY
+            mov helpPage,0
+            mov choice,0
+            mov menuSound,1
+        .endif
+        ret
+    .endif
+    .if pressed & 5
+        dec choice
+        .if choice == -1
+            mov choice,ecx
+        .endif
+        mov menuSound,1
+    .elseif pressed & 10
+        inc choice
+        .if choice > ecx
+            mov choice,0
+        .endif
+        mov menuSound,1
+    .endif
+    .if pressed & ENTER_KEY
+        .if choice == ecx
+            mov running,0
+        .elseif choice
+            mov helpPage,1
+            mov menuSound,1
+        .else
+            .if gameState != TITLE_SCREEN
+                inc restartCount
+            .endif
+            call BeginPlay
+        .endif
+    .endif
+    ret
+MenuInput endp
 
 CheckReach proc uses ebx
     mov nearValve,-1
@@ -144,9 +200,7 @@ UpdateWorld proc
         dec hintTicks
     .endif
     .if gameState == TITLE_SCREEN
-        .if pressed & (ENTER_KEY or USE_KEY)
-            call BeginPlay
-        .endif
+        call MenuInput
     .elseif gameState == IN_BATHS
         inc playTicks
         call MovePlayer
@@ -188,10 +242,7 @@ UpdateWorld proc
             mov sceneTicks,0
         .endif
     .else
-        .if pressed & (ENTER_KEY or RESTART_KEY)
-            inc restartCount
-            call BeginPlay
-        .endif
+        call MenuInput
     .endif
     ret
 UpdateWorld endp

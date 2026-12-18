@@ -88,6 +88,11 @@ GuardSounds proc
 GuardSounds endp
 
 StorySounds proc
+    .if menuSound
+        mov menuSound,0
+        invoke Strike,352,208,4402,-13,82,1,SINE,0
+        invoke Strike,1150,551,4125,6,47,1,SCRAPE,265
+    .endif
     .if gameState == IN_BATHS
         .if startChime
             mov startChime,0

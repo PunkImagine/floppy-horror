@@ -295,6 +295,9 @@ SelectRoute proc
     .elseif mode == 'd'
         mov eax,offset diveRoute
         mov sampleOnly,1
+    .elseif mode == 'u'
+        mov eax,offset menuRoute
+        mov sampleOnly,1
     .elseif mode == 'w'
         mov eax,offset westRoute
         mov sampleOnly,1

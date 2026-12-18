@@ -1,7 +1,7 @@
 include routes.inc
 .data
 allowedFlags db "-test",0,"-hall",0,"-screen",0,"-pace",0,"-vsync",0,"-west",0,"-east",0,"-north",0,"-replay",0
-             db "-loss",0,"-finish",0,"-journey",0,"-bounds",0,"-corner",0,"-dive",0,"-marathon",0,0
+             db "-loss",0,"-finish",0,"-journey",0,"-bounds",0,"-corner",0,"-dive",0,"-marathon",0,"-ui",0,0
 rateName db "timing.bin",0
 grabName db "grab.bmp",0
 sinkName db "sink.bmp",0

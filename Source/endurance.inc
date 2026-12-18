@@ -5,7 +5,29 @@ poseName db "motion.bin",0
 boxName db "walls.bin",0
 gridName db "grid.bin",0
 resultsName db "totals.bin",0
+eventName db "events.bin",0
+focusName db "focus.bmp",0
+helpName db "help.bmp",0
+quitName db "quit.bmp",0
 align 4
+menuRoute label dword
+    stepInput 30,0,0,0,titleName
+    stepInput 8,2,0,0,focusName
+    stepInput 1,0
+    stepInput 20,ENTER_KEY,0,0,helpName
+    stepInput 1,0
+    stepInput 1,ENTER_KEY
+    stepInput 1,0
+    stepInput 8,4,0,0,quitName
+    stepInput 1,0
+    stepInput 1,8
+    stepInput 1,0
+    stepInput 1,ENTER_KEY
+    stepInput 30,0,0,0,standName
+    stepInput 43,1,0,-36,walkName
+    stepInput 65,1,0,36
+    stepInput 42,4,-234,-12,closeName
+    dd 0
 edgeRoute label dword
     stepInput 62,0,0,0,titleName
     stepInput 1,ENTER_KEY
@@ -82,6 +104,8 @@ series label dword
 seriesIndex dd ?
 seriesEnd dd ?
 poseHandle dd ?
+eventHandle dd ?
+eventRecord dd 16 dup(?)
 poseRecord dd 16 dup(?)
 faults dd ?
 firstFault dd ?
@@ -143,6 +167,8 @@ BeginAudit proc uses ebx esi edi
     invoke CloseHandle,ebx
     invoke OpenOutput,addr poseName
     mov poseHandle,eax
+    invoke OpenOutput,addr eventName
+    mov eventHandle,eax
     ret
 BeginAudit endp
 
@@ -154,6 +180,11 @@ RecordFault proc
     .endif
     ret
 RecordFault endp
+
+eventValue macro idx,field
+    mov eax,field
+    mov eventRecord[4*idx],eax
+endm
 
 AuditStep proc
     inc totalChecks
@@ -206,6 +237,23 @@ legalHunter:
     mov eax,stunned
     mov poseRecord[60],eax
     invoke OutputBytes,poseHandle,offset poseRecord,64
+    eventValue 0,choice
+    eventValue 1,helpPage
+    eventValue 2,torch
+    eventValue 3,hiddenIn
+    eventValue 4,coverSeen
+    eventValue 5,coverDoor
+    eventValue 6,coverTime
+    eventValue 7,scareType
+    eventValue 8,scareTicks
+    eventValue 9,scareCount
+    eventValue 10,runSeed
+    eventValue 11,lampExposure
+    eventValue 12,chaseTime
+    eventValue 13,sprinting
+    eventValue 14,quiet
+    eventValue 15,lossReason
+    invoke OutputBytes,eventHandle,offset eventRecord,64
     ret
 AuditStep endp
 
@@ -216,6 +264,7 @@ endm
 
 EndAudit proc uses ebx
     invoke CloseHandle,poseHandle
+    invoke CloseHandle,eventHandle
     auditValue 0,totalChecks
     auditValue 1,faults
     auditValue 2,firstFault

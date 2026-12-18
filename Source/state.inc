@@ -171,6 +171,8 @@ ENTER_KEY equ 64
 RESTART_KEY equ 128
 MAP_KEY equ 256
 QUIET_KEY equ 512
+TORCH_KEY equ 2048
+HIDE_KEY equ 4096
 VALVE_TIME equ 126
 .data
 valveX dd -1780,2256,0,0
@@ -179,6 +181,22 @@ sprintRate real4 5.85
 quietRate real4 1.80
 .data?
 gameState dd ?
+running dd ?
+choice dd ?
+helpPage dd ?
+menuSound dd ?
+torch dd ?
+hiddenIn dd ?
+coverDoor dd ?
+coverSeen dd ?
+lossReason dd ?
+scareType dd ?
+scareTicks dd ?
+scareCount dd ?
+runSeed dd ?
+coverTime dd ?
+lampExposure dd ?
+chaseTime dd ?
 sceneTicks dd ?
 playTicks dd ?
 valveMask dd ?
