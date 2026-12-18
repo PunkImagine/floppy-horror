@@ -1,10 +1,10 @@
 # Floppy Horror · Auftrag 1B · Ausbau
 
-**Auftrag 1B · E1 in Arbeit.** Originale gesichert. Tastaturmenüs, Lampe, Verstecke, Verfolgung und drei wechselnde Schreckmomente eingebaut. 107.008 Bytes, davon 92.672 ohne Prüfungen. Ziel sind mindestens 1.384.781 Bytes ohne Prüfschalter und höchstens 1.457.664 Bytes insgesamt.
+**Auftrag 1B · E1 gebaut, sichtbare Prüfung offen. E2 begonnen.** Originale gesichert. Stand `ac29aac` mit 107.008 Bytes, davon 92.672 ohne Prüfungen. Ziel sind mindestens 1.384.781 Bytes ohne Prüfschalter und höchstens 1.457.664 Bytes insgesamt.
 
-1. 26 Vorproben der Wegwahl erfolgreich. Echte Bedienprobe ausstehend.
-2. Sobald frei, Vollbild und Bedienung prüfen. Ausgabe der Anwesenheitsabfrage unmittelbar an `python -B Tests/live.py full` übergeben. Das Programm akzeptiert nur `frei`.
-3. E1 abschließen, E2 planen, dann den ersten neuen Teil ganz bauen und prüfen.
+1. E2 zuerst nur Fundbüro und Dunkelkammer. Plan in `AUSBAU.md`.
+2. Sobald frei, E1 am bytegleichen Neubau `Build/20261218-182953-081103` prüfen. Dort Ausgabe der Anwesenheitsabfrage unmittelbar an `python -B Tests/live.py full` übergeben. Alle 26 Vorproben gelangen. Danach Sichtprüfung auch am nächsten Meilenstein.
+3. E2 spielen, ansehen, anhören und Größenplan nachmessen, erst danach verbreitern.
 
 Auftrag 1 ist abgeschlossen (Commit `b802985`, Marke `v1-95kb`). Seine Tabellen und Schlussbilanz stehen in `Status\AUFTRAG_1_BILANZ.md`.
 
@@ -20,3 +20,11 @@ Auftrag 1 ist abgeschlossen (Commit `b802985`, Marke `v1-95kb`). Seine Tabellen 
 | Schreckmomente | `-finish` 142503-866401 und `-ghost` 142509-626615. Bei denselben Gehschritten erscheinen Hand, Schlund und Gesicht an verschiedenen Orten in anderer Reihenfolge. Alle drei angesehen und angehört. Dauerlauf 142625-458421 bestanden. `-journey` und `-replay` mit 26 identischen Bildern, Ton und fünf identischen Spielprotokollen. | ERFÜLLT |
 | Verstecke | `-interiors` 182536-025066. Alle elf in derselben Runde erreicht, betreten, angesehen und verlassen, drei unterschiedliche Sicht- und Hörsituationen. `-ambush` 182552-396030 bestätigt die Ausnahme bei Sichtkontakt. | ERFÜLLT |
 | Bedienprüfung und Vollbild | Fensterloser Gesamttest bestanden. Sichtbare Prüfung ausstehend. | NICHT GEPRÜFT |
+| Einzeldatei und Diskette | Neubau aus Git `ac29aac` unter 182953-081103 ergab beide Dateien bytegleich. 182950-982271 mit 7-Zip als FAT12 gelesen, extrahierte EXE gestartet und Dreierprobe geprüft. | ERFÜLLT |
+
+## E2 · Fundbüro
+
+| Kriterium | Nachweis | Urteil |
+|---|---|---|
+| Platzplan | `AUSBAU.md`, 1.402.472 Bytes geplant. | ERFÜLLT |
+| Erster Abschnitt | In Arbeit. | NICHT GEPRÜFT |
