@@ -1,0 +1,61 @@
+; Floppy Horror - single translation unit, no runtime library.
+.686
+.xmm
+.model flat, stdcall
+option casemap:none
+
+include system.inc
+include math.inc
+include state.inc
+
+segmentMark macro tag
+    .data
+    public tag&Data
+    tag&Data label byte
+    .code
+    public tag&Code
+    tag&Code label byte
+endm
+
+segmentMark Image
+include texture.inc
+include camera.inc
+include project.inc
+include raster.inc
+include shade.inc
+include render.inc
+
+segmentMark World
+include geometry.inc
+include bake.inc
+include baths.inc
+include motion.inc
+
+segmentMark Sound
+include sound.inc
+
+segmentMark Enemy
+
+segmentMark Host
+include window.inc
+include probes.inc
+
+main proc
+    invoke SetProcessDPIAware
+    invoke QueryPerformanceFrequency,addr frequency
+    invoke QueryPerformanceCounter,addr startup
+    call ParseMode
+    call MakeTextures
+    call MakeBaths
+    call BakeWorld
+    call StartWorkers
+    call StartGame
+    .if mode
+        call RunProbe
+    .else
+        call RunWindow
+    .endif
+    invoke ExitProcess,retcode
+main endp
+segmentMark Last
+end main

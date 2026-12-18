@@ -1,0 +1,21 @@
+# Module
+
+- `build.bat` – MASM, Linker, Prüfung mit Python.
+- `Tests/check.py` – PE, Größe, Aufnahmen und Laufdaten.
+- `Source/game.asm` – Einstieg und Reihenfolge der Includes.
+- `system.inc` – Windows-Aufrufe und Dateiausgabe.
+- `math.inc` – Vektoren, Zeit und Zufall.
+- `state.inc` – Datenformate und gemeinsame Puffer.
+- `texture.inc` – Materialseiten.
+- `camera.inc` – Kamera und Blickrichtung.
+- `project.inc` – Projektion und Zuschnitt an der Nahgrenze.
+- `raster.inc` – Abtastung und Tiefentest.
+- `shade.inc` – Pixel, Tiefe und Dunst.
+- `render.inc` – Arbeitsfäden und Bildablauf.
+- `geometry.inc` – Flächen, Quader und Lichtquellen.
+- `bake.inc` – Vorbereitung der Beleuchtung.
+- `baths.inc` – Grundriss und Einrichtung.
+- `motion.inc` – Schritt, Blick und Kollision.
+- `sound.inc` – Tonerzeugung.
+- `window.inc` – Spielschritt und Fenster.
+- `probes.inc` – Prüflauf und Aufzeichnungen.

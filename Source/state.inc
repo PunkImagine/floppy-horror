@@ -1,0 +1,126 @@
+; Geometry and frame contracts shared by the software pipeline.
+SWIDTH equ 960
+SHEIGHT equ 540
+NPIX equ SWIDTH*SHEIGHT
+NWORK equ 8
+MAXFACE equ 49152
+MAXBOX equ 4096
+MAXLAMP equ 160
+MAXLUX equ 4194304
+
+; Face origins and spans are xyz vectors. Values in the fourth lane are zero.
+F_O equ 0
+F_U equ 16
+F_V equ 32
+F_N equ 48
+F_W equ 64
+F_H equ 68
+F_M equ 72
+F_FLAGS equ 76
+F_LUX equ 80
+F_STRIDE equ 84
+F_S equ 88
+F_T equ 92
+F_CENTER equ 96
+F_RAD equ 108
+F_COLOR equ 112
+F_SIZE equ 128
+; Surface properties
+WET equ 1
+GLOW equ 2
+TWOSIDE equ 4
+LIVE equ 8
+; Collision and shadow boxes
+SOLID equ 1
+CASTS equ 2
+B_MIN equ 0
+B_MAX equ 16
+B_ATTR equ 32
+B_SIZE equ 48
+; Lights
+L_POS equ 0
+L_TINT equ 16
+L_INV equ 32
+L_RAD equ 36
+L_GLOW equ 40
+L_SIZE equ 48
+; Projected convex polygon and edges
+P_FACE equ 0
+P_Y0 equ 4
+P_Y1 equ 8
+P_COUNT equ 12
+P_EDGE equ 16
+E_P equ 0
+E_STEP equ 16
+E_Y0 equ 32
+E_Y1 equ 36
+E_SIDE equ 40
+E_SIZE equ 48
+P_SIZE equ 16+5*E_SIZE
+
+; Texture pages: 256,128,64,32
+PAGEBYTES equ 348160
+NTEX equ 64
+T_TILE equ 0
+T_FLOOR equ 1
+T_PLASTER equ 2
+T_RUST equ 3
+T_LAMP equ 4
+T_RED equ 5
+T_BLACK equ 6
+T_POOL equ 7
+
+.data
+align 16
+frontCut real4 4.0
+farCut real4 2350.0
+focal real4 526.0
+imageW dd SWIDTH
+imageH dd SHEIGHT
+lens real4 526.0
+midX real4 480.0
+midY real4 270.0
+bmi dd 40,SWIDTH,-SHEIGHT,200001h,0,NPIX*4,0,0,0,0
+.data?
+align 16
+faces db MAXFACE*F_SIZE dup(?)
+boxes db MAXBOX*B_SIZE dup(?)
+lamps db MAXLAMP*L_SIZE dup(?)
+numFaces dd ?
+numStatic dd ?
+numBoxes dd ?
+numLights dd ?
+endLux dd ?
+align 16
+lightAtlas dd MAXLUX dup(?)
+pages db NTEX*PAGEBYTES dup(?)
+texFlags dd NTEX dup(?)
+align 16
+eye real4 4 dup(?)
+look real4 4 dup(?)
+rightVec real4 4 dup(?)
+downVec real4 4 dup(?)
+player real4 4 dup(?)
+yaw real4 ?
+pitch real4 ?
+bob real4 ?
+walkPhase real4 ?
+isWalking dd ?
+tick dd ?
+actions dd ?
+lookDX dd ?
+lookDY dd ?
+reflected dd ?
+numPolys dd ?
+align 16
+polygons db MAXFACE*P_SIZE dup(?)
+frame dd NPIX dup(?)
+mirror dd NPIX/4 dup(?)
+zBuffer real4 NPIX dup(?)
+faceIds dd NPIX dup(?)
+uBuffer real4 NPIX dup(?)
+vBuffer real4 NPIX dup(?)
+edgeA real4 SHEIGHT*4 dup(?)
+edgeB real4 SHEIGHT*4 dup(?)
+startEvents dd NWORK dup(?)
+doneEvents dd NWORK dup(?)
