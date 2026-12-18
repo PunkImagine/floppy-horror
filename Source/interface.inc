@@ -184,6 +184,8 @@ pending:
     ret
 Badge endp
 
+include workhud.inc
+
 PlayHUD proc
     .if hiddenIn
         call Slats
@@ -192,11 +194,15 @@ PlayHUD proc
     .if scareTicks && !crank
         ret
     .endif
-    invoke RectFill,20,19,174,37,darkInk
-    invoke PrintText,offset labelValves,31,34,1,1,4,cream
-    invoke Badge,0,104,25
-    invoke Badge,1,134,25
-    invoke Badge,2,164,25
+    .if area
+        call WorkLabel
+    .else
+        invoke RectFill,20,19,174,37,darkInk
+        invoke PrintText,offset labelValves,31,34,1,1,4,cream
+        invoke Badge,0,104,25
+        invoke Badge,1,134,25
+        invoke Badge,2,164,25
+    .endif
     invoke RectFill,844,19,96,24,darkInk
     invoke PrintText,offset hintMap,853,28,1,1,3,muted
     invoke RectFill,825,47,115,23,darkInk
@@ -226,7 +232,9 @@ PlayHUD proc
         shr eax,1
         invoke RectFill,67,506,eax,4,ice
     .endif
-    .if nearValve != -1
+    .if area
+        call WorkHintLine
+    .elseif nearValve != -1
         invoke RectFill,252,425,456,48,darkInk
         mov ecx,nearValve
         .if ecx == 3

@@ -65,6 +65,7 @@ CellBlocked proc uses esi
 CellBlocked endp
 
 BakeGrid proc uses ebx esi edi
+    mov mapFree,0
     mov edi,offset grid
     mov eax,1010101h
     mov ecx,CELLS/4

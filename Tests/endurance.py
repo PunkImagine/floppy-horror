@@ -8,6 +8,8 @@ from measure import check, must_fail
 POSE = Struct("<4I4f8I")
 BOX = Struct("<8fI12x")
 TOTALS = Struct("<16I")
+ZONE = Struct("<3Ii11If")
+FLOOR = Struct("<5I")
 TITLE, PLAY, GRAB, LOSS, WIN = range(5)
 START = (38, -119)
 ROUND = [(WIN, (1, 3, 7)), (LOSS, ()), (WIN, (2, 6, 7)), (LOSS, ())]
@@ -40,9 +42,30 @@ def index_boxes(walls):
     return bins
 
 
-def clearance(bins, point, radius):
+def within_floor(x,y):
+    return -2200 <= x <= 2200 and 0 <= y <= 4500
+
+
+def levels(data):
+    found = []
+    pos = 0
+    while pos < len(data):
+        check(len(data)-pos >= FLOOR.size, "Unvollständiger Grundriss")
+        faces,count,lights,lux,free = FLOOR.unpack_from(data,pos)
+        check(min(faces,count,lights,lux,free)>0 and lux<=4194304, "Ungültige Raumdaten")
+        pos += FLOOR.size
+        walls = list(rectangles(data[pos:pos+count*BOX.size]))
+        pos += count*BOX.size
+        grid = data[pos:pos+256*270]
+        check(len(grid)==256*270 and grid.count(0)==free, "Fehlerhaftes Wegenetz")
+        found.append((walls,grid))
+        pos += len(grid)
+    return found
+
+
+def clearance(bins, point, radius, inside=in_baths):
     x, y = point
-    if not in_baths(x, y):
+    if not inside(x, y):
         return False
     for left, bottom, right, top in bins[floor(x/128), floor(y/128)]:
         dx = max(left-x, 0, x-right)
@@ -109,7 +132,10 @@ def self_test():
 
 def audit(work, flag, path, game):
     walls = list(rectangles((work/"walls.bin").read_bytes()))
-    bins = index_boxes(walls)
+    rooms = levels((work/"floors.bin").read_bytes())
+    check(len(rooms)==2 and rooms[0][0]==walls,"Grundrisse fehlen")
+    bins = [index_boxes(b) for b,_ in rooms]
+    zones = (work/"zones.bin").read_bytes()
     counts = TOTALS.unpack((work/"totals.bin").read_bytes())
     ticks, faults, first, stall, failures, steps, events, wins, losses, resets, whistles, turns, overflow, drops, free, lux = counts
     check(ticks == path[-1][0] and not (faults or first or stall or failures), "Kollision oder Wegsuche")
@@ -118,22 +144,26 @@ def audit(work, flag, path, game):
           "Ungültige Welt")
     check(not overflow and not drops, "Stimmen- oder Ausgabepuffer erschöpft")
     data = (work/"motion.bin").read_bytes()
-    check(len(data) == ticks * POSE.size, "Unvollständige Bewegungsdaten")
+    check(len(zones) == ticks*ZONE.size and len(data) == ticks * POSE.size, "Unvollständige Bewegungsdaten")
     segment = 0
     old_state = None
     locked = False
     last_mask = restarts = openings = pursuit_ticks = 0
     rounds, valves = [], []
-    prior_hide = 0
+    prior_hide = prev_level = 0
     details = (work/"events.bin").read_bytes()
     for i, record in enumerate(POSE.iter_unpack(data), 1):
         tick, state, keys, age, x, y, hx, hy, hunt, seen, heard, node, mask, errors, stamina, stun = record
         p, h = (x, y), (hx, hy)
+        z = ZONE.unpack_from(zones,(i-1)*ZONE.size)
+        level = z[0]
+        check(level < len(rooms), "Ungültige Etage")
+        inside = within_floor if level else in_baths
         check(tick == i and state <= WIN and keys == path[segment][1], f"Eingabe bei Schritt {i}")
         check(stamina <= 300 and stun <= 224 and not errors and hunt <= 2
               and seen <= 1 and heard <= 1 and node < 256*270, f"Zustand bei Schritt {i}")
-        check(clearance(bins, p, 24), f"Spieler bei Schritt {i} in Wand oder außerhalb der Welt")
-        check(clearance(bins, h, 18), f"Gegner bei Schritt {i} in Wand oder außerhalb der Welt")
+        check(clearance(bins[level], p, 24, inside), f"Spieler bei Schritt {i} in Wand oder außerhalb der Welt")
+        check((not hunt and level) or clearance(bins[level], h, 18, inside), f"Gegner bei Schritt {i} in Wand oder außerhalb der Welt")
         if hunt:
             check(hypot(x-hx, y-hy) >= 61.999, f"Figuren überlappen sich in Schritt {i}")
         if state == GRAB:
@@ -145,8 +175,21 @@ def audit(work, flag, path, game):
                 restarts += old_state != TITLE
                 valves = []
                 locked = False
+            elif prev_level != level:
+                check(old_state == PLAY and age == prior_age+1 and keys & 16 and mask == 7
+                      and not hunt and not z[1] and stamina == 300 and not prior_hide,
+                      f"Ungültiger Wechsel bei Schritt {i}")
+                if level:
+                    check(state==PLAY and level==prev_level+1 and p==(0,160) and not z[2]
+                          and z[5]==(2<<level)-1, "Falsche Schleuse")
+                else:
+                    check(prev_level==len(rooms)-1 and state==WIN and p==START, "Falscher Ausgang")
+                    rounds.append((state,tuple(valves)))
+                locked = False
             else:
                 check(hypot(x-px, y-py) <= 5.851, f"Positionssprung der Spielfigur bei Schritt {i}")
+                if level and state==PLAY:
+                    check(z[1]==prior_zone[1]+1,"Fehlerhafte Etagenzeit")
                 if hunt and not prior_hunt:
                     appearance(p, h)
                 else:
@@ -175,6 +218,7 @@ def audit(work, flag, path, game):
                   f"Widerspruch im Wegprotokoll bei Schritt {i}")
             segment += 1
         px, py, gx, gy = x, y, hx, hy
+        prev_level,prior_zone = level,z
         prior_hide = details[(i-1)*64+12]
         prior_stamina = stamina
         prior_age, old_state, last_mask, prior_hunt = age, state, mask, hunt
@@ -190,5 +234,5 @@ def audit(work, flag, path, game):
               "Die sechs Ventilfolgen fehlen im Dauerlauf")
         check(ticks >= 40*3600 and whistles >= 5 and path[-1][4] >= 5000,
               "Dauerlauf ohne ausreichende Spielzeit, Pfeife oder Wandkontakte")
-    print(f"{ticks} Positionen pro Figur, {len(walls)} Hindernisse, {pursuit_ticks} Schritte Verfolgung, "
+    print(f"{ticks} Positionen pro Figur, {sum(len(b) for b,_ in rooms)} Hindernisse, {pursuit_ticks} Schritte Verfolgung, "
           f"{wins} Siege, {losses} Niederlagen, {resets} Neustarts")

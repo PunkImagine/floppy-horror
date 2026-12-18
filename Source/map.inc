@@ -60,6 +60,25 @@ EvacuationPlan proc uses ebx esi edi
         add esi,B_SIZE
         dec ebx
     .endw
+    .if area
+        mov esi,jobTable
+        xor ebx,ebx
+        .while ebx < numJobs
+            cvtsi2ss xmm0,dword ptr [esi]
+            cvtsi2ss xmm1,dword ptr [esi+4]
+            call OnPlan
+            mov ecx,accent
+            .if !ebx
+                mov ecx,vermilion
+            .elseif ebx == 4
+                mov ecx,ice
+            .endif
+            invoke DiskFill,eax,edx,6,ecx
+            add esi,12
+            inc ebx
+        .endw
+        jmp drawPin
+    .endif
     invoke RectFill,308,252,73,97,10282bh
     invoke RectFill,343,252,2,97,387678h
     invoke RectFill,333,455,23,5,vermilion
@@ -83,6 +102,7 @@ EvacuationPlan proc uses ebx esi edi
         invoke RectFill,eax,edx,7,7,ice
         inc ebx
     .until ebx >= HATCHES
+drawPin:
     movss xmm0,player
     movss xmm1,player[4]
     call OnPlan
@@ -102,6 +122,16 @@ EvacuationPlan proc uses ebx esi edi
     invoke DiskFill,eax,edx,2,cream
     invoke PrintText,offset planLabel,574,77,3,4,7,cream
     invoke RectFill,574,125,232,2,muted
+    .if area
+        invoke DiskFill,585,160,6,vermilion
+        invoke DiskFill,585,196,6,accent
+        invoke DiskFill,585,232,6,ice
+        invoke PrintText,offset trayKey,613,155,2,2,4,cream
+        invoke PrintText,offset boxKey,613,191,2,2,4,cream
+        invoke PrintText,offset gateKey,613,227,2,2,4,cream
+        invoke PrintText,offset readKey,574,351,1,1,4,muted
+        jmp legend
+    .endif
     invoke Badge,0,574,150
     invoke Badge,1,574,186
     invoke Badge,2,574,222
@@ -110,11 +140,12 @@ EvacuationPlan proc uses ebx esi edi
     invoke PrintText,offset keyC,613,227,2,2,4,cream
     invoke RectFill,574,267,22,5,vermilion
     invoke PrintText,offset outLabel,613,262,2,2,4,cream
-    invoke DiskFill,585,304,4,cream
-    invoke PrintText,offset youLabel,613,298,2,2,4,cream
     invoke RectFill,581,326,8,8,ice
     invoke PrintText,offset coverLabel,613,326,1,1,4,ice
     invoke PrintText,offset panelText,574,351,1,1,4,muted
+legend:
+    invoke DiskFill,585,304,4,cream
+    invoke PrintText,offset youLabel,613,298,2,2,4,cream
     invoke PrintText,offset panelQuiet,574,372,1,1,4,muted
     invoke PrintText,offset panelRun,574,393,1,1,4,muted
     invoke PrintText,offset panelWarn,574,414,1,1,4,accent

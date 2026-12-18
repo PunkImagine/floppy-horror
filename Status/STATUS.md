@@ -1,10 +1,10 @@
 # Floppy Horror · Auftrag 1B · Ausbau
 
-**Auftrag 1B · E1 gebaut, sichtbare Prüfung offen. E2 begonnen.** Originale gesichert. Stand `ac29aac` mit 107.008 Bytes, davon 92.672 ohne Prüfungen. Ziel sind mindestens 1.384.781 Bytes ohne Prüfschalter und höchstens 1.457.664 Bytes insgesamt.
+**Auftrag 1B · E2 gebaut, Fensterprüfungen offen.** Fundbüro und Dunkelkammer sind über die drei Ventile erreichbar. 210.944 Bytes, davon 195.072 ohne Prüfer. Bis zum Ziel fehlen mindestens 1.189.709 Bytes im Spiel. Die Originaldateien bleiben erhalten.
 
-1. E2 zuerst nur Fundbüro und Dunkelkammer. Plan in `AUSBAU.md`.
-2. Sobald frei, E1 am bytegleichen Neubau `Build/20261218-182953-081103` prüfen. Dort Ausgabe der Anwesenheitsabfrage unmittelbar an `python -B Tests/live.py full` übergeben. Alle 26 Vorproben gelangen. Danach Sichtprüfung auch am nächsten Meilenstein.
-3. E2 spielen, ansehen, anhören und Größenplan nachmessen, erst danach verbreitern.
+1. Beim nächsten freien Bildschirm E1 am bytegleichen Neubau `Build/20261218-182953-081103` und E2 am zugehörigen Neubau prüfen. Anwesenheitsabfrage unmittelbar vor dem Start, bei `frei` an `python -B Tests/live.py full` übergeben. Die 26 Vorproben je Stand gelangen.
+2. E3 nach `AUSBAU.md`. Rufanlage, Sucher und die nächsten Räume aufbauen und jeweils den kürzesten brauchbaren Weg prüfen.
+3. Am fertigen Stand vollständige Bildzeitreihe im aktiven Vollbild, alle Inhalte nachweisen, E4 und Schlussbilanz.
 
 Auftrag 1 ist abgeschlossen (Commit `b802985`, Marke `v1-95kb`). Seine Tabellen und Schlussbilanz stehen in `Status\AUFTRAG_1_BILANZ.md`.
 
@@ -26,5 +26,7 @@ Auftrag 1 ist abgeschlossen (Commit `b802985`, Marke `v1-95kb`). Seine Tabellen 
 
 | Kriterium | Nachweis | Urteil |
 |---|---|---|
-| Platzplan | `AUSBAU.md`, 1.402.472 Bytes geplant. | ERFÜLLT |
-| Erster Abschnitt | In Arbeit. | NICHT GEPRÜFT |
+| Platzplan | `AUSBAU.md`, 1.398.472 Bytes geplant, korrigiert nach dem ersten Abschnitt. | ERFÜLLT |
+| Erster Abschnitt | `-finish` 185305-747546. 13.814 Schritte, ohne Wandkontakt, Rückkehr über Fach 17 und Dienstgang. Drehkreuz, Rotlicht, Negativ, Fächer, Hand und Ausgang angesehen, Rattern, Stimme und Schreck gehört. Der Vergleich findet alle 98.304 Bildpunkte und die Prüfsumme über 128.640 Tonwerte. | ERFÜLLT |
+| Erreichbarkeit | `-test` 185302-370328, 42.577 verbundene Wegpunkte im Fundbüro. Beide Radien im Außenmauertest. Alle Ziele erreichbar. `-ghost`, `-journey`, `-kiting`, `-ambush` und `-ui` bestanden. | ERFÜLLT |
+| Bedienung und Vollbild | 26 Vorproben mit simulierten Verzögerungen, teils beide falschen Fächer vor dem richtigen. Die Anzeigetests stehen aus. | NICHT GEPRÜFT |

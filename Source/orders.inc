@@ -48,9 +48,7 @@ routeBAC label dword
     stepInput 175,1,668
     stepInput 315,1,-668
     stepInput 1,0,0,0
-    stepInput 73,16,0,0
-    stepInput 1,128,0,0
-    dd 0
+    stepInput 65535,0,0,0,serviceRoute
 
 routeACB label dword
     stepInput 1,0
@@ -105,9 +103,7 @@ routeACB label dword
     stepInput 372,1,668
     stepInput 316,1,-668
     stepInput 1,0,0,0
-    stepInput 73,16,0,0
-    stepInput 1,128,0,0
-    dd 0
+    stepInput 65535,0,0,0,serviceRoute
 
 routeCAB label dword
     stepInput 1,0
@@ -164,9 +160,7 @@ routeCAB label dword
     stepInput 372,1,669
     stepInput 316,1,-668
     stepInput 1,0,0,0
-    stepInput 73,16,0,0
-    stepInput 1,128,0,0
-    dd 0
+    stepInput 65535,0,0,0,serviceRoute
 
 routeCBA label dword
     stepInput 1,0
@@ -223,6 +217,4 @@ routeCBA label dword
     stepInput 226,33,-648
     stepInput 297,1,646
     stepInput 1,0,1,0
-    stepInput 73,16,0,0
-    stepInput 1,128,0,0
-    dd 0
+    stepInput 65535,0,0,0,serviceRoute

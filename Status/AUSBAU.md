@@ -9,20 +9,20 @@ Geschätzt sind die Bytes der zweiten Linkfassung ohne Prüfer. Die Auslieferung
 | Inhalt | Nutzen und Ort im Spiel | Ziel in Bytes | Gebaut |
 |---|---|---:|---|
 | Bestehendes Spiel | Bad, Hallen, drei Verfolgungswege, Verstecke, Menüs und Ton der Fassung E1 | 92.672 | 92.672 |
-| Grundrisse und Einrichtung | Begehbare Räume unter dem Becken mit eigenen Sichtachsen, Durchgängen, Maschinen und Verstecken | 42.000 | geplant |
-| Spiel, Figuren und Erzählung | Entwicklung im Rotlicht, Ruf und Antwort, Wache, Stromführung, Rettung und Schlusswahl mit unterschiedlichen Konsequenzen | 33.600 | geplant |
-| Darstellung und Mischung | Vergrößerbare Fundstücke, Wasserlicht, Entfernung und Stereoortung der neuen Geräusche | 14.000 | geplant |
-| Gezeichnete Fundstücke | Acht lesbare Motive in den Räumen. Im Detail sind Nummern, falsche Einträge, Symbole und Wege zu erkennen. Je 384 × 256 Bildpunkte mit eigener Farbpalette | 394.000 | erstes Motiv in Arbeit |
-| Akustische Ereignisse | Acht ortsbezogene Klangfolgen mit eigenen Resonanzen, Geräuschverläufen und Stimmen aus synthetischen Formanten. Die Unterscheidung ist Teil der Orientierung und der Aufgaben | 465.600 | erster Klang in Arbeit |
+| Grundrisse und Einrichtung | Begehbare Räume unter dem Becken mit eigenen Sichtachsen, Durchgängen, Maschinen und Verstecken | 62.000 | 8.883 |
+| Spiel, Figuren und Erzählung | Entwicklung im Rotlicht, Ruf und Antwort, Wache, Stromführung, Rettung und Schlusswahl mit unterschiedlichen Konsequenzen | 40.600 | 2.747 |
+| Darstellung und Mischung | Vergrößerbare Fundstücke, Wasserlicht, Entfernung und Stereoortung der neuen Geräusche | 14.000 | 848 |
+| Gezeichnete Fundstücke | Acht lesbare Motive in den Räumen. Im Detail sind Nummern, falsche Einträge, Symbole und Wege zu erkennen. Je 384 × 256 Bildpunkte mit eigener Farbpalette | 276.000 | 25.598 |
+| Akustische Ereignisse | Acht ortsbezogene Klangfolgen mit eigenen Resonanzen, Geräuschverläufen und Stimmen aus synthetischen Formanten. Die Unterscheidung ist Teil der Orientierung und der Aufgaben | 545.600 | 64.324 |
 | Oberflächen | Acht unterschiedliche Nahansichten an den tatsächlich benutzten Orten. Reliefs von emailliertem Metall, ausgewaschener Fuge, Gummibahn, nassem Papier, Glas, Rost, Sinter und blinden Spiegeln | 262.200 | geplant |
-| Licht unter dem Becken | Vier berechnete Lichtfelder an Wasser, Glas und Gittern machen den wechselnden Weg und den Schatten des Verfolgers lesbar | 98.400 | geplant |
-| **Summe Spiel** | **Ohne Prüfroutinen und ihre Daten** | **1.402.472** | **92.672** |
+| Licht unter dem Becken | Vier berechnete Lichtfelder an Wasser, Glas und Gittern machen den wechselnden Weg und den Schatten des Verfolgers lesbar | 105.400 | geplant |
+| **Summe Spiel** | **Ohne Prüfroutinen und ihre Daten** | **1.398.472** | **195.072** |
 
-Die belegte Größe wird nach dem Aufwand im Spiel korrigiert. Auflösung, Abtastrate und Kodierung werden am Original und an einer Version mit halbem Platz verglichen. Startzeitfähige Arbeit bleibt in Assembly. Die Quellen der vorausberechneten Inhalte gehören in dieses Projekt. Es gibt keine Aufnahmen, Fotos, Schriften oder Samples von außen.
+Der erste vollständige Abschnitt kostet 102.400 Bytes. Die erste Zeichnung kommt mit weniger Platz aus als geschätzt. Dadurch sind mehr Platz für die Räume und etwa 45 Sekunden ausgearbeitete Ereignisklänge möglich. „Gebaut“ zeigt den Zuwachs gegenüber E1 einschließlich der Differenz bei Ausrichtung und PE-Struktur im Posten Spiel. Auflösung, Abtastrate und Kodierung werden am Original und an einer Version mit halbem Platz verglichen. Startzeitfähige Arbeit bleibt in Assembly. Die Quellen der vorausberechneten Inhalte gehören in dieses Projekt. Es gibt keine Aufnahmen, Fotos, Schriften oder Samples von außen.
 
 ## Weg durch das Bad
 
-1. **Fundbüro und Dunkelkammer.** Im Rotlicht entwickelt sich ein verlorener Kontrollstreifen. Die falsche Seite der Marke bleicht im Taschenlampenkegel aus. Nummer und Kerbe führen zum passenden Fach und zum Sperrschlüssel. Der erste Abschnitt wird bis zur nächsten Tür gespielt, angesehen und angehört, bevor ein weiterer Raumkomplex entsteht.
+1. **Fundbüro und Dunkelkammer.** Im Rotlicht entwickelt sich ein verlorener Kontrollstreifen. Das Papier bleicht im Taschenlampenkegel aus. Nummer und Aufdruck führen zum passenden Fach und zum Sperrschlüssel. Der erste Abschnitt wird bis zur nächsten Tür gespielt, angesehen und angehört, bevor ein weiterer Raumkomplex entsteht.
 2. **Rufanlage.** Der defekte Verstärker trennt Ruf, Antwort und Echo. Signalhörner in den Versorgungsgängen, ihre Anzeigen und die Pfeife führen zur besetzten Leitung. Ein blinder Sucher folgt dem Lärm.
 3. **Bewegungsbad.** Hinter der Therapiewand kommt eine Gestalt immer näher, solange man sie aus dem Licht lässt. Spiegel und Schalter zwingen zum Wechsel der Blickrichtung.
 4. **Maschinenhaus.** Strom für die alte Anlage umlegen. Sicherungen können nur einzeln getragen werden. Geöffnete Abkürzungen und dunkle Umwege verändern die Begegnung mit dem Bademeister.

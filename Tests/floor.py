@@ -2,7 +2,7 @@
 from collections import defaultdict
 from math import isqrt
 
-from endurance import rectangles, in_baths, START
+from endurance import rectangles, in_baths, START, levels, within_floor
 from measure import check, must_fail
 
 
@@ -50,9 +50,9 @@ def contained(spans, inside):
         check(inside(left, y) and inside(right, y), f"Außenbereich über Zeile {y} erreichbar")
 
 
-def navigation(grid, spans):
+def navigation(grid, spans, seed=(-210,2730), inside=in_baths):
     free = {(i % 256 * 20 - 2490, i // 256 * 20 - 390) for i, v in enumerate(grid) if not v}
-    pending = [(-210, 2730)]
+    pending = [seed]
     check(pending[0] in free, "Start des Bademeisters nicht begehbar")
     connected = set(pending)
     for x, y in pending:
@@ -60,7 +60,7 @@ def navigation(grid, spans):
             if cell in free and cell not in connected:
                 connected.add(cell)
                 pending.append(cell)
-    check(connected == {p for p in free if in_baths(*p)}, "Unterbrochenes Wegenetz")
+    check(connected == {p for p in free if inside(*p)}, "Unterbrochenes Wegenetz")
     # Include both roundings at ties. The game checks the centre first,
     # then its four direct and four diagonal neighbours, in that order.
     targets = set()
@@ -105,3 +105,15 @@ def inspect(work):
         if radius == 24:
             nodes, targets = navigation((work/"grid.bin").read_bytes(), spans)
             print(f"{nodes} verbundene Wegpunkte im Bad für {targets} Zielzellen")
+
+    offices = [((-1530,2150),(588,4150),(1250,4150),(1912,4150),(-1610,4250))]
+    for k,(b,g) in enumerate(levels((work/"floors.bin").read_bytes())[1:]):
+        for radius in (24,18):
+            spans=flood(b,radius,(0,160))
+            contained(spans,within_floor)
+            for x,y in offices[k]:
+                check(any(row==y and left<=x<=right for row,left,right in spans),
+                      f"Ziel {x}, {y} in Etage {k+1} unerreichbar")
+            if radius==24:
+                nodes,targets=navigation(g,spans,(10,170),within_floor)
+                print(f"Etage {k+1} mit {nodes} Wegpunkten für {targets} Zielzellen")

@@ -1,0 +1,133 @@
+; A 32-colour print consists of 96 BGR bytes, a counted binary tree
+; and a prefix stream of modulo-32 differences from a median predictor.
+.data?
+align 16
+sheetPixels dd PLATE_SIZE*PRINT_COUNT dup(?)
+printIndex db PLATE_SIZE dup(?)
+.code
+
+ReadPrint proc uses esi edi ebx,pSource:dword,pDest:dword
+    local tree:dword
+    mov esi,pSource
+    add esi,96
+    movzx eax,byte ptr [esi]
+    inc esi
+    mov tree,esi
+    add esi,eax
+    xor ebx,ebx
+    xor edx,edx
+    xor edi,edi
+nextSymbol:
+    xor eax,eax
+nextBit:
+    test edx,edx
+    jnz haveBits
+    movzx edx,byte ptr [esi]
+    inc esi
+    or edx,100h
+haveBits:
+    mov ecx,tree
+    shr edx,1
+    adc eax,ecx
+    movzx eax,byte ptr [eax]
+    cmp edx,1
+    jne stillBits
+    xor edx,edx
+stillBits:
+    test eax,80h
+    jz nextBit
+    .if edi > PLATE_W
+        ; Clamp left + above - upper left to the interval between
+        ; the two known neighbours. EBX holds the preceding colour.
+        push edx
+        movzx ecx,printIndex[edi-PLATE_W]
+        movzx edx,printIndex[edi-PLATE_W-1]
+        .if ebx > ecx
+            xchg ebx,ecx
+        .endif
+        cmp edx,ebx
+        cmovb edx,ebx
+        cmp edx,ecx
+        cmova edx,ecx
+        add ebx,ecx
+        sub ebx,edx
+        pop edx
+    .endif
+    add ebx,eax
+    and ebx,31
+    mov printIndex[edi],bl
+    mov ecx,pSource
+    lea eax,[ebx+ebx*2]
+    mov eax,[ecx+eax]
+    and eax,0ffffffh
+    mov ecx,pDest
+    mov [ecx+edi*4],eax
+    inc edi
+    cmp edi,PLATE_SIZE
+    jb nextSymbol
+    mov eax,esi
+    ret
+ReadPrint endp
+
+MakePrints proc uses ebx esi edi
+    local src:dword
+    mov src,offset printSource
+    xor ebx,ebx
+    .repeat
+        imul esi,ebx,PLATE_SIZE*4
+        add esi,offset sheetPixels
+        invoke ReadPrint,src,esi
+        mov src,eax
+        imul edi,ebx,PAGEBYTES
+        add edi,offset pages+T_PRINT*PAGEBYTES+255*1024
+        mov edx,PLATE_H/2
+        pxor xmm7,xmm7
+        .repeat
+            mov ecx,PLATE_W/2
+            .repeat
+                movq xmm0,qword ptr [esi]
+                movq xmm1,qword ptr [esi+PLATE_W*4]
+                punpcklbw xmm0,xmm7
+                punpcklbw xmm1,xmm7
+                paddw xmm0,xmm1
+                movhlps xmm2,xmm0
+                paddw xmm0,xmm2
+                psrlw xmm0,2
+                packuswb xmm0,xmm7
+                movd dword ptr [edi],xmm0
+                add edi,4
+                add esi,8
+                dec ecx
+            .until zero?
+            add esi,PLATE_W*4
+            sub edi,1024+PLATE_W*2
+            dec edx
+        .until zero?
+        inc ebx
+    .until ebx >= PRINT_COUNT
+    cmp src,offset printLimit
+    jne Fatal
+    ret
+MakePrints endp
+
+ViewPrint proc uses esi edi ebx,idx:dword
+    imul esi,idx,PLATE_SIZE*4
+    add esi,offset sheetPixels
+    mov edi,offset frame+(14*SWIDTH+96)*4
+    mov ebx,PLATE_H
+    .repeat
+        mov ecx,PLATE_W/2
+        .repeat
+            movq xmm0,qword ptr [esi]
+            punpckldq xmm0,xmm0
+            movdqu [edi],xmm0
+            movdqu [edi+SWIDTH*4],xmm0
+            add esi,8
+            add edi,16
+            dec ecx
+        .until zero?
+        add edi,(SWIDTH-PLATE_W)*8
+        dec ebx
+    .until zero?
+    ret
+ViewPrint endp

@@ -38,6 +38,7 @@ doorName db "door.bmp",0
 roomName db "room.bmp",0
 nearName db "near.bmp",0
 farName db "far.bmp",0
+include workroute.inc
 align 4
 shortRoute label dword
     stepInput 30,0,0,0,standName
@@ -157,9 +158,7 @@ finishRoute label dword
     stepInput 175,1,668
     stepInput 315,1,-668
     stepInput 1,0,0,0,exitName
-    stepInput 73,16,0,0,escapeName
-    stepInput 1,128,0,0,resetName
-    dd 0
+    stepInput 65535,0,0,0,serviceRoute
 journeyRoute label dword
     stepInput 71,0,0,0,titleName
     stepInput 1,64
@@ -243,9 +242,7 @@ journeyRoute label dword
     stepInput 362,1,-668
     stepInput 316,1,668
     stepInput 1,0,0,0,exitName
-    stepInput 73,16,0,0,escapeName
-    stepInput 1,128,0,0,resetName
-    dd 0
+    stepInput 65535,0,0,0,serviceRoute
 ; Reach and leave every hiding place in a single ordinary walk.
 cover1Name db "cover1.bmp",0
 cover2Name db "cover2.bmp",0
@@ -452,6 +449,9 @@ SelectRoute proc
     mov route,eax
     xor edx,edx
     .while word ptr [eax]
+        .if word ptr [eax] == 65535
+            mov eax,[eax+8]
+        .endif
         movzx ecx,word ptr [eax]
         add edx,ecx
         add eax,INPUT_BYTES
@@ -480,6 +480,10 @@ ReadEntry proc
             mov ecx,[eax]
             mov route,ecx
             add seriesIndex,4
+        .endif
+        .if word ptr [ecx] == 65535
+            mov ecx,[ecx+8]
+            mov route,ecx
         .endif
         movzx eax,word ptr [ecx]
         .if mode == 'g' && ecx == offset finishRoute

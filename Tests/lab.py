@@ -9,7 +9,7 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 Fields = namedtuple("Fields", "x y gx gy yaw pitch time state energy lock hunt seen heard gap alert "
                    "stun cooldown valve mask crank hide witnessed door lamp bumps faults scare seconds "
-                   "chase touch choice help a b c d")
+                   "chase touch choice help area jobs station page")
 FORMAT = struct.Struct("<6f30i")
 E, SHIFT, ENTER, R, TAB, CTRL, SPACE, F, Q = (1 << i for i in range(4, 13))
 
@@ -21,7 +21,7 @@ def build():
 def controls(label):
     """Read an input sequence, never a position or a state override."""
     data = "\n".join((ROOT/"Source"/name).read_text(encoding="utf-8")
-                     for name in ("routes.inc","orders.inc","endurance.inc"))
+                     for name in ("routes.inc","orders.inc","endurance.inc","workroute.inc"))
     raw = data.split(label+" label dword",1)[1].split("    dd 0",1)[0]
     locker = data.split("firstLocker macro lampKey")[1].split("endm")[0]
     for light in ("TORCH_KEY","0"):
@@ -34,6 +34,9 @@ def controls(label):
         keys = 0
         for name in args[1].split(" or "):
             keys |= masks[name] if name in masks else int(name)
+        if args[0]=="65535":
+            yield from controls(args[4])
+            return
         yield int(args[0]), keys, int(args[2]), int(args[3]), args[4] if args[4]!="0" else ""
 
 

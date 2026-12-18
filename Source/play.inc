@@ -14,43 +14,44 @@ startChime dd ?
 exitChime dd ?
 .code
 
+include jobs.inc
+segmentMark Host
+
 BeginPlay proc
-    call ResetPlayer
-    call ResetHunter
+    .if area
+        invoke LoadLevel,0
+    .endif
+    call ResetFloor
+    mov visited,1
+    mov artSeen,0
+    mov mistakes,0
     call NewNight
+    mov tapePos,0
+    mov tapeEnd,0
+    mov tapeMask,0
+ifndef GAME_ONLY
+    mov trackHeard,0
+    mov trackHash,0
+endif
     mov choice,0
     mov helpPage,0
     mov torch,1
-    mov hiddenIn,0
-    mov coverDoor,0
-    mov coverSeen,0
-    mov coverTime,0
     mov doorSound,0
-    mov chaseTime,0
-    mov lampExposure,0
     mov lossReason,0
     mov gameState,IN_BATHS
     mov playTicks,0
-    mov sceneTicks,0
     mov hintTicks,400
     mov valveCount,0
     mov valveMask,0
-    mov crank,0
-    mov nearValve,-1
-    mov operating,-1
     mov cue,1
-    mov blackout,0
     mov exitChime,0
     mov startChime,1
-    mov stunned,0
     mov whistleDelay,0
     mov whistleSound,0
-    mov gateFlash,0
     ret
 BeginPlay endp
 
 StartGame proc
-    call BakeGrid
     call ResetPlayer
     call ResetHunter
     mov gameState,TITLE_SCREEN
@@ -149,11 +150,7 @@ Operate proc
     call CheckReach
     mov ecx,nearValve
     .if ecx == 3 && valveCount == 3 && (actions & USE_KEY)
-        mov gameState,ESCAPED
-        mov sceneTicks,0
-        mov isWalking,0
-        mov exitChime,1
-        inc winCount
+        invoke EnterFloor,1
         ret
     .endif
     .if ecx >= 3 || !(actions & USE_KEY)
@@ -222,7 +219,9 @@ UpdateWorld proc
         .else
             call MovePlayer
         .endif
-        call Shelter
+        .if !area
+            call Shelter
+        .endif
         .if whistleDelay
             dec whistleDelay
         .endif
@@ -244,10 +243,12 @@ UpdateWorld proc
                 mov hintTicks,138
             .endif
         .endif
-        .if !hiddenIn
+        .if area
+            call Jobs
+        .elseif !hiddenIn
             call Operate
         .endif
-        .if gameState == IN_BATHS
+        .if !area && gameState == IN_BATHS
             call Hunt
             call Disturb
         .endif
@@ -272,11 +273,15 @@ UpdateWorld endp
 ComposeWorld proc uses esi
     mov eax,numStatic
     mov numFaces,eax
-    xor esi,esi
-    .repeat
-        invoke Handwheel,esi
-        inc esi
-    .until esi >= 3
+    .if area
+        call WorkMesh
+    .else
+        xor esi,esi
+        .repeat
+            invoke Handwheel,esi
+            inc esi
+        .until esi >= 3
+    .endif
     call DrawAttendant
     call VisionMesh
     call CoverMesh

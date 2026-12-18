@@ -157,7 +157,13 @@ T_POSTER equ 34
 T_CLOCK equ 35
 T_STEPS equ 36
 T_VALVE equ 37
-T_OTHER equ 38
+T_PRINT equ 38
+PRINT_COUNT equ 1
+T_DIRECTORY equ T_PRINT+PRINT_COUNT
+T_OTHER equ T_DIRECTORY+1
+PLATE_W equ 384
+PLATE_H equ 256
+PLATE_SIZE equ PLATE_W*PLATE_H
 
 ; Play states and common inputs
 TITLE_SCREEN equ 0
@@ -181,6 +187,17 @@ sprintRate real4 5.85
 quietRate real4 1.80
 .data?
 gameState dd ?
+area dd ?
+areaTime dd ?
+jobFlags dd ?
+station sdword ?
+inspection dd ?
+workHint dd ?
+workDelay dd ?
+mistakes dd ?
+visited dd ?
+artSeen dd ?
+zoneBits dd ?
 running dd ?
 choice dd ?
 helpPage dd ?

@@ -22,6 +22,11 @@ DrawOverlay proc
         .endif
         .if actions & MAP_KEY
             call EvacuationPlan
+        .elseif inspection
+            invoke DimScene,32,0
+            mov eax,inspection
+            dec eax
+            invoke ViewPrint,eax
         .else
             call PlayHUD
         .endif

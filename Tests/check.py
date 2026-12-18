@@ -9,6 +9,7 @@ import wave
 
 import endurance
 import floor
+import works
 from measure import PROJECT, EXE, LIMIT, measure, must_fail, check
 
 HALL = {"-hall", "-screen", "-pace", "-vsync"}
@@ -22,9 +23,14 @@ SUITE = ["-test", "-off", "-ui", "-hall", "-west", "-east", "-north", "-corner",
 def verify_bmp(data):
     check(data[:2] == b"BM" and len(data) == 54+960*540*4, "Falsches BMP")
     check(struct.unpack_from("<iiHH", data, 18) == (960, -540, 1, 32), "Falsches Bildformat")
-    pixels = data[54::4]
-    check(len(set(pixels)) > 25 and max(pixels)-min(pixels) >= 30, "Leeres Bild")
-    check(max(Counter(pixels).values()) < len(pixels)*0.98, "Einfarbiges Bild")
+    # A red lamp may leave only a handful of blue levels. Ignore the
+    # unused alpha byte, and require real spatial variation in one channel.
+    for offset in range(54,57):
+        pixels = data[offset::4]
+        if (len(set(pixels)) > 25 and max(pixels)-min(pixels) >= 30
+                and max(Counter(pixels).values()) < len(pixels)*0.98):
+            return
+    raise ValueError("Leeres oder einfarbiges Bild")
 
 
 def verify_sound(path, ticks):
@@ -109,8 +115,8 @@ def check_cover(rows, events, flag):
               and sum(e[14] for e in events)>800, "Verstecke oder Schleichen fehlen")
 
 
-def spooks(events):
-    attacks = [(i,e[7]) for i,e in enumerate(events) if e[8]==42]
+def spooks(events,zones=None):
+    attacks = [(i,e[7]) for i,e in enumerate(events) if e[8]==42 and (not zones or not zones[i][0])]
     check(sorted(kind for i,kind in attacks)==[1,2,3], "Drei verschiedene Erscheinungen fehlen")
     for i,kind in attacks:
         check(all((r[7],r[8])==(kind,42-j) for j,r in enumerate(events[i:i+42])),
@@ -123,7 +129,7 @@ def variation(a,b):
         events = list(struct.iter_unpack("<16I",(work/"events.bin").read_bytes()))
         motion = list(endurance.POSE.iter_unpack((work/"motion.bin").read_bytes()))
         return ([r[1:] for r in motion if r[1]],
-                [(kind,*(round(x) for x in motion[i][4:6])) for i,kind in spooks(events)])
+                [(kind,*(round(x) for x in motion[i][4:6])) for i,kind in spooks(events,list(endurance.ZONE.iter_unpack((work/"zones.bin").read_bytes())))])
     poses, start = samples(a)
     other, again = samples(b)
     check(poses==other and start!=again and set(start).isdisjoint(again),
@@ -152,6 +158,7 @@ def verify_run(work, flag):
     if flag in HALL:
         names += ["basin","tower","bay"]
     if flag in {"-finish","-journey"}:
+        names += "office desk office-map red wash tray negative mail issue token claw service".split()
         names += ["visitor","hand","throat"]
         names += ["title","exit","won","reset"]+[f"{s}-{v}" for v in "abc" for s in ("valve","spin","open")]
     if flag=="-loss":
@@ -184,7 +191,8 @@ def verify_run(work, flag):
         check_cover(path,events,flag)
         must_fail(lambda bad: check_cover(path,bad,flag),[events[0]]*len(events))
     if flag in ("-finish","-journey"):
-        spooks(events)
+        works.inspect(work)
+        spooks(events,list(endurance.ZONE.iter_unpack((work/"zones.bin").read_bytes())))
         must_fail(spooks,[events[0]]*len(events))
     if flag in ("-test","-off"):
         check(all(e[2] == (flag == "-test") for e in events), "Lampenumschaltung")
@@ -233,7 +241,7 @@ def verify_run(work, flag):
 def compare_routes(a, b):
     def results(work):
         names = {p.name for p in work.glob("*.bmp")}
-        names.update(["sound.wav", "game.bin", "path.bin", "motion.bin", "totals.bin", "events.bin"])
+        names.update(["sound.wav", "game.bin", "path.bin", "motion.bin", "totals.bin", "events.bin", "zones.bin", "floors.bin"])
         return {name: hashlib.sha256((work/name).read_bytes()).digest() for name in names}
 
     def identical(other):
@@ -244,14 +252,15 @@ def compare_routes(a, b):
     reference = results(a)
     identical(results(b))
     must_fail(identical, dict(reference, **{"stand.bmp": bytes(32)}))
-    print(f"{len(reference)-6} Bilder, Ton und fünf Spielprotokolle bytegleich")
+    print(f"{len(reference)-8} Bilder, Ton und sieben Spielprotokolle bytegleich")
 
 
 def main():
     endurance.self_test()
     floor.self_test()
+    works.self_test()
     raw, parts = measure()
-    print("Bild / Welt / Ton / Gegner / Fenster / Prüfbereich / Einstieg / Rest", *parts.values())
+    print("Druck / Klänge / Bild / Welt / Ton / Gegner / Aufgaben / Fenster / Prüfbereich / Einstieg / Rest", *parts.values())
     print(f"PE32  {len(raw):,} / {LIMIT:,} B  {hashlib.sha256(raw).hexdigest()[:16]}",flush=True)
     flags = sys.argv[1:] or ["-test"]
     if flags == ["--all"]:

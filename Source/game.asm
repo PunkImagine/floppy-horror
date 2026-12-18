@@ -17,9 +17,21 @@ segmentMark macro tag
     tag&Code label byte
 endm
 
+segmentMark Prints
+.data
+printSource label byte
+include prints.inc
+printLimit label byte
+segmentMark Tracks
+.data
+trackSource label byte
+include trackdata.inc
+trackLimit label byte
 segmentMark Image
 include type.inc
+include album.inc
 include decals.inc
+ArchiveType proto
 include texture.inc
 include camera.inc
 include project.inc
@@ -33,6 +45,7 @@ include geometry.inc
 include tubes.inc
 include bake.inc
 include baths.inc
+include archive.inc
 include motion.inc
 
 segmentMark Sound
@@ -44,7 +57,8 @@ include hunt.inc
 include shelter.inc
 include attendant.inc
 include visions.inc
-segmentMark Host
+segmentMark Journey
+include layers.inc
 include play.inc
 include overlay.inc
 include window.inc
@@ -69,7 +83,7 @@ main proc
     invoke QueryPerformanceCounter,addr startup
 ifdef ROUTE_LAB
     mov mode,'z'
-    call MakeBaths
+    call BuildLevels
     call StartGame
     call TrialLoop
 else
@@ -77,8 +91,7 @@ ifndef GAME_ONLY
     call ParseMode
 endif
     call MakeTextures
-    call MakeBaths
-    call BakeWorld
+    call BuildLevels
     call StartWorkers
     call StartGame
 ifndef GAME_ONLY

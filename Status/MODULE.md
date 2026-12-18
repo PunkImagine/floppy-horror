@@ -65,3 +65,16 @@
 - `overlay.inc` – Bildübergänge und Anzeige je Zustand.
 - `outside.inc` – nasse Straße, Schlusskamera und Regen.
 - `events.inc` – Druckgeräusche, Pfeife, Schritte des Bademeisters und Schlussklänge.
+- `archive.inc` – Fundbüro, Negativlabor, Kleiderausgabe und Beschilderung.
+- `album.inc` – Entropiedecoder, Wandbilder und vergrößerte Ansicht.
+- `tracks.inc` – vier Bit je Tonwert, Stereoortung und Interpolation für den Mischer.
+- `layers.inc` – unveränderliche Kopien der beleuchteten Räume und Wechsel der Etage.
+- `jobs.inc` – Reichweite, Rotlicht, Fundfächer und Schleusen.
+- `workhud.inc` – Spielhinweise ab der ersten Schleuse.
+- `workroute.inc` – gemeinsame Eingabefolge nach dem Bad.
+- `Content/make.py` – erzeugt aus den Quellen ausschließlich Daten für den Assembler.
+- `Content/codec.py` – eigene Formate, Leser und Gegenproben für Bild und Ton.
+- `Content/printshop.py` – Rasterung der Druckplatten und feuchtes Papier.
+- `Content/negative.py` – die Zeichnung des zurückgebliebenen Badegasts.
+- `Content/resonance.py` – Erregung, Resonanzen und Reflexionen für die räumlichen Geräusche.
+- `Tests/works.py` – pixelgenauer Bildvergleich und Prüfsumme über alle decodierten Tonwerte.

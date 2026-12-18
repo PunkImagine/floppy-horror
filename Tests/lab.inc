@@ -65,6 +65,10 @@ TrialLoop proc uses ebx
         reportField 29,hunterTouch
         reportField 30,choice
         reportField 31,helpPage
+        reportField 32,area
+        reportField 33,jobFlags
+        reportField 34,station
+        reportField 35,inspection
         invoke OutputBytes,trialOut,offset sampleRow,sizeof sampleRow
     .until 0
     ret

@@ -6,6 +6,7 @@ mixBuffer dd AUDIOFRAMES dup(?)
 .data
 audioReady dd 0
 include voices.inc
+include tracks.inc
 include reverb.inc
 include acoustics.inc
 include mixer.inc

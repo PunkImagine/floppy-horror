@@ -63,13 +63,14 @@ class Input(c.Structure):
 KEYS = dict(up=38,down=40,left=37,right=39,enter=13,esc=27,f11=122,tab=9,
             shift=16,ctrl=17,space=32,**{v:ord(v.upper()) for v in "wasdeqrf"})
 TAG = 0x46484D31
-ROW = struct.Struct("<Q10I6f3Ii18I")
+ROW = struct.Struct("<Q10I6f3Ii19Ii6I")
 Frame = namedtuple("Frame","stamp tick time state choice help active full width height keys "
                    "x y yaw pitch gx gy gap hunt stamina valve crank mask lamp door hide seen "
-                   "stun cooldown bumps dropped overflow scare remain vision heard sprint quiet serial")
+                   "stun cooldown bumps dropped overflow scare remain vision heard sprint quiet "
+                   "area jobs station page art sound mistakes age serial")
 HEADER = struct.Struct("<IIQQ")
 SIZE = 64+256*ROW.size
-assert ROW.size == 160 and len(Frame._fields)==39 and c.sizeof(Input) == (40 if c.sizeof(P)==8 else 28)
+assert ROW.size == 192 and len(Frame._fields)==47 and c.sizeof(Input) == (40 if c.sizeof(P)==8 else 28)
 
 
 def packet(key, down, t):
@@ -114,7 +115,7 @@ def self_test():
     guarded(True,True,55,{55})
     for args in [(False,True,55,{55}), (True,False,55,{55}), (True,True,56,{55})]:
         must_fail(lambda case:guarded(*case),args)
-    r = Frame(*ROW.unpack(bytes(160)))
+    r = Frame(*ROW.unpack(bytes(ROW.size)))
     sample = [r._replace(serial=i,stamp=i*10) for i in range(201)]
     check(fps(sample,1000)==([100,100],(10,10,10)),"Fehler des Bildzählers")
     must_fail(lambda data:fps(data,1000),sample[:90]+sample[91:])
@@ -365,6 +366,43 @@ class Game:
         self.along((717,4585,"shift"),(717,3730,"shift"),(675,3060),(675,1078),(38,1078),(38,-74))
         self.aim(pi)
         self.send("e")
+        self.wait(lambda s:s.area==1,"Fundbüro")
+        self.send()
+        self.mark("Fundbüro")
+
+    def archive(self,all_boxes):
+        self.tap("f")
+        self.walk(0,650)
+        self.tap("tab")
+        self.along((-1150,650),(-1150,1650),(-1530,1650),(-1530,2150))
+        self.aim(0)
+        self.wait(lambda s:s.station==0,"Rotlicht")
+        self.tap("e")
+        check(not self.s.jobs,"Im weißen Licht entwickelt")
+        self.tap("f")
+        self.send("e")
+        self.wait(lambda s:s.page==1,"Abzug")
+        self.for_ticks(43)
+        self.send()
+        self.tap("f")
+        self.mark("Abzug gelesen")
+        self.along((-1530,1620),(-1170,1620),(-1170,660),(490,660),(490,1640),
+                   (1050,1640),(1050,1140),(1770,1140),(1770,3240))
+        if all_boxes:
+            for x in (1912,588):
+                self.along((x,3240),(x,4150))
+                self.aim(0)
+                self.tap("e")
+                check(self.s.jobs==1,"Falsches Fach gab Schlüssel")
+                self.walk(x,3240)
+        self.along((1250,3240),(1250,4150))
+        self.aim(0)
+        self.tap("click")
+        check(self.s.jobs==3,"Schlüssel fehlt")
+        self.mark("Schlüssel aus Fach 17")
+        self.along((1250,3240),(-380,3240),(-380,4030),(-1610,4030),(-1610,4250))
+        self.aim(0)
+        self.send("e")
         self.wait(lambda s:s.state==4,"Ausgang")
         self.send()
         self.mark("Entkommen")
@@ -410,6 +448,7 @@ class Game:
             self.basic_controls()
         if mode!="smoke":
             self.baths()
+            self.archive(mode=="full")
             self.ending()
         if mode!="route":
             self.lose()

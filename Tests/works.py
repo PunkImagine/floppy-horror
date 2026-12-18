@@ -1,0 +1,88 @@
+"""Compare the actual 32-bit print and sound readers with their source material."""
+from functools import lru_cache
+import sys
+import struct
+import numpy as np
+from measure import check, must_fail, PROJECT
+from endurance import ZONE, POSE
+
+sys.path.insert(0,str(PROJECT/"Content"))
+from codec import decode_print, decode_sound
+from make import PRINTS, SOUNDS
+
+
+def records(path):
+    blocks=[]
+    for line in path.read_bytes().splitlines():
+        if line.startswith(b"; Record "):
+            blocks.append(bytearray())
+        else:
+            check(line.startswith(b"db "),"Unerwartete Anweisung in Inhaltsdaten")
+            blocks[-1].extend(map(int,line[3:].split(b",")))
+    return blocks
+
+
+def checksum(audio):
+    total=0
+    for v in audio.tolist():
+        total=((total<<5 | total>>27)^v)&0xffffffff
+    return total
+
+
+@lru_cache(maxsize=1)
+def source():
+    sheets=[]
+    for data in records(PROJECT/"Build/prints.inc"):
+        ix,palette=decode_print(data,384,256)
+        sheets.append(palette[ix][:,:,::-1])
+    tracks=[checksum(decode_sound(block)) for block in records(PROJECT/"Build/trackdata.inc")]
+    check(len(sheets)==len(PRINTS) and len(tracks)==len(SOUNDS),"Fehlende Quellinhalte")
+    return sheets,tracks
+
+
+def printed(sheet,visible):
+    check(visible.shape==(512,768,3),"Ungültige Bildgröße")
+    for x in range(2):
+        for y in range(2):
+            check(np.array_equal(visible[y::2,x::2],sheet),"Abweichung im Abzug")
+
+
+def heard(expected,hashes):
+    check(expected==hashes,"Ton nicht vollständig abgespielt oder falsch gelesen")
+
+
+def self_test():
+    sheet=np.arange(256*384*3,dtype=np.uint8).reshape(256,384,3)
+    visible=sheet.repeat(2,axis=0).repeat(2,axis=1)
+    printed(sheet,visible)
+    visible[123,241,1]^=1
+    must_fail(lambda bad:printed(sheet,bad),visible)
+    samples=np.array([-2,3,7],dtype=np.int16)
+    check(checksum(samples)==0xfffffb98,"Falsche Tonprüfsumme")
+    heard([7,42],[7,42])
+    must_fail(lambda bad:heard([7,42],bad),[7,43])
+
+
+def inspect(work):
+    zones=list(ZONE.iter_unpack((work/"zones.bin").read_bytes()))
+    motion=list(POSE.iter_unpack((work/"motion.bin").read_bytes()))
+    sheets,tracks=source()
+    for name,picture in zip(PRINTS,sheets):
+        buf=(work/(name+".bmp")).read_bytes()
+        visible=np.frombuffer(buf,np.uint8,offset=54).reshape(540,960,4)[14:526,96:864,:3]
+        printed(picture,visible)
+    hashes=[None]*len(tracks)
+    for i,z in enumerate(zones):
+        if z[10]&(1<<z[12]):
+            hashes[z[12]]=z[11]
+        if z[4]:
+            check(motion[i][2]&16 and z[6] & (1<<(z[4]-1)),"Abzug ohne Betätigung")
+    heard(tracks,hashes)
+    office=[z for z in zones if z[0]==1]
+    check(list(dict.fromkeys(z[2] for z in office))==[0,1,3] and office[-1][8]&21==21,
+          "Dunkelkammer, Fach oder Dienstgang fehlt")
+    check(any(not z[4] and z[3]==0 for z in office) and any(z[4]==1 for z in office),
+          "Rotlichtprobe fehlt")
+    check(zones[-2][6]==(1<<len(sheets))-1 and zones[-2][10]==(1<<len(tracks))-1,
+          "Unvollständige Quellen im Spiel")
+    print(f"{len(sheets)} Abzüge pixelgenau, {len(tracks)} vollständige Klangfolgen mit korrekter Prüfsumme")

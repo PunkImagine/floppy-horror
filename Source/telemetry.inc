@@ -6,7 +6,7 @@ GetLastError proto
 CreateFileMappingA proto :dword,:dword,:dword,:dword,:dword,:dword
 MapViewOfFile proto :dword,:dword,:dword,:dword,:dword
 UnmapViewOfFile proto :dword
-JOURNAL_SIZE equ 64+256*160
+JOURNAL_SIZE equ 64+256*192
 .data
 journalName db "Local\FloppyHorror."
 journalID db "00000000",0
@@ -62,7 +62,7 @@ LogPresentation proc uses edi
     invoke QueryPerformanceCounter,addr stamp
     mov eax,journalSequence
     and eax,255
-    imul edi,eax,160
+    imul edi,eax,192
     add edi,journal
     add edi,64
     movq xmm0,stamp
@@ -104,9 +104,17 @@ LogPresentation proc uses edi
     finishItem 36,hunterHeard
     finishItem 37,sprinting
     finishItem 38,quiet
+    finishItem 39,area
+    finishItem 40,jobFlags
+    finishItem 41,station
+    finishItem 42,inspection
+    finishItem 43,artSeen
+    finishItem 44,trackHeard
+    finishItem 45,mistakes
+    finishItem 46,areaTime
     inc journalSequence
     mov eax,journalSequence
-    mov [edi+156],eax
+    mov [edi+188],eax
     mov edi,journal
     mov [edi],eax
 noObserver:

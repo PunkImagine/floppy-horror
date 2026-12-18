@@ -84,6 +84,7 @@ MixSound proc
     call StorySounds
     call Pressure
     call RenderVoices
+    call ReadTrack
     call ShelterFilter
     call Diffuse
     ret

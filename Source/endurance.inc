@@ -5,6 +5,8 @@ poseName db "motion.bin",0
 boxName db "walls.bin",0
 gridName db "grid.bin",0
 resultsName db "totals.bin",0
+zoneName db "zones.bin",0
+floorName db "floors.bin",0
 eventName db "events.bin",0
 focusName db "focus.bmp",0
 helpName db "help.bmp",0
@@ -105,6 +107,7 @@ seriesIndex dd ?
 seriesEnd dd ?
 poseHandle dd ?
 eventHandle dd ?
+zoneHandle dd ?
 eventRecord dd 16 dup(?)
 poseRecord dd 16 dup(?)
 faults dd ?
@@ -112,8 +115,6 @@ firstFault dd ?
 totalChecks dd ?
 maxStall dd ?
 auditCounts dd 16 dup(?)
-align 16
-staticCopy db MAXFACE*F_SIZE dup(?)
 .code
 
 SeriesLength proc uses esi ebx
@@ -122,6 +123,9 @@ SeriesLength proc uses esi ebx
     .while dword ptr [esi]
         mov ebx,[esi]
         .while word ptr [ebx]
+            .if word ptr [ebx] == 65535
+                mov ebx,[ebx+8]
+            .endif
             movzx eax,word ptr [ebx]
             add edx,eax
             add ebx,INPUT_BYTES
@@ -139,23 +143,19 @@ SeriesLength endp
 ; fields, including coordinates that may only appear in the reflection.
 CompareStatic proc uses esi edi
     mov esi,offset faces
-    mov edi,offset staticCopy
+    mov edi,savedStatic
     imul ecx,numStatic,F_SIZE/4
     repe cmpsd
     ret
 CompareStatic endp
 
 BeginAudit proc uses ebx esi edi
-    mov esi,offset faces
-    mov edi,offset staticCopy
-    imul ecx,numStatic,F_SIZE/4
-    rep movsd
     call CompareStatic
     jne Fatal
-    xor byte ptr staticCopy[F_SIZE+F_U+6],1
+    xor byte ptr faces[F_SIZE+F_U+6],1
     call CompareStatic
     je Fatal
-    xor byte ptr staticCopy[F_SIZE+F_U+6],1
+    xor byte ptr faces[F_SIZE+F_U+6],1
     invoke OpenOutput,addr gridName
     mov ebx,eax
     invoke OutputBytes,ebx,offset grid,CELLS
@@ -165,6 +165,30 @@ BeginAudit proc uses ebx esi edi
     imul eax,numBoxes,B_SIZE
     invoke OutputBytes,ebx,offset boxes,eax
     invoke CloseHandle,ebx
+    invoke OpenOutput,addr floorName
+    mov ebx,eax
+    xor edi,edi
+    .repeat
+        mov esi,snapshots[edi*4]
+        invoke OutputBytes,ebx,esi,20
+        imul eax,dword ptr [esi],F_SIZE
+        lea edx,[esi+eax+20]
+        imul eax,dword ptr [esi+4],B_SIZE
+        invoke OutputBytes,ebx,edx,eax
+        imul eax,dword ptr [esi],F_SIZE
+        lea edx,[esi+eax+20]
+        imul eax,dword ptr [esi+4],B_SIZE
+        add edx,eax
+        imul eax,dword ptr [esi+8],L_SIZE
+        add edx,eax
+        mov eax,[esi+12]
+        lea edx,[edx+eax*4]
+        invoke OutputBytes,ebx,edx,CELLS
+        inc edi
+    .until edi >= LEVELS
+    invoke CloseHandle,ebx
+    invoke OpenOutput,addr zoneName
+    mov zoneHandle,eax
     invoke OpenOutput,addr poseName
     mov poseHandle,eax
     invoke OpenOutput,addr eventName
@@ -254,6 +278,23 @@ legalHunter:
     eventValue 14,quiet
     eventValue 15,lossReason
     invoke OutputBytes,eventHandle,offset eventRecord,64
+    eventValue 0,area
+    eventValue 1,areaTime
+    eventValue 2,jobFlags
+    eventValue 3,station
+    eventValue 4,inspection
+    eventValue 5,visited
+    eventValue 6,artSeen
+    eventValue 7,tapeMask
+    eventValue 8,zoneBits
+    eventValue 9,mistakes
+    eventValue 10,trackHeard
+    eventValue 11,trackHash
+    eventValue 12,trackIndex
+    eventValue 13,workHint
+    eventValue 14,workDelay
+    eventValue 15,yaw
+    invoke OutputBytes,zoneHandle,offset eventRecord,64
     ret
 AuditStep endp
 
@@ -265,6 +306,7 @@ endm
 EndAudit proc uses ebx
     invoke CloseHandle,poseHandle
     invoke CloseHandle,eventHandle
+    invoke CloseHandle,zoneHandle
     auditValue 0,totalChecks
     auditValue 1,faults
     auditValue 2,firstFault

@@ -52,3 +52,12 @@
 - Vor dem echten Eingabelauf wird die Wegwahl mit verzögerten Tastenwechseln geprüft. Bei langem Stehen vor der Kasse wurde der Einstieg beobachtet. Der Prüfer nutzt dann den Sprint zur Halle und geht am nördlichen Ende des Spinds hinein. Alle 26 Vorproben erreichten den Ausgang.
 - Beim fensterlosen Durchgang 182905-163353 während weiterer Arbeiten gab es zwei Ausreißer über 500 ms. Im getrennten Lauf 183031-435683 betrug das Maximum 13,654 ms. Die Ursache des ersten Befunds ist unklar. Beide waren DIB-Läufe, der sichtbare Nachweis bleibt separat.
 - Die E1-Programmfassung ist unter `ac29aac` gesichert und separat aus Git gebaut. Solange die Anwesenheit `fragen` meldet, wird parallel zur ausstehenden Fensterprüfung der nächste unabhängige Schritt bearbeitet.
+
+## Auftrag 1B · E2
+
+- Vor dem ersten Titelbild entstehen Geometrie, Licht und Wege im Speicher. Die Schleuse wechselt den Raum in einem Spielschritt und behält die gemessene Spielzeit. Nicht initialisierter Speicher kostet keinen Platz auf der Diskette.
+- Die eigenen Motive werden mit vierfacher Kantenlänge gezeichnet und als Differenzen zu den schon bekannten Nachbarfarben codiert. Der Wandabzug und die vergrößerte Lesefassung verwenden dieselben Daten. Die Schrift stammt aus dem Spiel.
+- Für die Stimme und die Markenmechanik rechnet das Bauskript mit 96 kHz. Die gespeicherten Differenzen sind mono mit 24 kHz. Das Spiel erzeugt Richtung und Nachhall auf dem 48-kHz-Stereobus. Alle Quellen liegen in `Content`. Das vorhandene [NumPy](https://numpy.org/) (BSD-3-Clause) dient nur den eigenen Rechnungen beim Bau.
+- Die erzeugte Datei heißt `trackdata.inc`. Der vorige Name verdeckte `tracks.inc` und löste eine Doppeldeklaration `A2005` aus. Bei den Fachschildern wird der variable Zeilenversatz nach der konstanten Texturkoordinate gesetzt, da `MASM` die Differenz im Makro mit `A2032` ablehnte.
+- Die Probe des Bildprüfers 184759-989974 meldete den lesbaren Lageplan als leer. Sie betrachtete nur Blau. Jetzt muss in mindestens einem der drei Farbkanäle echte Bildvariation vorhanden sein, eine leere Aufnahme scheitert weiterhin. Der überlange Bedienhinweis kam vom vorzeichenbehafteten Stationswert −1 und ist behoben. Die Warnlampe sitzt über der Beschriftung.
+- Die erste Handrechnung zur Tonprüfsumme verwechselte beim Rotieren den Übertrag. Die drei Werte −2, 3 und 7 ergeben mit fünf Stellen Linksrotation und XOR `FFFFFB98`. Die Gegenprobe ändert einen Tonwert, die Bildprobe einen Farbkanal eines Pixels.

@@ -34,3 +34,11 @@ Das Abbild hat 2.880 Sektoren zu 512 Bytes. Für Bootsektor, beide FAT-Kopien un
 | E1 | 92.672 | 14.336 | 107.008 | 1.350.656 |
 
 Die Messfassung besteht aus 9.671 Bytes Bild, 47.277 Welt, 7.389 Ton, 8.614 Gegner und Verstecke, 10.782 Spielablauf und Fenster, 87 Einstieg und 8.852 Bytes vor der ersten Marke und PE-Struktur. Der zusammenhängende Prüfbereich der Release-Datei belegt 12.103 Bytes. Die restliche Differenz entsteht unter anderem durch bedingte Zweige, Windows-Aufrufe und die Sektorausrichtung.
+
+## Auftrag 1B · E2
+
+| Stand | Spiel ohne Prüfungen | Prüfungen inkl. PE-Differenz | EXE | Frei auf FAT12 |
+|---|---:|---:|---:|---:|
+| E2 | 195.072 | 15.872 | 210.944 | 1.246.720 |
+
+Die zweite Linkkarte enthält 25.598 Bytes für den Abzug (`negative.bmp`) und 64.324 für das Rattern mit der Stimme (`sound.wav`, ab 146,23 s in 185305-747546), 10.085 Bild, 56.160 Welt, 7.823 Ton, 8.624 Gegner, 1.703 Schleusen und Aufgaben, 11.863 Spielablauf und Fenster, 82 Einstieg und 8.810 übrige Bytes. Der zusammenhängende Prüfbereich der Auslieferung umfasst 12.997 Bytes.

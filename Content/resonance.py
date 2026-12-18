@@ -1,0 +1,171 @@
+"""Design short diegetic sounds at 96 kHz. No microphones or sample files."""
+from math import pi
+import numpy as np
+
+RATE=96000
+
+
+def seconds(length):
+    return np.arange(round(length*RATE),dtype=np.float64)/RATE
+
+
+def unit(x):
+    return x/max(1e-10,np.max(np.abs(x)))
+
+
+def smooth(t,start,rise,stop,fall):
+    a=np.clip((t-start)/rise,0,1)*np.clip((stop-t)/fall,0,1)
+    return a*a*(3-2*a)
+
+
+def convolve(x,h):
+    n=1<<(len(x)+len(h)-2).bit_length()
+    return np.fft.irfft(np.fft.rfft(x,n)*np.fft.rfft(h,n),n)[:len(x)]
+
+
+def band(x,lo,hi):
+    f=np.fft.rfftfreq(len(x),1/RATE)
+    w=1/(1+(f/hi)**12)
+    if lo:
+        w *= 1-1/(1+(f/lo)**10)
+    return np.fft.irfft(np.fft.rfft(x)*w,len(x))
+
+
+def articulate(x,formants):
+    """Time-varying filters, with overlapping windows at phoneme boundaries."""
+    y=np.zeros_like(x)
+    n=4096
+    frame=np.hanning(n)**.5
+    f=np.fft.rfftfreq(n,1/RATE)
+    x=np.pad(x,n)
+    for k in range(n//2,len(y)+n,n//2):
+        chunk=x[k:k+n]
+        spectrum=np.fft.rfft(chunk*frame)
+        weights=np.zeros_like(f)
+        for centre,bandwidth,amp in formants(k/RATE):
+            weights+=amp/(1+((f-centre)/bandwidth)**2)
+        filtered=np.fft.irfft(spectrum*weights)*frame
+        s,e=max(0,k-n),min(k,len(y))
+        y[s:e]+=filtered[s+n-k:e+n-k]
+    return unit(y)
+
+
+class Room:
+    def __init__(self,length,seed):
+        self.rng=np.random.default_rng(seed)
+        self.t=seconds(length)
+        self.mix=np.zeros_like(self.t)
+
+    def air(self,t,lo,hi):
+        return unit(band(self.rng.normal(size=len(t)),lo,hi))
+
+    def put(self,when,x):
+        start=round(when*RATE)
+        part=self.mix[start:start+len(x)]
+        part+=x[:len(part)]
+
+    def strike(self,start,base,partials,gain,decay=1.2,drift=-.002,material=.3):
+        t=seconds(decay*1.6)
+        body=np.zeros_like(t)
+        for j,ratio in enumerate(partials):
+            speed=base*ratio*(1+self.rng.uniform(-.011,.011))
+            freq=speed*(t+drift*t*t)
+            phase=2*pi*freq+self.rng.uniform(0,pi)
+            loss=(3.8+j*.66)*self.rng.uniform(.8,1.3)/decay
+            body+=np.sin(phase)*np.exp(-loss*t)/(1+j*.29)
+        body=unit(body)
+        body+=material*self.air(t,2500,13700)*np.exp(-162*t)
+        self.put(start,gain*body*(1-np.exp(-2900*t)))
+
+    def vocal(self,duration,curve,phonemes,breath=.34,wobble=1):
+        # Asymmetric glottal cycle with aspiration and an unstable subharmonic.
+        t=seconds(duration)
+        rate=np.interp(t,np.linspace(0,duration,len(curve)),curve)
+        rate *= 1+wobble*(.014*np.sin(29*t)+.007*np.sin(42.4*t))
+        rate += wobble*2.7*self.air(t,10,26)
+        phase=np.cumsum(rate/RATE)
+        x=phase%1
+        g=np.where(x<.55,np.sin(x*pi/.55)**2,0)
+        g=np.gradient(g)
+        g=unit(g)*(1+.23*np.sin(phase*pi))
+        source=(1-breath)*g+breath*self.air(t,90,11000)
+        def spec(s):
+            pos=s*(len(phonemes)-1)/duration
+            i=min(int(pos),len(phonemes)-2)
+            a,b=phonemes[i:i+2]
+            return [(c+(d-c)*(pos-i),bw,gain)
+                    for c,d,bw,gain in zip(a,b,(72,112,150,214,320),(1,.57,.45,.21,.08))]
+        return articulate(source,spec)
+
+    def hall(self,dimensions,listener,source,wall=.68,wet=.33):
+        # Deterministic image-source room. Changes of path length decorrelate
+        # the metal grille's high modes and the tiled room's diffuse return.
+        length=round(1.7*RATE)
+        ir=np.zeros(length)
+        direct=np.linalg.norm(np.array(source)-listener)
+        for i in range(-9,10):
+            for j in range(-9,10):
+                for k in range(-7,8):
+                    order=abs(i)+abs(j)+abs(k)
+                    if not order:
+                        continue
+                    a=np.array([i,j,k])
+                    pt=a*dimensions+np.where(a%2,np.array(dimensions)-source,source)
+                    d=max(.3,np.linalg.norm(pt-listener))
+                    tap=round(RATE*(d-direct)/343)
+                    if 0<=tap<length:
+                        ir[tap]+=wall**order*direct/d
+        pulse=np.arange(length)/RATE
+        tail=self.air(pulse,230,6200)
+        tail*=np.exp(-pulse*5)*np.minimum(1,pulse*9)
+        ir+=tail*.096
+        ir=band(ir,115,6800)
+        reflected=convolve(self.mix,ir)
+        self.mix+=reflected*wet
+
+    def finish(self):
+        # Soft saturation followed by an anti-alias low pass and 4:1 conversion.
+        w=np.tanh(unit(self.mix)*1.44)
+        w=band(w,42,9700)
+        f=np.fft.rfftfreq(len(w),1/RATE)
+        roll=np.clip((11800-f)/1710,0,1)
+        w=np.fft.irfft(np.fft.rfft(w)*roll,len(w))
+        w*=smooth(self.t,0,.005,self.t[-1],.13)
+        return np.rint(unit(w[::4])*29000).astype("<i2")
+
+
+I=(265,2240,3050,3440,4900)
+E=(426,1980,2638,3490,4810)
+A=(723,1182,2620,3451,4570)
+N=(256,1120,2210,3020,3720)
+O=(430,811,2460,3240,3960)
+U=(286,773,2240,3301,4310)
+STEEL=(1,1.41,2.52,3.98,5.54,8.17,11.63,13.21,17.4)
+GLASS=(1,1.87,2.36,3.19,3.92,4.87,6.1,7.63,8.23)
+BRASS=(1,1.93,2.25,2.76,3.61,4.74,5.27,6.12,8.53)
+
+
+def claim():
+    r=Room(5.36,17)
+    # The turnstile tries to release. Two slips, one solid latch.
+    for j in range(10):
+        r.strike(.04+.046*j+.0018*j*j,218-4*j,STEEL,.19,.158,-.19,1.52)
+    r.strike(.627,96,STEEL,.84,1.92,-.041,.59)
+    r.strike(.634,231,BRASS,.37,.84,-.023,.36)
+    r.strike(.719,813,GLASS,.25,1.68,.012,.51)
+    t=r.t
+    r.mix+=.27*r.air(t,2500,10740)*smooth(t,1.03,.22,1.77,.25)
+    voice=r.vocal(.62,[164,191,172,140],[I,I,I,I,E],.62)
+    r.put(1.49,voice*.59*smooth(seconds(.62),0,.085,.62,.126))
+    r.strike(2.117,297,STEEL,.13,.09,-.13,.91)
+    r.mix+=.36*r.air(t,3900,10820)*smooth(t,2.208,.029,2.51,.081)
+    word=r.vocal(.99,[189,183,170,157,150,131],[E,E,E,E,N,N,N],.53)
+    r.put(2.385,.65*word*smooth(seconds(.99),0,.069,.99,.24))
+    # A distant second voice, slowed by the plumbing, then a token on stone.
+    t2=seconds(2.06)
+    r.put(1.83,r.vocal(2.06,[85,99,77,54],[U,I,E,O,N],.36,1.8)*.21*smooth(t2,0,.35,2.06,.38))
+    for j,at in enumerate([3.52,3.731,3.902,4.022,4.105,4.158,4.2]):
+        r.strike(at,764-14*j,BRASS,.22*.74**j,.92-.09*j,.008,1.29)
+        r.strike(at+.009,147,STEEL,.14*.68**j,.41,-.09,.64)
+    r.hall([7.5,10.8,3.5],[1.5,3.4,1.6],[5.3,1.7,1.2])
+    return r.finish()

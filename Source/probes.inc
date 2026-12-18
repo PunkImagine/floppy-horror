@@ -138,7 +138,7 @@ RunProbe proc
         call ReadEntry
         call StepGame
         call AuditStep
-        .if (mode == 'f' || mode == 'g' || mode == 'j' || mode == 'r') && scareTicks == 19 && gameState == IN_BATHS
+        .if (mode == 'f' || mode == 'g' || mode == 'j' || mode == 'r') && !area && scareTicks == 19 && gameState == IN_BATHS
             call DrawFrame
             mov eax,scareType
             invoke DumpFrame,visionFiles[eax*4-4]
