@@ -30,6 +30,8 @@ WET equ 1
 GLOW equ 2
 TWOSIDE equ 4
 LIVE equ 8
+BENT equ 16
+F_DELTA equ 116
 ; Collision and shadow boxes
 SOLID equ 1
 CASTS equ 2
@@ -124,3 +126,33 @@ edgeA real4 SHEIGHT*4 dup(?)
 edgeB real4 SHEIGHT*4 dup(?)
 startEvents dd NWORK dup(?)
 doneEvents dd NWORK dup(?)
+; Additional materials
+T_ENAMEL equ 8
+T_WOOD equ 9
+T_STEEL equ 10
+T_CONCRETE equ 11
+T_GRATE equ 12
+T_STRIPE equ 13
+T_PANE equ 14
+T_AQUA equ 15
+T_STAIN equ 16
+T_FLUOR equ 17
+T_EMBER equ 18
+T_LOCKER equ 19
+T_PAINT equ 20
+T_PIPE equ 21
+T_GOLD equ 22
+T_BORDER equ 23
+T_GAUZE equ 24
+T_FLESH equ 25
+T_INK equ 26
+T_BONE equ 27
+T_DARKRED equ 28
+T_CHECK equ 29
+T_WHITE equ 30
+T_CEIL equ 31
+T_SIGNS equ 32
+T_MARKS equ 33
+T_POSTER equ 34
+T_CLOCK equ 35
+T_OTHER equ 36

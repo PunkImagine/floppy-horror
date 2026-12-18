@@ -18,6 +18,8 @@ segmentMark macro tag
 endm
 
 segmentMark Image
+include type.inc
+include decals.inc
 include texture.inc
 include camera.inc
 include project.inc
@@ -27,6 +29,7 @@ include render.inc
 
 segmentMark World
 include geometry.inc
+include tubes.inc
 include bake.inc
 include baths.inc
 include motion.inc

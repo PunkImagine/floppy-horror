@@ -70,6 +70,14 @@ ProjectWorld proc uses ebx esi edi
         addps xmm1,xmmword ptr corners
         movaps xmmword ptr corners[64],xmm0
         movaps xmmword ptr corners[96],xmm1
+        .if dword ptr [esi+F_FLAGS] & BENT
+            movq xmm0,qword ptr [esi+F_DELTA]
+            movss xmm1,real4 ptr [esi+F_DELTA+8]
+            movlhps xmm0,xmm1
+            call ToView
+            addps xmm0,xmmword ptr corners[64]
+            movaps xmmword ptr corners[64],xmm0
+        .endif
         movaps xmm2,xmmword ptr corners
         movaps xmmword ptr corners[128],xmm2
         xorps xmm0,xmm0

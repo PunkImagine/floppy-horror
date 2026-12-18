@@ -19,3 +19,9 @@
 - `sound.inc` – Tonerzeugung.
 - `window.inc` – Spielschritt und Fenster.
 - `probes.inc` – Prüflauf und Aufzeichnungen.
+- `noise.inc` – kachelbare Lärmfunktionen für verschiedene Materialstrukturen.
+- `type.inc` – eigene Schrift und Zeichenfunktionen.
+- `decals.inc` – Wegweiser, Uhr, Badeplakat.
+- `tubes.inc` – Rohre und verjüngte Körper.
+- `fixtures.inc` – wiederholte Einbauten.
+- `lobby.inc` – Kasse und Eingang.

@@ -59,7 +59,26 @@ DrawPass proc uses esi
 DrawPass endp
 
 DrawFrame proc
+    mov reflected,1
+    mov imageW,SWIDTH/2
+    mov imageH,SHEIGHT/2
+    movss xmm0,focal
+    mulss xmm0,half
+    movss lens,xmm0
+    loadi xmm0,SWIDTH/4
+    movss midX,xmm0
+    loadi xmm0,SHEIGHT/4
+    movss midY,xmm0
+    call DrawPass
     mov reflected,0
+    mov imageW,SWIDTH
+    mov imageH,SHEIGHT
+    movss xmm0,focal
+    movss lens,xmm0
+    loadi xmm0,SWIDTH/2
+    movss midX,xmm0
+    loadi xmm0,SHEIGHT/2
+    movss midY,xmm0
     call DrawPass
     ret
 DrawFrame endp
