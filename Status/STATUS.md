@@ -1,8 +1,8 @@
 # Floppy Horror · Auftrag 1 · Assembly
 
-M4 in der Schlussprüfung. Die zwölf Wege aus `a5193e2` bestanden. Der neue Weg `-dive` prüft das Erscheinen am Sprungturm. EXE jetzt 95.232 Bytes. Nachweise der Tabelle bis zur Wiederholung noch aus `a5193e2`.
+M4 in der Schlussprüfung. `bedc839` enthält die Korrektur am Sprungturm und den Weg `-dive`. Alle 13 Wege von `build.bat --all` mit der 95.232-Byte-EXE bestanden. Alle 24.873 Ziele der zusätzlichen Wegdiagnose erreicht.
 
-1. Verfolgung abseits der festen Wege prüfen und alle 13 Wege wiederholen.
+1. Zu den Fluchten B–A–C und B–C–A die vier übrigen Ventilfolgen prüfen.
 2. Beim freien Rechner das Vollbild mit `python -B Tests/check.py -pace` messen.
 3. Endstand und Schlussbilanz lokal sichern. Kein Folgeauftrag.
 
@@ -39,12 +39,15 @@ M1–M3: 525,4 / 519,5 / 519,5 Bilder pro Sekunde sind ungedrosselte GDI-Überga
 
 ## M4 · Abschluss in Arbeit
 
+Laufnummern beziehen sich auf `Build/20261218-<Nummer>`.
+
 | Kriterium | Nachweis | Urteil |
 |---|---|---|
-| Dauerlauf | `Build/20261218-083857-096139`, 160.060 Schritte bei 60 Hz, 10.870 gerenderte Bilder, 24.075 Kontakte. 10 Siege, 10 Niederlagen, 20 Neustarts. Keine Kollision im Inneren, keine fehlgeschlagene Wegsuche und kein Absturz. | ERFÜLLT |
-| Ecken und Wege | `20261218-083717-881168` um den Kessel, `083719-919297` hinter dem Pfeiler und `083724-815323` im Sprint zum Gegner. 23.522 verbundene Wegpunkte für 24.964 Zielzellen. | ERFÜLLT |
-| Bild und Ton | `20261218-083706-402202` Stand, Gang und Kasse. Flügel, Plan, beide Enden und Zugriff angesehen. WAV mit Schritten, Pfeife, Druckablass, Zugriff und Schluss gehört. Ausgabe am Lautsprecher nicht geprüft. | ERFÜLLT |
-| Spiegelung und Bildfolge | `20261218-083741-316897` und `083748-889759` mit 662 bzw. 9.227 Bildern. Alle 23 Aufnahmen, PCM und vier Spielprotokolle bytegleich. 139,0 Bilder/s verdeckt in 2560 × 1440. | ERFÜLLT |
-| Vollbild | `20261218-084037-522499` verdeckt mit `DwmFlush` 104,9 Bilder/s. Sichtbares Fenster noch offen. | NICHT GEPRÜFT |
-| FAT12 und Größe | 1.474.560 Bytes, 94.720 Bytes EXE. Eigener Leser und `7-Zip` lieferten dieselben Bytes. Isolierter Start in `20261218-084034-739982` mit gleichen Bildern und Ton wie `-test`. Aufschlüsselung in `GROESSE.md`. | ERFÜLLT |
+| Dauerlauf | `085157-505780`, 160.060 Schritte bei 60 Hz, 10.870 gerenderte Bilder, 24.075 Kontakte. 10 Siege, 10 Niederlagen, 20 Neustarts. Kein Eindringen in Hindernisse, keine fehlgeschlagene Wegsuche und kein Absturz. | ERFÜLLT |
+| Ecken und Wege | `085020-498904` um den Kessel, `085022-522155` hinter dem Pfeiler, `085027-324915` beim Erscheinen am Sprungturm und `085029-720893` im Sprint zum Gegner. 23.522 verbundene Wegpunkte für 24.964 Zielzellen. | ERFÜLLT |
+| Bild und Ton | `085009-114370` Stand, Gang und Kasse. Flügel, Plan, beide Enden und Zugriff angesehen. WAV mit Schritten, Pfeife, Druckablass, Zugriff und Schluss gehört. Ausgabe am Lautsprecher nicht geprüft. | ERFÜLLT |
+| Spiegelung und Bildfolge | `085046-698762` und `085054-068049` mit 662 bzw. 9.227 Bildern. Alle 23 Aufnahmen, PCM und vier Spielprotokolle bytegleich. 149,8 Bilder/s verdeckt in 2560 × 1440. | ERFÜLLT |
+| Vollbild | `131557-605713` mit `DwmFlush` verdeckt 89,2 Bilder/s. Sichtbare Messung der Schlussfassung noch offen. | NICHT GEPRÜFT |
+| FAT12 und Größe | 1.474.560 Bytes, 95.232 Bytes EXE. Eigener Leser und `7-Zip` lieferten dieselben Bytes. Beim isolierten Start aus `131416-394067` waren Bilder, Ton und vier Protokolle gleich wie bei `-test`. Aufschlüsselung in `GROESSE.md`. | ERFÜLLT |
+| Neubau | `131437-978481` aus 53 Eingabedateien direkt aus Git. EXE und Abbild bytegleich mit `bedc839`. | ERFÜLLT |
 | Anleitung | `README.md` mit Start, Steuerung, Regeln, Prozessor, Bau und Prüfschaltern. Das Titelbild ist pixelgleich mit `-journey`. | ERFÜLLT |
