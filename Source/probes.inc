@@ -1,7 +1,5 @@
+include routes.inc
 .data
-standName db "stand.bmp",0
-walkName db "walk.bmp",0
-closeName db "close.bmp",0
 soundName db "sound.wav",0
 statName db "stats.bin",0
 bmpHeader db "BM"
@@ -26,6 +24,10 @@ statFaces dd ?
 statPolys dd ?
 statBumps dd ?
 statMoves dd ?
+statW dd ?
+statH dd ?
+statAudio dd ?
+statInterrupted dd ?
 statEnd label dword
 .code
 ParseMode proc uses esi
@@ -67,33 +69,58 @@ DumpFrame endp
 RunProbe proc
     invoke ElapsedUS,addr startup
     mov initTime,eax
+    call OpenDisplay
+    call OpenSound
+    mov eax,prepared
+    mov statAudio,eax
+    call SelectRoute
+    imul eax,routeTicks,CHUNK
+    mov waveSize,eax
+    add eax,36
+    mov waveLength,eax
     invoke OpenOutput,addr soundName
     mov waveFile,eax
     invoke OutputBytes,waveFile,offset waveHeader,44
     invoke QueryPerformanceCounter,addr startMeasure
     .repeat
-        .if tick == 30
-            mov actions,1
-        .elseif tick == 105
-            mov actions,4
-        .elseif tick == 165
-            mov actions,0
+        call PumpMessages
+        .if mode == 's'
+            invoke GetLastInputInfo,addr lastInput
+            mov eax,lastInput[4]
+            .if eax != firstInput || !running
+                mov statInterrupted,1
+                .break
+            .endif
         .endif
+        call ReadEntry
         call StepGame
-        call DrawFrame
-        inc rendered
-        invoke OutputBytes,waveFile,offset mixBuffer,CHUNK
-        .if tick == 5
-            invoke DumpFrame,offset standName
-        .elseif tick == 65
-            invoke DumpFrame,offset walkName
-        .elseif tick == 170
-            invoke DumpFrame,offset closeName
+        .if tick <= 2
+            call QueueSound
         .endif
-    .until tick >= 180
+        .if !sampleOnly || !entryTicks || !(tick & 15)
+            call DrawFrame
+            call Present
+            inc rendered
+        .endif
+        invoke OutputBytes,waveFile,offset mixBuffer,CHUNK
+        .if !entryTicks
+            call TraceEntry
+            .if entryFile
+                invoke DumpFrame,entryFile
+            .endif
+        .endif
+        mov eax,tick
+    .until eax >= routeTicks
     invoke ElapsedUS,addr startMeasure
     mov runTime,eax
     invoke CloseHandle,waveFile
+    invoke CloseHandle,traceFile
+    mov eax,targetW
+    mov statW,eax
+    mov eax,targetH
+    mov statH,eax
+    call CloseDisplay
+    call CloseSound
     mov eax,numFaces
     mov statFaces,eax
     mov eax,numPolys

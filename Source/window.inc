@@ -1,10 +1,70 @@
+include device.inc
+include display.inc
+
+.data?
+simStart dq ?
+lastTime dd ?
+fixedDebt dd ?
+paintDebt dd ?
 .code
+
 StepGame proc
     call MovePlayer
     call MixSound
     inc tick
     ret
 StepGame endp
+
 RunWindow proc
+    call OpenDisplay
+    call OpenSound
+    invoke timeBeginPeriod,1
+    invoke QueryPerformanceCounter,addr simStart
+    mov fixedDebt,2000000
+    .while running
+        call PumpMessages
+        .break .if !running
+        invoke ElapsedUS,addr simStart
+        mov edx,eax
+        sub edx,lastTime
+        mov lastTime,eax
+        .if eax >= 1000000000
+            invoke QueryPerformanceCounter,addr simStart
+            mov lastTime,0
+        .endif
+        .if !active || !clientW || !clientH
+            invoke Sleep,25
+            mov fixedDebt,0
+            .continue
+        .endif
+        .if edx > 100000
+            mov edx,100000
+        .endif
+        add paintDebt,edx
+        imul edx,60
+        add fixedDebt,edx
+        .while fixedDebt >= 1000000
+            mov eax,keyState
+            or eax,taps
+            mov actions,eax
+            mov taps,0
+            call StepGame
+            call QueueSound
+            sub fixedDebt,1000000
+        .endw
+        .if paintDebt >= 8333
+            sub paintDebt,8333
+            .if paintDebt >= 8333
+                mov paintDebt,0
+            .endif
+            call DrawFrame
+            call Present
+        .else
+            invoke Sleep,1
+        .endif
+    .endw
+    invoke timeEndPeriod,1
+    call CloseSound
+    call CloseDisplay
     ret
 RunWindow endp

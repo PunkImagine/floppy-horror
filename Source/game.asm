@@ -25,6 +25,7 @@ include camera.inc
 include project.inc
 include raster.inc
 include shade.inc
+include effects.inc
 include render.inc
 
 segmentMark World

@@ -25,7 +25,7 @@ lightBar macro px,py,pz
     brick px-80,py-12,pz,px+80,py+12,pz+6,T_BLACK
     brick px-75,py-9,pz-4,px+75,py-4,pz,T_LAMP
     brick px-75,py+4,pz-4,px+75,py+9,pz,T_LAMP
-    lamp px,py,pz-12,685,215,334,355,38
+    lamp px,py,pz-12,629,141,203,206,38
 endm
 alarm macro px,py,pz
     pipe px,py,pz+8,px,py,pz+11,11,T_BLACK

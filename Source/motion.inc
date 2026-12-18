@@ -1,5 +1,5 @@
 .data
-startPosition real4 69.0,-52.0,0.0,0.0
+startPosition real4 38.0,-119.0,0.0,0.0
 walkSpeed real4 3.65
 diagScale real4 0.70710678
 lookRate real4 0.00235

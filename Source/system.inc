@@ -2,7 +2,7 @@
 ExitProcess proto :dword
 GetModuleHandleA proto :dword
 GetCommandLineA proto
-CommandLineToArgvW_unused equ 0
+IsWindowVisible proto :dword
 QueryPerformanceCounter proto :dword
 QueryPerformanceFrequency proto :dword
 CreateThread proto :dword,:dword,:dword,:dword,:dword,:dword
@@ -85,3 +85,9 @@ OutputBytes proc handle:dword,buffer:dword,amount:dword
     jne Fatal
     ret
 OutputBytes endp
+RegisterRawInputDevices proto :dword,:dword,:dword
+GetRawInputData proto :dword,:dword,:dword,:dword,:dword
+GetLastInputInfo proto :dword
+SendMessageA proto :dword,:dword,:dword,:dword
+GetForegroundWindow proto
+waveOutPause proto :dword

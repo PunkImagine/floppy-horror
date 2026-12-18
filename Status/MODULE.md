@@ -25,3 +25,11 @@
 - `tubes.inc` – Rohre und verjüngte Körper.
 - `fixtures.inc` – wiederholte Einbauten.
 - `lobby.inc` – Kasse und Eingang.
+- `pool.inc` – Schwimmhalle und Sprungturm.
+- `wings.inc` – Duschen und Umkleide.
+- `filters.inc` – Kessel und Leitungen.
+- `effects.inc` – Lichtschein und Filmkorn.
+- `device.inc` – PCM-Ausgabe mit `waveOut`.
+- `display.inc` – Spielfenster, Eingabe, Vollbild und Präsentation.
+- `routes.inc` – Eingabefolgen und Wegprotokoll.
+- `Tests/measure.py` – PE-Prüfer, Bereichsgrößen und Gegenproben.

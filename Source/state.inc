@@ -155,4 +155,5 @@ T_SIGNS equ 32
 T_MARKS equ 33
 T_POSTER equ 34
 T_CLOCK equ 35
-T_OTHER equ 36
+T_STEPS equ 36
+T_OTHER equ 37

@@ -1,0 +1,148 @@
+; Input scripts. Each entry applies the same mouse counts and action bits
+; as the live game, then holds those keys for the specified simulation ticks.
+.data
+stepInput macro holdTicks,buttons,horizontal:=<0>,vertical:=<0>,capture:=<0>
+    dd holdTicks,buttons,horizontal,vertical,capture
+endm
+standName db "stand.bmp",0
+walkName db "walk.bmp",0
+closeName db "close.bmp",0
+basinName db "basin.bmp",0
+towerName db "tower.bmp",0
+bayName db "bay.bmp",0
+doorName db "door.bmp",0
+roomName db "room.bmp",0
+nearName db "near.bmp",0
+farName db "far.bmp",0
+align 4
+shortRoute label dword
+    stepInput 30,0,0,0,standName
+    stepInput 43,1,0,-36,walkName
+    stepInput 65,1,0,36
+    stepInput 42,4,-234,-12,closeName
+    dd 0
+hallRoute label dword
+    stepInput 30,0,0,0,standName
+    stepInput 48,1,0,-42,walkName
+    stepInput 106,1,0,42,closeName
+    stepInput 134,1,0,0,basinName
+    stepInput 43,0,0,88,towerName
+    stepInput 113,1,669,-88
+    stepInput 21,0,-515,48,bayName
+    dd 0
+
+walkHall macro
+    stepInput 30,0,0,0,standName
+    stepInput 72,1,0,-43,walkName
+    stepInput 78,1,0,43,closeName
+    stepInput 178,1
+endm
+westRoute label dword
+    walkHall
+    stepInput 170,1,-668,0,doorName
+    stepInput 194,1
+    stepInput 76,1,668,0,roomName
+    stepInput 121,1,-668
+    stepInput 18,0,668,-35,nearName
+    stepInput 89,1,-668,35
+    stepInput 319,1,668
+    stepInput 77,1,668
+    stepInput 1,0,-668,0,farName
+    dd 0
+eastRoute label dword
+    walkHall
+    stepInput 149,1,668,0,doorName
+    stepInput 224,1
+    stepInput 91,1,-668,0,roomName
+    stepInput 48,1
+    stepInput 15,0,463,54,nearName
+    stepInput 199,1,-463,-54
+    stepInput 1,0,864,0,farName
+    dd 0
+northRoute label dword
+    walkHall
+    stepInput 171,1,668,0,doorName
+    stepInput 351,1,-668
+    stepInput 175,1,0,21,roomName
+    stepInput 21,1
+    stepInput 15,1,-260,-21,nearName
+    stepInput 199,1,260
+    stepInput 1,0,-630,0,farName
+    dd 0
+
+.data?
+route dd ?
+routeTicks dd ?
+entryTicks dd ?
+entryFile dd ?
+sampleOnly dd ?
+traceFile dd ?
+traceRow dd 8 dup(?)
+.data
+traceName db "path.bin",0
+.code
+SelectRoute proc
+    mov eax,offset shortRoute
+    .if mode == 'h' || mode == 's'
+        mov eax,offset hallRoute
+    .elseif mode == 'w'
+        mov eax,offset westRoute
+        mov sampleOnly,1
+    .elseif mode == 'e'
+        mov eax,offset eastRoute
+        mov sampleOnly,1
+    .elseif mode == 'n'
+        mov eax,offset northRoute
+        mov sampleOnly,1
+    .endif
+    mov route,eax
+    xor edx,edx
+    .while dword ptr [eax]
+        add edx,[eax]
+        add eax,20
+    .endw
+    mov routeTicks,edx
+    invoke OpenOutput,addr traceName
+    mov traceFile,eax
+    ret
+SelectRoute endp
+ReadEntry proc
+    .if !entryTicks
+        mov ecx,route
+        mov eax,[ecx]
+        mov entryTicks,eax
+        mov eax,[ecx+4]
+        mov actions,eax
+        mov eax,[ecx+8]
+        mov lookDX,eax
+        mov eax,[ecx+12]
+        mov lookDY,eax
+        mov eax,[ecx+16]
+        mov entryFile,eax
+        add route,20
+    .endif
+    dec entryTicks
+    ret
+ReadEntry endp
+TraceEntry proc
+    mov eax,tick
+    mov traceRow,eax
+    mov eax,actions
+    mov traceRow[4],eax
+    movss xmm0,player
+    cvtss2si eax,xmm0
+    mov traceRow[8],eax
+    movss xmm0,player[4]
+    cvtss2si eax,xmm0
+    mov traceRow[12],eax
+    mov eax,bumps
+    mov traceRow[16],eax
+    movss xmm0,yaw
+    divss xmm0,degrees
+    cvtss2si eax,xmm0
+    mov traceRow[20],eax
+    mov eax,numPolys
+    mov traceRow[24],eax
+    invoke OutputBytes,traceFile,offset traceRow,32
+    ret
+TraceEntry endp

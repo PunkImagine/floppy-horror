@@ -26,6 +26,7 @@ Worker endp
 
 StartWorkers proc uses esi
     call MakeFog
+    call MakeFilm
     xor esi,esi
     .repeat
         invoke CreateEventA,0,0,0,0
@@ -80,5 +81,7 @@ DrawFrame proc
     loadi xmm0,SHEIGHT/2
     movss midY,xmm0
     call DrawPass
+    call LightGlows
+    call FilmGrain
     ret
 DrawFrame endp

@@ -1,6 +1,6 @@
 ; Perspective texture sampling, bilinear light maps, depth haze and wet floors.
 .data
-fogColor dd 0b181ch
+fogColor dd 10232ah
 uv16 real4 16.0
 vignetteScale real4 0.000315
 beamScale real4 0.00155
@@ -60,6 +60,9 @@ pixelLoop:
     and ebx,255
     and ecx,255
     mov edx,[esi+F_M]
+    .if edx == T_CHECK && tu >= 4096 && tu < 8192 && tv >= 4096 && tv < 12288
+        mov edx,T_STEPS
+    .endif
     imul edx,PAGEBYTES
     cmp eax,680
     ja mip1
@@ -144,6 +147,25 @@ lit:
     test dword ptr [esi+F_FLAGS],WET
     jz darkEdges
     mov ebx,reflectIndex[edi*4]
+    .if dword ptr [esi+F_M] == T_POOL
+        mov eax,tv
+        shr eax,2
+        mov ecx,tu
+        shr ecx,4
+        mov edx,tick
+        shr edx,2
+        add eax,edx
+        add ecx,edx
+        mov ch,al
+        and ecx,65535
+        movzx eax,water[ecx]
+        sub eax,128
+        sar eax,4
+        imul eax,SWIDTH/2
+        add eax,ebx
+        cmp eax,NPIX/4-1
+        cmovb ebx,eax
+    .endif
     movd xmm1,mirror[ebx*4]
     punpcklbw xmm1,xmm7
     movd xmm2,shine
@@ -178,7 +200,7 @@ MakeFog proc uses esi ebx edi
     .repeat
         mov eax,esi
         imul eax,esi
-        shr eax,14
+        shr eax,15
         cmp eax,128
         jbe boundedFog
         mov eax,128

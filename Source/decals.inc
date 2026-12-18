@@ -26,8 +26,8 @@ MakeSigns proc uses ebx esi edi
     invoke PrintText,offset hallText,8,7,3,3,5,0ffead0h
     invoke RectFill,0,36,207,32,8e210eh
     invoke PrintText,offset exitText,6,41,3,3,3,0fff1c8h
-    invoke PrintText,offset westText,6,75,3,3,4,0fdf3d3h
-    invoke PrintText,offset eastText,6,109,3,3,4,0fdf3d3h
+    invoke PrintText,offset westText,7,75,3,3,3,0fdf3d3h
+    invoke PrintText,offset eastText,8,109,3,3,3,0fdf3d3h
     invoke PrintText,offset pumpText,6,143,3,3,4,0fdf3d3h
     invoke PrintText,offset nightText,8,178,2,3,7,0f1b541h
     invoke PrintText,offset cashText,5,211,3,3,4,0fbdd8bh
@@ -101,6 +101,17 @@ MakeSigns proc uses ebx esi edi
     invoke RectFill,51,53,35,5,142321h
     invoke RectFill,53,54,4,37,142321h
     invoke DiskFill,55,55,4,942e1ah
+    ; A hand dragged down the clock face, still bleeding at the fingertips.
+    invoke DiskFill,37,44,7,732a1bh
+    invoke RectFill,32,28,2,14,882c17h
+    invoke RectFill,36,26,2,16,600f09h
+    invoke RectFill,40,28,2,14,720f0ah
+    invoke RectFill,44,33,2,10,791c11h
+    invoke RectFill,30,39,2,6,6e170dh
+    invoke RectFill,28,37,2,5,6e170dh
+    invoke RectFill,34,48,3,33,842719h
+    invoke RectFill,39,47,2,22,66160dh
+    invoke RectFill,43,48,1,39,772012h
     ; Desaturate and erode the painted lettering in the same noise field as the walls.
     mov edi,offset pages+T_SIGNS*PAGEBYTES
     mov esi,T_SIGNS
@@ -128,6 +139,52 @@ MakeSigns proc uses ebx esi edi
         .until ebx >= 65536
         add edi,PAGEBYTES
         inc esi
-    .until esi >= T_OTHER
+    .until esi >= T_STEPS
     ret
 MakeSigns endp
+
+; A single, broken trail of bare prints leading away from the pool.
+printFoot macro px,py,sgn
+    invoke DiskFill,px,py,5,330f0bh
+    invoke DiskFill,px+sgn,py+5,4,451511h
+    invoke DiskFill,px+2*sgn,py+10,4,35120bh
+    invoke DiskFill,px+sgn,py+15,6,401609h
+    invoke DiskFill,px-4*sgn,py+23,2,35110ah
+    invoke DiskFill,px+sgn,py+23,1,4a1b10h
+    invoke DiskFill,px+4*sgn,py+21,1,371007h
+    invoke DiskFill,px+7*sgn,py+19,1,551100h
+endm
+MakeTrail proc uses ebx esi edi
+    mov esi,offset pages+T_CHECK*PAGEBYTES
+    mov edi,offset pages+T_STEPS*PAGEBYTES
+    mov ecx,65536
+    rep movsd
+    invoke PagePaper,T_STEPS
+    printFoot 96,9,-1
+    printFoot 133,76,1
+    printFoot 113,152,-1
+    printFoot 130,223,1
+    invoke RectFill,120,125,2,47,3a1611h
+    invoke RectFill,122,107,1,59,3b1814h
+    invoke DiskFill,151,108,3,460912h
+    invoke DiskFill,155,100,2,53100ah
+    invoke DiskFill,108,246,2,35120ch
+    mov esi,offset pages+T_CHECK*PAGEBYTES
+    mov edi,offset pages+T_STEPS*PAGEBYTES
+    xor ebx,ebx
+    .repeat
+        mov eax,[edi+ebx*4]
+        cmp eax,[esi+ebx*4]
+        je pristine
+        cmp whiteNoise[ebx],29
+        jb erode
+        or dword ptr [edi+ebx*4],1f000000h
+        jmp pristine
+    erode:
+        mov eax,[esi+ebx*4]
+        mov [edi+ebx*4],eax
+    pristine:
+        inc ebx
+    .until ebx >= 65536
+    ret
+MakeTrail endp

@@ -206,7 +206,7 @@ MakeMaterials proc uses esi edi ebx
                 .endif
                 .if esi == T_LOCKER
                     mov ecx,ebx
-                    and ecx,255
+                    and ecx,63
                     .if ecx >= 9 && ecx < 37 && ebx >= 8600h && ebx < 9c00h && !(ebx & 200h)
                         mov eax,111e22h
                         sar edx,2
@@ -281,6 +281,7 @@ MakeMaterials endp
 MakeTextures proc uses edi esi
     call MakeMaterials
     call MakeSigns
+    call MakeTrail
     xor esi,esi
     .repeat
         imul edi,esi,PAGEBYTES
