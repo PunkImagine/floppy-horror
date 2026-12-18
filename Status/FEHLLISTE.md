@@ -1,3 +1,3 @@
 # Offene Befunde
 
-- M4: Bildtakt des tatsächlichen Vollbildfensters zusätzlich mit dem Windows-Desktop abgleichen. Bisher sind ungedrosselte Übergaben gemessen.
+- M4: Die sichtbare Messung mit `-pace` für die Schlussfassung steht aus. `-vsync` arbeitet verdeckt.

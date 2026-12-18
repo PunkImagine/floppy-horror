@@ -1,10 +1,10 @@
 # Floppy Horror · Auftrag 1 · Assembly
 
-M4 in Arbeit. 94.720 Bytes. Neuer Zugriff und korrigierte Handräder. Beide Bildfolgen stimmen überein. Das Bauskript erstellt und liest nach den Prüfungen ein FAT12-Abbild.
+M4 in der Schlussprüfung. Alle zwölf Wege von `build.bat --all` bestanden. Die EXE mit 94.720 Bytes und das zurückgelesene Abbild liegen in `Release`. Sichtbare Messung der Schlussfassung noch offen.
 
-1. Dauerlauf mit neuem Raster wiederholen und Vollbild messen.
-2. Finale Diskette mit zweitem Leser und isoliertem Start prüfen, Größe aufschlüsseln.
-3. Englische Anleitung, Schlussbilanz und lokaler M4-Commit.
+1. Verfolgung abseits der festen Wege auf Grenzfälle prüfen.
+2. Beim freien Rechner das Vollbild mit `python -B Tests/check.py -pace` messen.
+3. Endstand und Schlussbilanz lokal sichern. Kein Folgeauftrag.
 
 ## M1 · Der Ort
 
@@ -41,7 +41,10 @@ M1–M3: 525,4 / 519,5 / 519,5 Bilder pro Sekunde sind ungedrosselte GDI-Überga
 
 | Kriterium | Nachweis | Urteil |
 |---|---|---|
-| Dauerlauf | Zwischenstand `aaa6b67`, `Build/20261218-081458-518468`, 159.860 Schritte bei 60 Hz, davon 10.830 gerendert. 10 Siege, 10 Niederlagen, 20 Neustarts. Neues Raster noch im Dauerlauf prüfen. | ERFÜLLT MIT ANMERKUNG |
-| Ecken und Wege | `Build/20261218-082051-693994` hinter dem Pfeiler. 23.522 verbundene Wegpunkte für 24.964 Zielzellen. Beide Siege mit neuem Raster in `20261218-082055-668185` und `20261218-082239-538575`. | ERFÜLLT |
-| Spiegelung und Bildfolge | `Build/20261218-083340-234159` und `20261218-083347-649224` mit 662 bzw. 9.227 Bildern. Alle 23 Aufnahmen, PCM und vier Spielprotokolle bytegleich. 136,6 Bilder/s verdeckt in 2560 × 1440. | ERFÜLLT |
-| Vollbild, Abbild und Dokumentation | Schlussprüfung steht aus. | NICHT GEPRÜFT |
+| Dauerlauf | `Build/20261218-083857-096139`, 160.060 Schritte bei 60 Hz, 10.870 gerenderte Bilder, 24.075 Kontakte. 10 Siege, 10 Niederlagen, 20 Neustarts. Keine Kollision im Inneren, keine fehlgeschlagene Wegsuche und kein Absturz. | ERFÜLLT |
+| Ecken und Wege | `20261218-083717-881168` um den Kessel, `083719-919297` hinter dem Pfeiler und `083724-815323` im Sprint zum Gegner. 23.522 verbundene Wegpunkte für 24.964 Zielzellen. | ERFÜLLT |
+| Bild und Ton | `20261218-083706-402202` Stand, Gang und Kasse. Flügel, Plan, beide Enden und Zugriff angesehen. WAV mit Schritten, Pfeife, Druckablass, Zugriff und Schluss gehört. Ausgabe am Lautsprecher nicht geprüft. | ERFÜLLT |
+| Spiegelung und Bildfolge | `20261218-083741-316897` und `083748-889759` mit 662 bzw. 9.227 Bildern. Alle 23 Aufnahmen, PCM und vier Spielprotokolle bytegleich. 139,0 Bilder/s verdeckt in 2560 × 1440. | ERFÜLLT |
+| Vollbild | `20261218-084037-522499` verdeckt mit `DwmFlush` 104,9 Bilder/s. Sichtbares Fenster noch offen. | NICHT GEPRÜFT |
+| FAT12 und Größe | 1.474.560 Bytes, 94.720 Bytes EXE. Eigener Leser und `7-Zip` lieferten dieselben Bytes. Isolierter Start in `20261218-084034-739982` mit gleichen Bildern und Ton wie `-test`. Aufschlüsselung in `GROESSE.md`. | ERFÜLLT |
+| Anleitung | `README.md` mit Start, Steuerung, Regeln, Prozessor, Bau und Prüfschaltern. Das Titelbild ist pixelgleich mit `-journey`. | ERFÜLLT |

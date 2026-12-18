@@ -245,7 +245,11 @@ northRoute label dword
     stepInput 175,1,0,21,roomName
     stepInput 21,1
     stepInput 15,1,-260,-21,nearName
+    ; Press against the tank, sidestep its rim, then return to the aisle.
     stepInput 199,1,260
+    stepInput 10,8
+    stepInput 95,1
+    stepInput 10,4
     stepInput 1,0,-630,0,farName
     dd 0
 

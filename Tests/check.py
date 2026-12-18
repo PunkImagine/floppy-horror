@@ -45,6 +45,10 @@ def verify_path(rows, flag):
     if flag in WINGS:
         x,y = WINGS[flag]
         check(abs(rows[-1][2]-x)<5 and abs(rows[-1][3]-y)<5, "Ziel im Seitenflügel verfehlt")
+    if flag == "-north":
+        check(rows[-5][4]-rows[-6][4] == 95 and rows[-5][2:4] == (631,3500)
+              and rows[-4][2] > 655 and rows[-1][4] == rows[-5][4],
+              "Kessel nicht berührt oder nicht umgangen")
     if flag in HALL:
         x,y,hits = rows[-1][2:5]
         # Nearest point on the corner of the bench. Logs round to centimetres.
