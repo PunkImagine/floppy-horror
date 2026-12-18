@@ -9,7 +9,9 @@ earGain dd ?
 earPan dd ?
 nextStep dd ?
 leftFoot dd ?
-gaitTicks dd ?
+heelGain dd ?
+heelPan dd ?
+screamCooldown dd ?
 nextDrop dd ?
 nextKnock dd ?
 nextBreath dd ?
@@ -54,11 +56,11 @@ spatialStrike macro initial,final,amp,ms,riseMs,osc:=<SINE>,toneCut:=<0>
 endm
 
 Knock proc
-    spatialStrike 101,48,15200,974,1
-    spatialStrike 229,210,7120,1524,2
-    spatialStrike 371,362,3410,2120,1
+    spatialStrike 84,41,13100,1127,1
+    spatialStrike 218,178,5320,1781,2
+    spatialStrike 362,323,3910,2480,1
     spatialStrike 706,702,1628,1240,7
-    spatialStrike 1,1,24300,221,0,HISS,575
+    spatialStrike 1,1,17400,209,0,HISS,575
     spatialStrike 651,626,19412,1612,7,SCRAPE,63
     ret
 Knock endp
@@ -84,12 +86,23 @@ Footfall proc uses ebx
         mov earPan,-12
     .endif
     mov eax,motionNoise
+    mov edx,ambientKey
+    shr edx,17
+    and edx,31
+    sub edx,15
+    add eax,edx
+    mov heelGain,eax
     mov earGain,eax
+    mov eax,earPan
+    mov heelPan,eax
     spatialStrike ebx,32,3900,262,1
     spatialStrike 65,44,2440,310,4
     spatialStrike 200,61,13300,238,3,HISS,142
     spatialStrike 23,23,5620,82,1,HISS,715
-    mov nextStep,30
+    mov nextStep,29
+    .if leftFoot
+        mov nextStep,31
+    .endif
     .if motionNoise > 128
         mov nextStep,19
     .endif
@@ -100,6 +113,10 @@ WalkingSounds proc
     .if nextStep
         dec nextStep
         .if nextStep == 15
+            mov eax,heelGain
+            mov earGain,eax
+            mov eax,heelPan
+            mov earPan,eax
             spatialStrike 165,73,6500,178,4,HISS,181
             spatialStrike 319,618,1675,192,9,SCRAPE,316
         .endif
@@ -172,8 +189,8 @@ RoomBed proc
     invoke Drone,4,744,461,-36,SINE,0
     invoke Drone,5,1110,237,17,SINE,0
     invoke Drone,6,1502,109,8,PULSE,0
-    invoke Drone,7,75,8204,-14,SCRAPE,19
-    invoke Drone,8,1,4577,14,HISS,44
+    invoke Drone,7,29,6435,-14,SCRAPE,17
+    invoke Drone,8,1,3025,14,HISS,34
     invoke Locate,1544,1899
     imul eax,earGain,65
     add eax,172
@@ -215,8 +232,18 @@ Pressure proc uses ebx
     invoke Drone,18,edx,eax,-14,SINE,0
     imul eax,ebx,66
     invoke Drone,19,6413,eax,29,SCRAPE,31
-    imul eax,ebx,61
-    invoke Drone,20,73,eax,-19,SCRAPE,74
+    imul eax,ebx,28
+    invoke Drone,20,21,eax,-19,SCRAPE,46
+    .if screamCooldown
+        dec screamCooldown
+    .elseif ebx > 64
+        ; Two string partials cross slowly, like a bow slipping on a wet rail.
+        invoke Strike,391,784,5700,-59,6420,452,SINE,0
+        invoke Strike,418,711,5600,65,6777,614,SINE,0
+        invoke Strike,797,1358,2703,-13,3919,226,SINE,0
+        invoke Strike,873,1425,19482,32,5340,295,SCRAPE,19
+        mov screamCooldown,438
+    .endif
     .if nextPulse
         dec nextPulse
         .if nextPulse == 12 && ebx > 20
@@ -237,9 +264,11 @@ Pressure proc uses ebx
     .if nextBreath
         dec nextBreath
     .elseif ebx > 49
-        imul eax,ebx,194
+        imul eax,ebx,223
         invoke Strike,610,389,eax,-7,1203,85,SCRAPE,65
-        imul eax,ebx,50
+        imul eax,ebx,125
+        invoke Strike,1380,1852,eax,38,1164,76,SCRAPE,24
+        imul eax,ebx,61
         invoke Strike,13,12,eax,14,886,95,HISS,281
         mov nextBreath,68
     .endif

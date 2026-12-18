@@ -9,3 +9,5 @@
 - Die Prüfung kopiert bei belegt gemeldetem Rechner per GDI auf eine Speicherfläche in der vom F11-Fenster gemeldeten Größe. Die getrennte sichtbare Probe holt keinen Fokus und bricht bei Eingabe ab.
 - Befund M1: Der Virenschutz hielt die erste 61.440-Byte-Datei exklusiv, danach war sie weg. Ein unveränderter Neubau mit demselben SHA-256-Anfang `b1c16e1ee61f0de2` lief anschließend regulär. Keine Schutzänderung. Rohverzeichnis des Fehlversuchs `Build/20261218-012202-746973`.
 - Die Bankprüfung berücksichtigt den Kreiskontakt an der Ecke. Der erste Prüfer erwartete nur den Abstand zur Seitenfläche und meldete für `Build/20261218-013015-154132` einen Fehlalarm. Die Gegenprobe liegt im Innern der Bank.
+- Bei 60 Spielschritten pro Sekunde erzeugt jeder Schritt 800 Stereopaare, also 48 kHz. Die reale Windows-Ausgabe nutzt `waveOut`. Die Prüfschalter schreiben denselben Mix und öffnen das Gerät pausiert.
+- Der erste Kassenknall erreichte −32.768. Eine weichere Pegelbegrenzung hält den neuen Spitzenwert bei 20.335. Kein nachträgliches Normalisieren.

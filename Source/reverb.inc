@@ -7,8 +7,8 @@ sign13 dd 0,80000000h,0,80000000h
 sign3 dd 0,0,0,80000000h
 damping real4 4 dup(0.43)
 inject real4 4 dup(0.49)
-wetGain real4 4 dup(0.51)
-compress real4 4 dup(0.000022)
+wetGain real4 4 dup(0.61)
+compress real4 4 dup(0.000043)
 headroom real4 4 dup(1.33)
 hallDecay real4 0.429
 smallDecay real4 0.352
