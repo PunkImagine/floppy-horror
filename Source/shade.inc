@@ -1,10 +1,18 @@
 ; Perspective texture sampling, bilinear light maps, depth haze and wet floors.
 .data
-fogColor dd 10232ah
+fogColor dd 09151ah
 uv16 real4 16.0
-vignetteScale real4 0.000315
-beamScale real4 0.00155
-beamEnergy real4 58.0
+vignetteScale real4 0.000371
+beamScale real4 0.00228
+beamEnergy real4 134.0
+align 16
+roomLight dw 8 dup(128)
+nightLight dw 78,67,61,0,78,67,61,0
+cutPower dw 32,25,24,0,32,25,24,0
+lampTint dw 107,124,128,0,107,124,128,0
+sceneGain dw 8 dup(128)
+.data?
+beamEnabled dd ?
 .data?
 align 16
 distanceGain dw 4096*8 dup(?)
@@ -14,6 +22,24 @@ vignette dd NPIX dup(?)
 beam dd NPIX dup(?)
 reflectIndex dd NPIX dup(?)
 .code
+LightSetting proc
+    movdqa xmm0,xmmword ptr roomLight
+    mov beamEnabled,1
+    .if gameState == IN_BATHS
+        movdqa xmm0,xmmword ptr nightLight
+        mov eax,torch
+        mov beamEnabled,eax
+        .if hiddenIn
+            mov beamEnabled,0
+        .endif
+        .if scareTicks > 18 && scareType != 2
+            movdqa xmm0,xmmword ptr cutPower
+        .endif
+    .endif
+    movdqa xmmword ptr sceneGain,xmm0
+    ret
+LightSetting endp
+
 ShadeBand proc uses ebx esi edi,firstRow:dword,pastRow:dword
     local limit:dword,dst:dword,tu:dword,tv:dword,depth:dword,shine:dword
     mov eax,offset frame
@@ -129,7 +155,11 @@ flatLux:
 lit:
     mov eax,depth
     shl eax,4
-    .if !reflected
+    .if dword ptr [esi+F_M] != T_LAMP
+        pmullw xmm1,xmmword ptr sceneGain
+        psrlw xmm1,7
+    .endif
+    .if !reflected && beamEnabled
         movd xmm2,beam[edi*4]
         pshuflw xmm2,xmm2,0
         pmullw xmm2,xmmword ptr distanceBeam[eax]
@@ -218,7 +248,7 @@ MakeFog proc uses esi ebx edi
         movdqa xmmword ptr distanceGain[edx],xmm2
         movdqa xmmword ptr distanceFog[edx],xmm1
         mov eax,esi
-        shr eax,2
+        shr eax,4
         mov ecx,128
         sub ecx,eax
         jns beamOK
@@ -226,6 +256,8 @@ MakeFog proc uses esi ebx edi
     beamOK:
         movd xmm1,ecx
         pshuflw xmm1,xmm1,0
+        pmullw xmm1,xmmword ptr lampTint
+        psrlw xmm1,7
         movdqa xmmword ptr distanceBeam[edx],xmm1
         inc esi
     .until esi >= 4096
@@ -242,8 +274,8 @@ MakeFog proc uses esi ebx edi
             shr edx,1
             add eax,edx
             mov reflectIndex[edi*4],eax
-            lea eax,[esi-SWIDTH/2]
-            lea edx,[ebx-SHEIGHT/2]
+            lea eax,[esi-SWIDTH/2-9]
+            lea edx,[ebx-SHEIGHT/2-16]
             imul eax,eax
             imul edx,edx
             add eax,edx
@@ -251,14 +283,27 @@ MakeFog proc uses esi ebx edi
             movaps xmm2,xmm1
             mulss xmm1,vignetteScale
             cvttss2si edx,xmm1
-            mov eax,139
+            mov eax,135
             sub eax,edx
             mov vignette[edi*4],eax
             mulss xmm2,beamScale
             movss xmm1,beamEnergy
             subss xmm1,xmm2
             maxss xmm1,zero
+            ; A soft penumbra with a subtle reflector ring and spill.
+            mulss xmm1,xmm1
+            divss xmm1,beamEnergy
             cvttss2si eax,xmm1
+            mov ecx,edx
+            sub ecx,12
+            jns ringFall
+            neg ecx
+        ringFall:
+            mov edx,10
+            sub edx,ecx
+            jle noRing
+            add eax,edx
+        noRing:
             mov beam[edi*4],eax
             inc edi
             inc esi

@@ -1,7 +1,8 @@
 include routes.inc
 .data
 allowedFlags db "-test",0,"-hall",0,"-screen",0,"-pace",0,"-vsync",0,"-west",0,"-east",0,"-north",0,"-replay",0
-             db "-loss",0,"-finish",0,"-journey",0,"-bounds",0,"-corner",0,"-dive",0,"-marathon",0,"-ui",0,0
+             db "-loss",0,"-finish",0,"-journey",0,"-bounds",0,"-corner",0,"-dive",0,"-marathon",0,"-ui",0,"-off",0
+             db "-ambush",0,"-kiting",0,0
 rateName db "timing.bin",0
 grabName db "grab.bmp",0
 sinkName db "sink.bmp",0
@@ -104,7 +105,7 @@ RunProbe proc
     mov statAudio,eax
     call SelectRoute
     call BeginAudit
-    .if route == offset shortRoute || route == offset hallRoute || mode == 'w' || mode == 'e' || mode == 'n'
+    .if route == offset shortRoute || route == offset hallRoute || mode == 'w' || mode == 'e' || mode == 'n' || mode == 'o'
         mov actions,ENTER_KEY
         call UpdateWorld
         mov actions,0
@@ -141,7 +142,7 @@ RunProbe proc
             invoke DumpFrame,offset caughtName
             mov caughtSaved,1
         .endif
-        .if (mode == 'l' || mode == 'b' || mode == 'c' || mode == 'd') && gameState == CAUGHT
+        .if (mode == 'l' || mode == 'b' || mode == 'c' || mode == 'd' || mode == 'a' || mode == 'k') && gameState == CAUGHT
             .if sceneTicks == 10
                 call DrawFrame
                 invoke DumpFrame,offset grabName

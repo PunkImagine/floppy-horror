@@ -12,11 +12,11 @@ import floor
 from measure import PROJECT, EXE, LIMIT, measure, must_fail, check
 
 HALL = {"-hall", "-screen", "-pace", "-vsync"}
-STORIES = {"-finish", "-journey", "-loss", "-bounds", "-corner", "-dive"}
+STORIES = {"-finish", "-journey", "-loss", "-bounds", "-corner", "-dive", "-ambush", "-kiting"}
 WINGS = {"-west": (-1776,2522), "-east": (1399,2313), "-north": (631,3847)}
-ROUTES = HALL | STORIES | set(WINGS) | {"-test", "-replay", "-marathon", "-ui"}
-SUITE = ["-test", "-ui", "-hall", "-west", "-east", "-north", "-corner", "-dive", "-bounds",
-         "-loss", "-finish", "-journey", "-replay", "-marathon"]
+ROUTES = HALL | STORIES | set(WINGS) | {"-test", "-replay", "-marathon", "-ui", "-off"}
+SUITE = ["-test", "-off", "-ui", "-hall", "-west", "-east", "-north", "-corner", "-dive", "-bounds",
+         "-loss", "-ambush", "-kiting", "-finish", "-journey", "-replay", "-marathon"]
 
 
 def verify_bmp(data):
@@ -77,13 +77,13 @@ def verify_story(rows, game, flag):
     if flag == "-bounds":
         check(rows[-2][4]>1000 and states[-2]==3 and game[-1][8:10]==(0,1), "Randroute unvollständig")
         return
-    check(any(g[3]==2 and g[6]<650 for g in game), "Verfolgung fehlt")
-    if flag == "-loss":
+    if flag in ("-loss", "-ambush", "-kiting"):
         check(states[-2]==3 and game[-1][8:10]==(0,1), "Niederlage fehlt")
         return
+    check(any(g[3]==2 and g[6]<650 for g in game), "Verfolgung fehlt")
     check(states[-2]==4 and game[-1][8:10]==(1,0) and game[-2][0]==7,
           "Kein gültiger Sieg")
-    expected = [0,2,6,7] if flag=="-journey" else [0,2,3,7]
+    expected = [0,2,6,7] if flag=="-journey" else [0,1,3,7]
     check(list(dict.fromkeys(g[0] for g in game)) == expected, "Falsche Ventilfolge")
     check(sum(g[1]==72 for g in game)==3, "Drehen der Handräder fehlt")
     if flag=="-journey":
@@ -92,8 +92,25 @@ def verify_story(rows, game, flag):
         check(rows[-3][0]-rows[1][0]>=120*60, "Zu kurzer Erkundungslauf")
 
 
+def check_cover(rows, events, flag):
+    if flag == "-kiting":
+        check(all(r[1]==33 for r in rows[2:-1]) and not rows[-2][4]
+              and max(e[12] for e in events) == 322 and events[-2][15]==2,
+              "Sprintprobe mit anderer Eingabe, Wandkontakt oder falscher Ursache")
+        return
+    entry = next((i for i,e in enumerate(events) if e[3]),None)
+    seen = flag=="-ambush"
+    check(entry and events[entry][3:5] == (3,seen) and events[entry-1][2]==seen
+          and events[entry-1][11]==seen, "Sicht beim Einstieg")
+    if seen:
+        check(events[-2][15]==1, "Beobachteter Einstieg blieb ohne Folgen")
+    else:
+        check({e[3] for e in events} == {0,3,6} and not any(e[4] for e in events)
+              and sum(e[14] for e in events)>800, "Verstecke oder Schleichen fehlen")
+
+
 def verify_run(work, flag):
-    continuous = flag in HALL or flag in ("-test", "-replay")
+    continuous = flag in HALL or flag in ("-test", "-off", "-replay")
     if flag == "-replay":
         flag = "-journey"
     us, n, init, faces, polys, hits, moves, w, h, device, stopped = struct.unpack(
@@ -112,7 +129,11 @@ def verify_run(work, flag):
         names += ["title","exit","won","reset"]+[f"{s}-{v}" for v in "abc" for s in ("valve","spin","open")]
     if flag=="-loss":
         names += ["title","plan","chase","caught","lost","reset"]
-    if flag in ("-loss", "-bounds", "-corner", "-dive"):
+    if flag in ("-finish","-ambush"):
+        names += ["sight","slit"]
+    if flag in ("-ambush","-kiting"):
+        names += ["title","lost","reset"]
+    if flag in ("-loss", "-bounds", "-corner", "-dive", "-ambush", "-kiting"):
         names += ["grab", "sink"]
     if flag=="-bounds":
         names += ["title","near","door","basin","lost","reset"]
@@ -132,6 +153,11 @@ def verify_run(work, flag):
     verify_path(path, flag)
     events = list(struct.iter_unpack("<16I", (work/"events.bin").read_bytes()))
     check(len(events)==path[-1][0], "Unvollständige Ereignisfolge")
+    if flag in ("-finish","-ambush","-kiting"):
+        check_cover(path,events,flag)
+        must_fail(lambda bad: check_cover(path,bad,flag),[events[0]]*len(events))
+    if flag in ("-test","-off"):
+        check(all(e[2] == (flag == "-test") for e in events), "Lampenumschaltung")
     if flag == "-ui":
         def verify_menu(samples):
             picks = [samples[r[0]-1][:2] for r in path]

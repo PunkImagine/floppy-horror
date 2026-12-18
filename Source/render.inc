@@ -63,13 +63,18 @@ DrawPass proc uses esi
 DrawPass endp
 
 DrawFrame proc
-    .if gameState == ESCAPED
+    call LightSetting
+    .if gameState == ESCAPED || (gameState == IN_BATHS && hiddenIn)
         movaps xmm0,player
         movaps savedWalker,xmm0
         push yaw
         push pitch
         push bob
-        call StreetCamera
+        .if gameState == ESCAPED
+            call StreetCamera
+        .else
+            call CoverCamera
+        .endif
     .endif
     call ComposeWorld
     mov reflected,1
@@ -95,8 +100,10 @@ DrawFrame proc
     call DrawPass
     call LightGlows
     call FilmGrain
-    .if gameState == ESCAPED
-        call StreetRain
+    .if gameState == ESCAPED || (gameState == IN_BATHS && hiddenIn)
+        .if gameState == ESCAPED
+            call StreetRain
+        .endif
         movaps xmm0,savedWalker
         movaps player,xmm0
         pop bob

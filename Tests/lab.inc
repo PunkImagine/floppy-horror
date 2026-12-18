@@ -1,0 +1,71 @@
+; Development only. Read ordinary input intervals from the parent and
+; return world state. No position, target, clock or game state setters.
+GetStdHandle proto :dword
+ReadFile proto :dword,:dword,:dword,:dword,:dword
+.data?
+trialIn dd ?
+trialOut dd ?
+trialSize dd ?
+command dd 4 dup(?)
+sampleRow dd 36 dup(?)
+.code
+reportField macro idx,field
+    mov eax,dword ptr field
+    mov sampleRow[idx*4],eax
+endm
+TrialLoop proc uses ebx
+    invoke GetStdHandle,-10
+    mov trialIn,eax
+    invoke GetStdHandle,-11
+    mov trialOut,eax
+    .repeat
+        invoke ReadFile,trialIn,offset command,16,offset trialSize,0
+        .break .if !eax || trialSize != 16
+        mov ebx,command
+        mov eax,command[4]
+        mov actions,eax
+        mov eax,command[8]
+        mov lookDX,eax
+        mov eax,command[12]
+        mov lookDY,eax
+        .while ebx
+            call UpdateWorld
+            inc tick
+            dec ebx
+        .endw
+        reportField 0,player
+        reportField 1,player[4]
+        reportField 2,hunter
+        reportField 3,hunter[4]
+        reportField 4,yaw
+        reportField 5,pitch
+        reportField 6,playTicks
+        reportField 7,gameState
+        reportField 8,stamina
+        reportField 9,runLock
+        reportField 10,hunterState
+        reportField 11,hunterSeen
+        reportField 12,hunterHeard
+        reportField 13,hunterDistance
+        reportField 14,hunterAlert
+        reportField 15,stunned
+        reportField 16,whistleDelay
+        reportField 17,nearValve
+        reportField 18,valveMask
+        reportField 19,crank
+        reportField 20,hiddenIn
+        reportField 21,coverSeen
+        reportField 22,coverDoor
+        reportField 23,torch
+        reportField 24,bumps
+        reportField 25,huntFailures
+        reportField 26,scareType
+        reportField 27,scareTicks
+        reportField 28,chaseTime
+        reportField 29,hunterTouch
+        reportField 30,choice
+        reportField 31,helpPage
+        invoke OutputBytes,trialOut,offset sampleRow,sizeof sampleRow
+    .until 0
+    ret
+TrialLoop endp

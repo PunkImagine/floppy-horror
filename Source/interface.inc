@@ -21,6 +21,8 @@ textAwake db "ER KOMMT. LEERTASTE H",91,"LT IHN KURZ AUF.",0
 textNext db "DRUCK SINKT. WEITER ZUM N",91,"CHSTEN VENTIL.",0
 textLast db "T",93,"R FREI. ZUR",93,"CK ZUM AUSGANG!",0
 hintMap db "TAB   PLAN",0
+torchOn db "F    LICHT AN",0
+torchOff db "F   LICHT AUS",0
 stunLabel db "ER H",92,"RT NUR NOCH DEN PFIFF.",0
 whistleLabel db "LEER   PFEIFE",0
 coolLabel db "PFEIFE",0
@@ -75,6 +77,7 @@ DimScene proc uses edi,gain:dword,tint:dword
 DimScene endp
 
 include menu.inc
+include slats.inc
 
 TitleCard proc
     .if helpPage
@@ -130,8 +133,19 @@ EndCard proc
         invoke DimScene,32,1a0204h
         call TitleWash
         invoke PrintText,offset drownedText,59,172,10,12,10,vermilion
-        invoke PrintText,offset lostLine,62,286,2,2,3,cream
-        invoke PrintText,offset lostAdvice,62,321,1,2,3,muted
+        .if lossReason == 1
+            invoke PrintText,offset leftDoor,62,286,2,2,3,cream
+            invoke PrintText,offset tipCover,62,321,1,2,3,muted
+        .elseif lossReason == 2
+            invoke PrintText,offset footFall,62,286,2,2,3,cream
+            invoke PrintText,offset tipRun,62,321,1,2,3,muted
+        .elseif lossReason == 3
+            invoke PrintText,offset beacon,62,286,2,2,3,cream
+            invoke PrintText,offset tipDark,62,321,1,2,3,muted
+        .else
+            invoke PrintText,offset lostLine,62,286,2,2,3,cream
+            invoke PrintText,offset lostAdvice,62,321,1,2,3,muted
+        .endif
         invoke MenuTab,0,offset restartAction,393
     .else
         invoke DimScene,116,02090ah
@@ -171,6 +185,10 @@ pending:
 Badge endp
 
 PlayHUD proc
+    .if hiddenIn
+        call Slats
+        ret
+    .endif
     invoke RectFill,20,19,174,37,darkInk
     invoke PrintText,offset labelValves,31,34,1,1,4,cream
     invoke Badge,0,104,25
@@ -178,6 +196,12 @@ PlayHUD proc
     invoke Badge,2,164,25
     invoke RectFill,844,19,96,24,darkInk
     invoke PrintText,offset hintMap,853,28,1,1,3,muted
+    invoke RectFill,825,47,115,23,darkInk
+    .if torch && !hiddenIn
+        invoke PrintText,offset torchOn,837,55,1,1,2,accent
+    .else
+        invoke PrintText,offset torchOff,837,55,1,1,2,ice
+    .endif
     .if hunterState
         invoke RectFill,790,494,150,26,darkInk
         .if whistleDelay
@@ -224,6 +248,8 @@ PlayHUD proc
             div ecx
             invoke RectFill,279,460,eax,4,accent
         .endif
+    .elseif coverDoor
+        call CoverHint
     .elseif hintTicks
         invoke RectFill,194,449,572,38,darkInk
         .if cue == 1

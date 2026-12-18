@@ -45,6 +45,12 @@ shortRoute label dword
     stepInput 65,1,0,36
     stepInput 42,4,-234,-12,closeName
     dd 0
+darkRoute label dword
+    stepInput 30,TORCH_KEY,0,0,standName
+    stepInput 43,1,0,-36,walkName
+    stepInput 65,1,0,36
+    stepInput 42,4,-234,-12,closeName
+    dd 0
 hallRoute label dword
     stepInput 30,0,0,0,standName
     stepInput 48,1,0,-42,walkName
@@ -61,152 +67,184 @@ walkHall macro
     stepInput 78,1,0,43,closeName
     stepInput 178,1
 endm
-finishRoute label dword
-    stepInput 11,0,0,0,titleName
-    stepInput 1,ENTER_KEY,0,0,0
+sightName db "sight.bmp",0
+slitName db "slit.bmp",0
+align 4
+; These two approaches differ only in switching the light back on.
+firstLocker macro lampKey
+    stepInput 58,0,0,0,titleName
+    stepInput 1,64
     stepInput 30,0,0,0,standName
-    stepInput 72,1,0,-30,walkName
-    stepInput 78,1,0,30,closeName
-    stepInput 178,1,0,0,0
-    stepInput 372,1,668,0,0
-    stepInput 66,1,-668,0,0
-    stepInput 112,1,668,0,0
-    stepInput 111,1,-668,0,0
-    stepInput 93,1,668,0,bName
-    stepInput 72,USE_KEY,0,0,spinBName
-    stepInput 60,USE_KEY,0,0,doneBName
-    stepInput 100,1,-1337,0,0
-    stepInput 108,1,2006,0,0
-    stepInput 102,1,-2006,0,0
-    stepInput 68,1,2006,0,0
-    stepInput 365,1,-2006,0,0
-    stepInput 372,1,0,0,0
-    stepInput 76,1,669,0,0
-    stepInput 210,1,-669,0,0
-    stepInput 319,1,669,0,0
-    stepInput 75,1,668,0,0
-    stepInput 94,1,-668,0,aName
-    stepInput 72,USE_KEY,0,0,spinAName
-    stepInput 60,USE_KEY,0,0,doneAName
-    stepInput 61,33,1337,0,0
-    stepInput 1,1,0,0,0
-    stepInput 85,33,-669,0,0
-    stepInput 40,33,-668,0,0
-    stepInput 3,1,0,0,0
-    stepInput 104,33,668,0,0
-    stepInput 483,1,-668,0,0
-    stepInput 1,WHISTLE_KEY,0,0,0
-    stepInput 184,1,668,0,0
-    stepInput 26,1,-668,0,cName
-    stepInput 72,USE_KEY,0,0,spinCName
-    stepInput 60,USE_KEY,0,0,doneCName
-    stepInput 116,33,668,0,0
-    stepInput 1,1,0,0,0
-    stepInput 173,33,669,0,0
-    stepInput 693,1,0,0,0
-    stepInput 84,33,-2006,0,0
-    stepInput 42,1,0,0,0
-    stepInput 96,33,2006,0,0
-    stepInput 158,1,0,0,exitName
-    stepInput 73,USE_KEY,0,0,escapeName
-    stepInput 3,RESTART_KEY,0,0,resetName
+    stepInput 72,1,0,-43,walkName
+    stepInput 78,1,0,43,closeName
+    stepInput 178,1
+    stepInput 1,2048
+    stepInput 362,1,-668
+    stepInput 74,1,667
+    stepInput 121,1,-667
+    stepInput 1,256,0,0,roomName
+    stepInput 89,1,-1
+    stepInput 318,1,669
+    stepInput 75,1,669
+    stepInput 96,1,-671
+    stepInput 1,0,2,0,aName
+    stepInput 72,16,0,0,spinAName
+    stepInput 60,16,0,0,doneAName
+    stepInput 80,33,-1331
+    stepInput 1,lampKey,-870,0,sightName
+    stepInput 1,HIDE_KEY
+    stepInput 26,0,0,0,slitName
+endm
+ambushRoute label dword
+    firstLocker TORCH_KEY
+    stepInput 290,0,0,0,lostName
+    stepInput 1,RESTART_KEY,0,0,resetName
+    dd 0
+sprintRoute label dword
+    stepInput 58,0,0,0,titleName
+    stepInput 1,64,0,0,standName
+    stepInput 205,33,0,0,walkName
+    stepInput 134,33,-670,0,closeName
+    stepInput 426,33,670
+    stepInput 300,33,669
+    stepInput 372,33,668
+    stepInput 304,33,668
+    stepInput 425,33,669,0,chaseName
+    stepInput 304,33,668
+    stepInput 375,33,669
+    stepInput 297,33,668
+    stepInput 425,33,669
+    stepInput 90,33,0,0,lostName
+    stepInput 1,128,0,0,resetName
+    dd 0
+finishRoute label dword
+    firstLocker 0
+    stepInput 629,0,0,0,nearName
+    stepInput 1,4096
+    stepInput 283,513,113
+    stepInput 157,513,-586
+    stepInput 173,1,668
+    stepInput 102,1,-128
+    stepInput 164,1,129
+    stepInput 102,1,129
+    stepInput 314,1,-117
+    stepInput 278,1,657
+    stepInput 94,1,-669
+    stepInput 1,0,0,0,bName
+    stepInput 72,16,0,0,spinBName
+    stepInput 60,16,0,0,doneBName
+    stepInput 79,33,-689
+    stepInput 1,4096
+    stepInput 930,0,0,0,farName
+    stepInput 1,4096
+    stepInput 126,1,-1316
+    stepInput 93,1,666
+    stepInput 279,1,670
+    stepInput 170,1,-668
+    stepInput 281,513,68
+    stepInput 597,513,600
+    stepInput 168,1
+    stepInput 180,1,-668
+    stepInput 23,1,661
+    stepInput 1,0,7,0,cName
+    stepInput 72,16,0,0,spinCName
+    stepInput 60,16,0,0,doneCName
+    stepInput 1,1024
+    stepInput 123,33,676
+    stepInput 146,33,662
+    stepInput 184,1,26
+    stepInput 543,1,-27
+    stepInput 175,1,668
+    stepInput 315,1,-668
+    stepInput 1,0,0,0,exitName
+    stepInput 73,16,0,0,escapeName
+    stepInput 1,128,0,0,resetName
     dd 0
 journeyRoute label dword
     stepInput 58,0,0,0,titleName
-    stepInput 1,64,0,0,0
+    stepInput 1,64
     stepInput 97,0,0,0,standName
-    stepInput 81,0,-247,0,0
-    stepInput 88,0,-649,0,0
+    stepInput 81,0,-247
+    stepInput 88,0,-649
     stepInput 75,16,-441,0,lockedName
     stepInput 165,256,0,0,planName
-    stepInput 55,0,468,0,0
-    stepInput 24,0,468,0,0
+    stepInput 55,0,468
+    stepInput 24,0,468
     stepInput 91,513,401,-70,walkName
-    stepInput 83,513,0,38,0
-    stepInput 66,0,-281,41,0
+    stepInput 83,513,0,38
+    stepInput 66,0,-281,41
     stepInput 76,513,-387,-9,closeName
-    stepInput 78,0,461,48,0
-    stepInput 47,1,875,-48,0
-    stepInput 36,0,-447,0,0
-    stepInput 125,513,-221,0,0
-    stepInput 62,513,668,0,0
+    stepInput 78,0,461,48
+    stepInput 47,1,875,-48
+    stepInput 36,0,-447
+    stepInput 125,513,-221
+    stepInput 62,513,668
     stepInput 108,0,0,45,posterName
-    stepInput 57,0,-494,-45,0
-    stepInput 62,1,-174,0,0
-    stepInput 42,1,-668,0,0
-    stepInput 91,0,180,-13,0
-    stepInput 76,0,922,32,0
-    stepInput 58,0,-434,71,0
+    stepInput 57,0,-494,-45
+    stepInput 62,1,-174
+    stepInput 42,1,-668
+    stepInput 91,0,180,-13
+    stepInput 76,0,922,32
+    stepInput 58,0,-434,71
+    stepInput 1,2048
     stepInput 116,1,0,-90,basinName
     stepInput 110,0,0,79,towerName
-    stepInput 64,0,-735,-79,0
-    stepInput 71,0,1317,0,0
+    stepInput 64,0,-735,-79
+    stepInput 71,0,1317
     stepInput 75,256,86,0,doorName
-    stepInput 368,1,0,0,0
-    stepInput 68,1,-668,0,0
-    stepInput 118,1,668,0,0
-    stepInput 112,1,-668,0,0
+    stepInput 368,1
+    stepInput 68,1,-668
+    stepInput 118,1,668
+    stepInput 112,1,-668
     stepInput 93,1,668,0,bName
     stepInput 72,16,0,0,spinBName
     stepInput 60,16,0,0,doneBName
-    stepInput 100,1,-1336,0,0
-    stepInput 2,1024,668,0,0
-    stepInput 140,33,0,0,0
-    stepInput 54,1,0,0,0
-    stepInput 148,1,-668,0,0
-    stepInput 159,1,0,0,0
-    stepInput 138,1,668,0,0
-    stepInput 78,0,-321,45,0
-    stepInput 194,1,321,-45,0
-    stepInput 152,1,0,0,0
-    stepInput 181,1,-668,0,0
-    stepInput 1,1024,1336,0,0
-    stepInput 21,1,-668,0,cName
+    stepInput 79,33,-690
+    stepInput 1,4096
+    stepInput 280,0
+    stepInput 1,4096
+    stepInput 127,1,-1314
+    stepInput 93,1,667
+    stepInput 279,1,669
+    stepInput 307,1,-668
+    stepInput 484,1,668
+    stepInput 181,1,-668
+    stepInput 23,1,673
+    stepInput 1,0,-5,0,cName
     stepInput 72,16,0,0,spinCName
     stepInput 60,16,0,0,doneCName
-    stepInput 114,33,-668,0,0
-    stepInput 162,33,-669,0,0
-    stepInput 245,1,0,0,0
-    stepInput 461,1,0,0,0
-    stepInput 122,33,-668,0,0
-    stepInput 123,33,668,0,0
-    stepInput 114,1,0,0,0
+    stepInput 1,1024
+    stepInput 120,33,-676
+    stepInput 161,33,-660
+    stepInput 160,1,-33
+    stepInput 543,1,32
+    stepInput 191,1,-668
+    stepInput 316,1,668
+    stepInput 1,0
     stepInput 48,16,0,0,backName
-    stepInput 58,256,0,0,0
-    stepInput 2,0,1337,0,0
-    stepInput 145,33,0,0,0
-    stepInput 82,1,0,0,0
-    stepInput 169,1,668,0,0
-    ; The attendant is coming down the same side of the pool. Freeze it
-    ; before contact, sidestep along the columns, then regain the lane.
-    stepInput 126,1,-668,0,0
-    stepInput 1,WHISTLE_KEY
-    stepInput 20,8
-    stepInput 115,1
-    stepInput 157,33,0,0,0
-    stepInput 20,4
-    stepInput 55,33,-668,0,0
-    stepInput 277,1,0,0,0
-    stepInput 35,1,-669,0,0
-    stepInput 167,1,669,0,0
-    stepInput 66,1,-669,0,0
-    stepInput 137,1,669,0,0
-    stepInput 97,1,668,0,aName
+    stepInput 316,1,1337
+    stepInput 362,1,-668
+    stepInput 74,1,666
+    stepInput 210,1,-666
+    stepInput 318,1,668
+    stepInput 75,1,669
+    stepInput 96,1,-670
+    stepInput 1,0,1,0,aName
     stepInput 72,16,0,0,spinAName
-    stepInput 1,USE_KEY or WHISTLE_KEY
-    stepInput 59,16,0,0,doneAName
-    stepInput 59,33,1337,0,0
-    stepInput 47,33,-2005,0,0
-    stepInput 180,33,2005,0,0
-    stepInput 33,1,0,0,0
-    stepInput 210,1,-669,0,0
-    stepInput 72,1,669,0,0
-    stepInput 1,0,-669,0,0
-    stepInput 363,1,0,0,0
-    stepInput 175,33,669,0,0
-    stepInput 30,1,0,0,exitName
-    stepInput 175,16,0,0,escapeName
-    stepInput 3,128,0,0,resetName
+    stepInput 60,16,0,0,doneAName
+    stepInput 68,33,-1336
+    stepInput 1,4096
+    stepInput 455,0
+    stepInput 1,4096
+    stepInput 74,1,663
+    stepInput 304,1,-663
+    stepInput 210,1,-669
+    stepInput 74,1,668
+    stepInput 362,1,-668
+    stepInput 316,1,668
+    stepInput 1,0,0,0,exitName
+    stepInput 73,16,0,0,escapeName
+    stepInput 1,128,0,0,resetName
     dd 0
 lossRoute label dword
     stepInput 58,0,0,0,titleName
@@ -217,7 +255,7 @@ lossRoute label dword
     stepInput 1,0,668,0,scareName
     stepInput 1200,0,0,0,chaseName
     stepInput 600,0,0,0,lostName
-    stepInput 2,RESTART_KEY,0,0,resetName
+    stepInput 1,RESTART_KEY,0,0,resetName
     dd 0
 westRoute label dword
     walkHall
@@ -283,6 +321,12 @@ SelectRoute proc
     .elseif mode == 'f'
         mov eax,offset finishRoute
         mov sampleOnly,1
+    .elseif mode == 'a'
+        mov eax,offset ambushRoute
+        mov sampleOnly,1
+    .elseif mode == 'k'
+        mov eax,offset sprintRoute
+        mov sampleOnly,1
     .elseif mode == 'l'
         mov eax,offset lossRoute
         mov sampleOnly,1
@@ -298,6 +342,8 @@ SelectRoute proc
     .elseif mode == 'u'
         mov eax,offset menuRoute
         mov sampleOnly,1
+    .elseif mode == 'o'
+        mov eax,offset darkRoute
     .elseif mode == 'w'
         mov eax,offset westRoute
         mov sampleOnly,1

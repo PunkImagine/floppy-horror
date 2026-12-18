@@ -7,8 +7,9 @@ watching real4 0.0,-1.0,0.0,0.0
 patrolX dd -677,-672,0,649,655,80,687,0,-684
 patrolY dd 2718,1068,1068,1068,2777,2910,3650,4449,3222
 patrolRate real4 2.15
-huntRate real4 2.92
-rageStep real4 0.34
+huntRate real4 3.79
+rageStep real4 0.18
+closingRate real4 0.0044
 strideRad real4 0.036
 guardRadius real4 18.0
 faceHeight real4 190.0
@@ -18,6 +19,7 @@ armLength real4 62.01
 stallFrames dd ?
 hunterNoise dd ?
 hearing dd ?
+vision dd ?
 lastDetect dd ?
 maxPursuit dd ?
 .code
@@ -94,13 +96,35 @@ SensePlayer proc
     mov hunterSeen,0
     mov hunterHeard,0
     mov hearing,109
-    .if isWalking
-        mov hearing,641
-        .if sprinting
-            mov hearing,1734
-        .elseif quiet
-            mov hearing,174
+    mov vision,510
+    mov lampExposure,0
+    .if hiddenIn && !coverSeen
+        .if valveNoise
+            dec valveNoise
         .endif
+        ; Search the last sound, then leave without walking into the door.
+        .if hunterAlert && (hunterDistance < 132 || coverTime == 105)
+            mov hunterAlert,0
+            mov hunterState,1
+            call PatrolGoal
+        .endif
+        jmp notSeen
+    .endif
+    .if isWalking
+        mov hearing,495
+        .if sprinting
+            mov hearing,2350
+        .elseif quiet
+            mov hearing,118
+            mov vision,275
+        .endif
+    .endif
+    .if torch
+        mov vision,1940
+    .endif
+    .if hiddenIn && coverSeen
+        mov hearing,8000
+        mov vision,1940
     .endif
     .if valveNoise
         mov hearing,8000
@@ -110,7 +134,7 @@ SensePlayer proc
     .if eax <= hearing
         mov hunterHeard,1
     .endif
-    .if eax <= 1564
+    .if eax <= vision
         movaps xmm0,hunter
         movaps xmm1,player
         .if hunterDistance <= 115
@@ -120,7 +144,7 @@ SensePlayer proc
             invoke Occluded,0
         .endif
         jc notSeen
-        .if hunterDistance > 265 && !hunterAlert
+        .if hunterDistance > 265 && !hunterAlert && !torch
             movaps xmm0,player
             subps xmm0,hunter
             dot3 xmm0,hunterDir,xmm1
@@ -128,6 +152,9 @@ SensePlayer proc
             jb notSeen
         .endif
         mov hunterSeen,1
+        .if torch && hunterDistance > 510
+            mov lampExposure,1
+        .endif
     .endif
 notSeen:
     .if hunterSeen || hunterHeard
@@ -137,7 +164,7 @@ notSeen:
             inc huntEvents
         .endif
         mov hunterState,2
-        mov hunterAlert,317
+        mov hunterAlert,164
         mov eax,playTicks
         mov lastDetect,eax
     .elseif hunterAlert
@@ -156,6 +183,9 @@ MoveHunter proc
         cvtsi2ss xmm0,valveCount
         mulss xmm0,rageStep
         addss xmm0,huntRate
+        cvtsi2ss xmm1,chaseTime
+        mulss xmm1,closingRate
+        addss xmm0,xmm1
     .endif
     movss hunterSpeed,xmm0
     movaps xmm0,hunter
@@ -260,6 +290,16 @@ Hunt proc
         mov agitation,21
         ret
     .endif
+    .if hunterSeen || hunterHeard
+        .if chaseTime < 322
+            inc chaseTime
+        .endif
+    .else
+        sub chaseTime,3
+        .if sdword ptr chaseTime < 0
+            mov chaseTime,0
+        .endif
+    .endif
     .if hunterAge > 59 && (!hunterSeen || hunterDistance > 88)
         call MoveHunter
     .endif
@@ -284,6 +324,15 @@ dangerBound:
     .if hunterSeen && hunterDistance < 97
         inc hunterTouch
         .if hunterTouch >= 18
+            mov lossReason,0
+            .if hiddenIn && coverSeen
+                mov lossReason,1
+            .elseif sprinting || chaseTime >= 245
+                mov lossReason,2
+            .elseif torch
+                mov lossReason,3
+            .endif
+            mov hiddenIn,0
             mov gameState,CAUGHT
             mov sceneTicks,0
             mov attackHeat,125

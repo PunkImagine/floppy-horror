@@ -88,6 +88,14 @@ GuardSounds proc
 GuardSounds endp
 
 StorySounds proc
+    .if doorSound
+        invoke Strike,105,73,9205,18,390,2,SINE,0
+        invoke Strike,484,255,6204,-6,706,1,SCRAPE,216
+        .if doorSound == 1
+            invoke Strike,1106,508,2791,28,185,3,SINE,0
+        .endif
+        mov doorSound,0
+    .endif
     .if menuSound
         mov menuSound,0
         invoke Strike,352,208,4402,-13,82,1,SINE,0

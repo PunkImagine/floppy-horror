@@ -11,6 +11,7 @@ panelText db "E HALTEN   VENTIL",0
 panelQuiet db "STRG   SCHLEICHEN",0
 panelRun db "SHIFT  RENNEN",0
 panelWarn db "LEER   PFEIFE",0
+coverLabel db "Q   VERSTECK",0
 panelClose db "DAS SPIEL L",91,"UFT WEITER",0
 .data?
 planX dd ?
@@ -72,6 +73,16 @@ EvacuationPlan proc uses ebx esi edi
         invoke Badge,ebx,eax,edx
         inc ebx
     .until ebx >= 3
+    xor ebx,ebx
+    .repeat
+        cvtsi2ss xmm0,hatchX[ebx*4]
+        cvtsi2ss xmm1,hatchY[ebx*4]
+        call OnPlan
+        sub eax,3
+        sub edx,3
+        invoke RectFill,eax,edx,7,7,ice
+        inc ebx
+    .until ebx >= HATCHES
     movss xmm0,player
     movss xmm1,player[4]
     call OnPlan
@@ -101,6 +112,8 @@ EvacuationPlan proc uses ebx esi edi
     invoke PrintText,offset outLabel,613,262,2,2,4,cream
     invoke DiskFill,585,304,4,cream
     invoke PrintText,offset youLabel,613,298,2,2,4,cream
+    invoke RectFill,581,326,8,8,ice
+    invoke PrintText,offset coverLabel,613,326,1,1,4,ice
     invoke PrintText,offset panelText,574,351,1,1,4,muted
     invoke PrintText,offset panelQuiet,574,372,1,1,4,muted
     invoke PrintText,offset panelRun,574,393,1,1,4,muted

@@ -63,7 +63,7 @@ edgeRoute label dword
     stepInput 917,0
     stepInput 40,33,-515
     stepInput 643,0,0,0,lostName
-    stepInput 2,ENTER_KEY,0,0,resetName
+    stepInput 1,ENTER_KEY,0,0,resetName
     dd 0
 cornerRoute label dword
     ; Hide between a tiled pier and the east wall, then make noise.
@@ -93,11 +93,11 @@ diveRoute label dword
     dd 0
 include orders.inc
 series label dword
-    dd offset finishRoute,offset lossRoute,offset journeyRoute,offset edgeRoute
-    dd offset routeABC,offset lossRoute,offset routeACB,offset edgeRoute
-    dd offset routeCAB,offset lossRoute,offset routeCBA,offset edgeRoute
+    dd offset finishRoute,offset lossRoute+24,offset journeyRoute+24,offset edgeRoute+24
+    dd offset routeBAC,offset lossRoute+24,offset routeACB,offset edgeRoute+24
+    dd offset routeCAB,offset lossRoute+24,offset routeCBA,offset edgeRoute+24
     repeat 2
-        dd offset finishRoute,offset lossRoute,offset journeyRoute,offset edgeRoute
+        dd offset finishRoute+24,offset lossRoute+24,offset journeyRoute+24,offset edgeRoute+24
     endm
     dd 0
 .data?

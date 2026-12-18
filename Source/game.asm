@@ -41,12 +41,18 @@ include sound.inc
 segmentMark Enemy
 include navigation.inc
 include hunt.inc
+include shelter.inc
 include attendant.inc
 segmentMark Host
 include play.inc
 include overlay.inc
 include window.inc
+ifdef ROUTE_LAB
+include lab.inc
+endif
+segmentMark Diagnostics
 include probes.inc
+segmentMark Entry
 
 main proc
     local fpControl:dword
@@ -57,6 +63,12 @@ main proc
     invoke SetProcessDPIAware
     invoke QueryPerformanceFrequency,addr frequency
     invoke QueryPerformanceCounter,addr startup
+ifdef ROUTE_LAB
+    mov mode,'z'
+    call MakeBaths
+    call StartGame
+    call TrialLoop
+else
     call ParseMode
     call MakeTextures
     call MakeBaths
@@ -68,6 +80,7 @@ main proc
     .else
         call RunWindow
     .endif
+endif
     invoke ExitProcess,retcode
 main endp
 segmentMark Last

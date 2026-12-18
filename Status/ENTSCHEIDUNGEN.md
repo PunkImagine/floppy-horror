@@ -37,3 +37,11 @@
 - Beide alten Fluchtwege beginnen bei B. Die vier übrigen Reihenfolgen wurden erst mit eigenen Eingabefolgen erprobt. Bei C–A–B kam der Gegner auf dem Rückweg zuvor an die Figur heran (`131725-445733`). Ein Pfiff beim Verlassen der Dusche half (`131738-350759`). Der Dauerlauf prüft jetzt alle sechs Folgen im selben Spielprozess.
 - Dauer, Tasten und Blickänderungen der Probewege passen in je 16 Bit. Damit kostet die Erweiterung auf sechs Ventilfolgen insgesamt 512 Bytes mehr als `bedc839`. Die zwölf unveränderten Wege liefern dieselben 134 Bilder, Tonspuren und Spielprotokolle.
 - Im ersten erweiterten Dauerlauf `132119-832631` scheiterte C–A–B in Runde neun. Das Aufladen der Ausdauer hing vom globalen Takt ab. Die Sprintstrecke wich ab Schritt 63.003 vom Einzellauf ab. Die Erholung nutzt nun den Rundentakt. In `132555-551273` entsprechen alle 22.060 verglichenen Schritte der vier Zusatzwege den Einzelversuchen. Der Prüfer berechnet die Ausdauer für jeden Spielschritt neu.
+
+## Auftrag 1B · E1
+
+- Auswahl auf Tastenkanten mit WASD und beiden Pfeilachsen. Gedrückte Bewegungstasten dürfen nach einer Niederlage keine Menüauswahl verschieben.
+- Im Licht sieht der Bademeister bis 19,4 m weit, ohne Lampe höchstens 5,1 m und beim Schleichen 2,75 m. Wände verdecken weiterhin die Sicht. Bei durchgehender Verfolgung holt er in den Erholungspausen auf.
+- Q prüft die Sicht vor dem Löschen des Lichts. Der Körper bleibt auf der zuletzt begehbaren Stelle und nur die Kamera wechselt. Damit gibt es keinen Sprung in eine Wand beim Verlassen.
+- Die in Auftrag 1 gewonnenen sechs Wege scheiterten mit der neuen Wahrnehmung. Die Eingaben wurden mit der unveränderten Spiellogik neu erprobt, einschließlich des Vorabversuchs am verschlossenen Ausgang. Die vorige Ruheposition der Randprobe ist jetzt früher einsehbar.
+- Der eigene Testbau unter `Build` nimmt nur Dauer, Tasten und Blickänderungen entgegen. Die ausgelieferte Datei enthält diesen Anschluss nicht.

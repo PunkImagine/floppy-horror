@@ -23,6 +23,10 @@ BeginPlay proc
     mov hiddenIn,0
     mov coverDoor,0
     mov coverSeen,0
+    mov coverTime,0
+    mov doorSound,0
+    mov chaseTime,0
+    mov lampExposure,0
     mov lossReason,0
     mov gameState,IN_BATHS
     mov playTicks,0
@@ -203,7 +207,21 @@ UpdateWorld proc
         call MenuInput
     .elseif gameState == IN_BATHS
         inc playTicks
-        call MovePlayer
+        .if (pressed & TORCH_KEY) && !hiddenIn
+            xor torch,1
+            mov menuSound,1
+        .endif
+        .if hiddenIn
+            push actions
+            mov actions,0
+            mov lookDX,0
+            mov lookDY,0
+            call MovePlayer
+            pop actions
+        .else
+            call MovePlayer
+        .endif
+        call Shelter
         .if whistleDelay
             dec whistleDelay
         .endif
@@ -213,7 +231,7 @@ UpdateWorld proc
         .if gateFlash
             dec gateFlash
         .endif
-        .if (pressed & WHISTLE_KEY) && !whistleDelay
+        .if (pressed & WHISTLE_KEY) && !whistleDelay && !hiddenIn
             mov whistleSound,1
             mov whistleDelay,WHISTLE_WAIT
             inc whistles
@@ -225,7 +243,9 @@ UpdateWorld proc
                 mov hintTicks,138
             .endif
         .endif
-        call Operate
+        .if !hiddenIn
+            call Operate
+        .endif
         .if gameState == IN_BATHS
             call Hunt
         .endif

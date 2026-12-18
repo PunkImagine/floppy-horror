@@ -10,8 +10,8 @@ BOX = Struct("<8fI12x")
 TOTALS = Struct("<16I")
 TITLE, PLAY, GRAB, LOSS, WIN = range(5)
 START = (38, -119)
-ROUND = [(WIN, (2, 3, 7)), (LOSS, ()), (WIN, (2, 6, 7)), (LOSS, ())]
-OTHER_ORDERS = [(WIN, (1, 3, 7)), (LOSS, ()), (WIN, (1, 5, 7)), (LOSS, ()),
+ROUND = [(WIN, (1, 3, 7)), (LOSS, ()), (WIN, (2, 6, 7)), (LOSS, ())]
+OTHER_ORDERS = [(WIN, (2, 3, 7)), (LOSS, ()), (WIN, (1, 5, 7)), (LOSS, ()),
                 (WIN, (4, 5, 7)), (LOSS, ()), (WIN, (4, 6, 7)), (LOSS, ())]
 MARATHON = ROUND + OTHER_ORDERS + ROUND*2
 
@@ -54,6 +54,7 @@ def clearance(bins, point, radius):
 
 def confirm_sequence(rounds, flag):
     expected = {"-finish": ROUND[:1], "-loss": ROUND[1:2], "-journey": ROUND[2:3],
+                "-ambush": [(LOSS,(1,))], "-kiting": ROUND[1:2],
                 "-bounds": ROUND[3:], "-corner": ROUND[3:], "-dive": ROUND[3:], "-marathon": MARATHON}
     check(rounds == expected.get(flag, []), f"Unerwartete Spielenden oder Ventilfolge in {flag}")
 
@@ -123,6 +124,8 @@ def audit(work, flag, path, game):
     locked = False
     last_mask = restarts = openings = pursuit_ticks = 0
     rounds, valves = [], []
+    prior_hide = 0
+    details = (work/"events.bin").read_bytes()
     for i, record in enumerate(POSE.iter_unpack(data), 1):
         tick, state, keys, age, x, y, hx, hy, hunt, seen, heard, node, mask, errors, stamina, stun = record
         p, h = (x, y), (hx, hy)
@@ -147,10 +150,12 @@ def audit(work, flag, path, game):
                 if hunt and not prior_hunt:
                     appearance(p, h)
                 else:
-                    check(hypot(hx-gx, hy-gy) <= 3.941, f"Positionssprung des Gegners bei Schritt {i}")
+                    check(hypot(hx-gx, hy-gy) <= 5.748, f"Positionssprung des Gegners bei Schritt {i}")
                 check(age == prior_age + (old_state == PLAY), f"Spielzeit bei Schritt {i}")
                 if old_state == PLAY:
-                    locked = verify_breath(prior_stamina, locked, keys, age, stamina)
+                    locked = verify_breath(prior_stamina, locked, 0 if prior_hide else keys, age, stamina)
+                    if prior_hide:
+                        check((x,y)==(px,py), "Ortswechsel im Versteck")
                 if mask != last_mask:
                     check(mask <= 7 and mask > last_mask and (mask ^ last_mask) in (1, 2, 4)
                           and keys & 16 and state == PLAY, f"Ventil bei Schritt {i}")
@@ -170,6 +175,7 @@ def audit(work, flag, path, game):
                   f"Widerspruch im Wegprotokoll bei Schritt {i}")
             segment += 1
         px, py, gx, gy = x, y, hx, hy
+        prior_hide = details[(i-1)*64+12]
         prior_stamina = stamina
         prior_age, old_state, last_mask, prior_hunt = age, state, mask, hunt
     confirm_sequence(rounds, flag)

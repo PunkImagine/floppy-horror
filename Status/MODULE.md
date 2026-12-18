@@ -46,6 +46,12 @@
 - `valves.inc` – Ventilstationen, Transformation und Handräder.
 - `navigation.inc` – Begehbarkeit, Sichtstrahlen und Breitensuche.
 - `hunt.inc` – Wahrnehmung, Verfolgung, Suche und Zugriff.
+- `shelter.inc` – Zugänge, Blickposition im Versteck und beobachteter Einstieg.
+- `slats.inc` – Blick durch die Schlitze und Warnung.
+- `Tests/lab.py` – Eingabefolgen mit der echten Simulation erproben.
+- `Tests/lab.bat` – Testprogramm ohne Fenster, Zeichnen und Ton bauen.
+- `Tests/lab.inc` – Eingabeintervalle einlesen und Spielzustände protokollieren, nur im Testprogramm.
+- `Tests/captures.py` – Vergleich mit der Originalfassung, verlustfreie Übernahme der Ansichten.
 - `attendant.inc` – animierter Körper des Bademeisters.
 - `play.inc` – Zustände, Ziel und Bedienung.
 - `lettering.inc` – Titelschrift und Druckspuren.

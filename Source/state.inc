@@ -197,6 +197,7 @@ runSeed dd ?
 coverTime dd ?
 lampExposure dd ?
 chaseTime dd ?
+doorSound dd ?
 sceneTicks dd ?
 playTicks dd ?
 valveMask dd ?
