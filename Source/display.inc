@@ -150,8 +150,10 @@ KeyEvent proc vk:dword,down:dword
         mov edx,16
     .elseif eax == 10h
         mov edx,32
-    .elseif eax == 13 || eax == 32
-        mov edx,64
+    .elseif eax == 13
+        mov edx,ENTER_KEY
+    .elseif eax == 32
+        mov edx,WHISTLE_KEY
     .elseif eax == 9
         mov edx,MAP_KEY
     .elseif eax == 11h

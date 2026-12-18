@@ -244,6 +244,16 @@ DrawAttendant proc uses ebx esi edi
     fmul headAngle
     fadd headAngle
     fstp poseAngle
+    .if stunned
+        fild tick
+        fmul strideRad
+        fadd st,st
+        fadd st,st
+        fadd st,st
+        fsin
+        fsub half
+        fstp poseAngle
+    .endif
     mov armReach,0
     .if hunterDistance < 304
         mov eax,304

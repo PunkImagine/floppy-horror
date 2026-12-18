@@ -1,3 +1,3 @@
 # Offene Befunde
 
-- M1: Sichtbare Vollbildausgabe nur bei freiem Rechner nachholen. Bisher Fenstersteuerung ohne sichtbare Oberfläche sowie Ausgabe in voller Zielgröße.
+- M4: Bildtakt des tatsächlichen Vollbildfensters zusätzlich mit dem Windows-Desktop abgleichen. Bisher sind ungedrosselte Übergaben gemessen.

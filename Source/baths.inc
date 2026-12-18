@@ -4,6 +4,7 @@ include pool.inc
 include wings.inc
 include filters.inc
 include valves.inc
+include outside.inc
 .code
 MakeBaths proc
     call Lobby
@@ -12,5 +13,6 @@ MakeBaths proc
     call ShowerRoom
     call Filters
     call Stations
+    call Street
     ret
 MakeBaths endp

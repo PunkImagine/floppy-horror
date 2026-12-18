@@ -7,11 +7,11 @@ keyA db "UMKLEIDE",0
 keyB db "DUSCHEN",0
 keyC db "FILTER",0
 outLabel db "AUSGANG",0
-panelText db "E   VENTIL HALTEN",0
+panelText db "E HALTEN   VENTIL",0
 panelQuiet db "STRG   SCHLEICHEN",0
 panelRun db "SHIFT  RENNEN",0
-panelWarn db "DAS SPIEL L",91,"UFT WEITER",0
-panelClose db "TAB LOSLASSEN",0
+panelWarn db "LEER   PFEIFE",0
+panelClose db "DAS SPIEL L",91,"UFT WEITER",0
 .data?
 planX dd ?
 planY dd ?
@@ -104,7 +104,7 @@ EvacuationPlan proc uses ebx esi edi
     invoke PrintText,offset panelText,574,351,1,1,4,muted
     invoke PrintText,offset panelQuiet,574,372,1,1,4,muted
     invoke PrintText,offset panelRun,574,393,1,1,4,muted
-    invoke PrintText,offset panelWarn,574,437,1,1,4,accent
+    invoke PrintText,offset panelWarn,574,414,1,1,4,accent
     invoke PrintText,offset panelClose,574,459,1,1,4,muted
     ret
 EvacuationPlan endp

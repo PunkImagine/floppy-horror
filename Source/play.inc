@@ -30,6 +30,10 @@ BeginPlay proc
     mov blackout,0
     mov exitChime,0
     mov startChime,1
+    mov stunned,0
+    mov whistleDelay,0
+    mov whistleSound,0
+    mov gateFlash,0
     ret
 BeginPlay endp
 
@@ -106,6 +110,7 @@ Operate proc
         bts valveMask,ecx
         inc valveCount
         inc turnEvents
+        mov gateFlash,50
         mov crank,0
         mov operating,-1
         mov hintTicks,230
@@ -145,6 +150,27 @@ UpdateWorld proc
     .elseif gameState == IN_BATHS
         inc playTicks
         call MovePlayer
+        .if whistleDelay
+            dec whistleDelay
+        .endif
+        .if stunned
+            dec stunned
+        .endif
+        .if gateFlash
+            dec gateFlash
+        .endif
+        .if (pressed & WHISTLE_KEY) && !whistleDelay
+            mov whistleSound,1
+            mov whistleDelay,WHISTLE_WAIT
+            inc whistles
+            mov valveNoise,96
+            .if hunterState && hunterDistance < 1410
+                mov stunned,224
+                mov hunterTouch,0
+                mov cue,5
+                mov hintTicks,138
+            .endif
+        .endif
         call Operate
         .if gameState == IN_BATHS
             call Hunt
@@ -161,7 +187,7 @@ UpdateWorld proc
             mov sceneTicks,0
         .endif
     .else
-        .if pressed & (ENTER_KEY or RESTART_KEY or USE_KEY)
+        .if pressed & (ENTER_KEY or RESTART_KEY)
             inc restartCount
             call BeginPlay
         .endif

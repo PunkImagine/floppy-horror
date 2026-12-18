@@ -46,3 +46,5 @@
 - `interface.inc` – Spielanzeigen und Menüs.
 - `map.inc` – Lageplan aus Kollisionsgeometrie.
 - `overlay.inc` – Bildübergänge und Anzeige je Zustand.
+- `outside.inc` – nasse Straße, Schlusskamera und Regen.
+- `events.inc` – Druckgeräusche, Pfeife, Schritte des Bademeisters und Schlussklänge.

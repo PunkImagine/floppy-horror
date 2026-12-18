@@ -7,7 +7,7 @@ againAction db "NOCH EINMAL",0
 enterKeyText db "ENTER",0
 exitKeyText db "ESC  BEENDEN",0
 controlText db "WASD  GEHEN     MAUS  BLICK     E  BENUTZEN     TAB  PLAN",0
-controlsMore db "SHIFT  RENNEN   STRG  SCHLEICHEN   F11  VOLLBILD",0
+controlsMore db "SHIFT  RENNEN   STRG  SCHLEICHEN   LEER  PFEIFE   F11  VOLLBILD",0
 drownedText db "ERTRUNKEN",0
 wonText db "DRAUSSEN",0
 lostLine db "ER HAT DEINE SCHRITTE GEH",92,"RT.",0
@@ -21,10 +21,13 @@ textUnlocked db "VENTIL OFFEN",0
 textLocked db "VERRIEGELT   /   DRUCK ABLASSEN",0
 textLeave db "E   /   AUSGANG ",92,"FFNEN",0
 textFind db 92,"FFNE A, B UND C. DANN ZUM AUSGANG.",0
-textAwake db "DA GEHT NOCH JEMAND.",0
+textAwake db "ER KOMMT. LEERTASTE H",91,"LT IHN KURZ AUF.",0
 textNext db "DRUCK SINKT. WEITER ZUM N",91,"CHSTEN VENTIL.",0
 textLast db "T",93,"R FREI. ZUR",93,"CK ZUM AUSGANG!",0
 hintMap db "TAB   PLAN",0
+stunLabel db "ER H",92,"RT NUR NOCH DEN PFIFF.",0
+whistleLabel db "LEER   PFEIFE",0
+coolLabel db "PFEIFE",0
 statusRun db "ATEM",0
 timeLabel db "ZEIT    00:00",0
 .data?
@@ -132,7 +135,7 @@ EndCard proc
         invoke PrintText,offset lostAdvice,62,321,1,2,3,muted
         invoke PrintText,offset restartAction,173,405,2,2,5,cream
     .else
-        invoke DimScene,60,041415h
+        invoke DimScene,116,02090ah
         call TitleWash
         invoke PrintText,offset wonText,59,172,10,12,10,cream
         invoke PrintText,offset victoryLine,62,286,2,2,3,cream
@@ -177,6 +180,19 @@ PlayHUD proc
     invoke Badge,2,164,25
     invoke RectFill,844,19,96,24,darkInk
     invoke PrintText,offset hintMap,853,28,1,1,3,muted
+    .if hunterState
+        invoke RectFill,790,494,150,26,darkInk
+        .if whistleDelay
+            invoke PrintText,offset coolLabel,800,504,1,1,2,muted
+            invoke RectFill,853,505,75,4,blueInk
+            mov eax,WHISTLE_WAIT
+            sub eax,whistleDelay
+            shr eax,4
+            invoke RectFill,853,505,eax,4,accent
+        .else
+            invoke PrintText,offset whistleLabel,802,504,1,1,5,accent
+        .endif
+    .endif
     .if stamina < 300
         invoke RectFill,22,499,209,19,darkInk
         invoke PrintText,offset statusRun,30,505,1,1,2,muted
@@ -216,6 +232,8 @@ PlayHUD proc
             invoke TextCenter,offset textFind,461,2,2,3,cream
         .elseif cue == 2
             invoke TextCenter,offset textAwake,461,2,2,3,vermilion
+        .elseif cue == 5
+            invoke TextCenter,offset stunLabel,461,2,2,3,cream
         .elseif cue == 4
             invoke TextCenter,offset textLast,461,2,2,3,accent
         .else

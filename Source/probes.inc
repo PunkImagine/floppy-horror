@@ -75,7 +75,7 @@ RunProbe proc
     mov eax,prepared
     mov statAudio,eax
     call SelectRoute
-    .if mode != 'l'
+    .if mode != 'l' && mode != 'f' && mode != 'j'
         mov actions,ENTER_KEY
         call UpdateWorld
         mov actions,0
@@ -126,6 +126,7 @@ RunProbe proc
     mov runTime,eax
     invoke CloseHandle,waveFile
     invoke CloseHandle,traceFile
+    invoke CloseHandle,gameFile
     mov eax,targetW
     mov statW,eax
     mov eax,targetH

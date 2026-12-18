@@ -1,0 +1,128 @@
+; Contextual sounds. Each is built from struck modes, filtered turbulence
+; and gliding partials, sharing the same stereo reverb as the room.
+.data?
+guardStride dd ?
+rattleTick dd ?
+stepTally dd ?
+warningAge dd ?
+.data
+lostAttack dd 0
+.code
+ValveSounds proc
+    .if crank && (actions & USE_KEY)
+        .if crank == 1
+            invoke Strike,214,99,6078,16,417,2,SINE,0
+            invoke Strike,371,202,3139,-26,901,15,SINE,0
+            invoke Strike,703,1002,12147,2,3120,142,SCRAPE,63
+            invoke Strike,251,318,3481,-42,2260,132,PULSE,0
+        .endif
+        mov eax,crank
+        and eax,15
+        .if eax == 9
+            invoke Strike,690,222,4290,-4,115,0,SINE,0
+            invoke Strike,8,7,15210,13,163,1,HISS,475
+        .endif
+    .endif
+    .if gateFlash == 50
+        invoke Strike,142,36,10100,0,729,1,SINE,0
+        invoke Strike,135,118,5100,-54,1641,4,SINE,0
+        invoke Strike,0,0,32861,18,4034,29,HISS,309
+        invoke Strike,0,0,19340,-27,2664,71,HISS,102
+        .if valveCount == 3
+            invoke Strike,987,987,4264,-22,2780,4,SINE,0
+            invoke Strike,1481,1480,1935,27,3437,2,SINE,0
+        .endif
+    .endif
+    ret
+ValveSounds endp
+
+Whistle proc
+    invoke Strike,1660,2023,5041,-9,1311,20,SINE,0
+    invoke Strike,1708,1980,3362,7,1215,38,SINE,0
+    invoke Strike,3140,4141,1530,18,1003,23,SINE,0
+    invoke Strike,2371,2622,13607,2,1227,25,SCRAPE,92
+    invoke Strike,8,9,11940,-6,701,13,HISS,297
+    ret
+Whistle endp
+
+GuardSounds proc
+    .if hunterState
+        cvtss2si eax,hunter
+        cvtss2si edx,hunter[4]
+        invoke Locate,eax,edx
+        .if !hunterSeen
+            shr earGain,1
+        .endif
+        imul eax,earGain,55
+        invoke Drone,21,1664,eax,earPan,SCRAPE,65
+        imul eax,earGain,11
+        invoke Drone,22,824,eax,earPan,SINE,0
+        .if hunterAge == 1
+            invoke Strike,67,23,8200,-33,2698,9,SINE,0
+            invoke Strike,124,39,4910,47,3183,29,PULSE,0
+            invoke Strike,11,0,28414,-15,1577,21,HISS,229
+            invoke Strike,2410,1436,1713,53,2327,142,SINE,0
+        .endif
+        .if stunned == 223
+            spatialStrike 478,101,10339,2780,26,SCRAPE,121
+            spatialStrike 415,108,3288,1960,18,PULSE
+            spatialStrike 726,210,4654,1516,38,SINE
+        .endif
+        .if guardStride
+            dec guardStride
+        .elseif !stunned && hunterAge > 59
+            spatialStrike 123,48,7467,555,4
+            spatialStrike 53,32,5340,647,12
+            spatialStrike 621,143,15660,427,3,HISS,268
+            spatialStrike 978,422,14680,645,33,SCRAPE,201
+            mov guardStride,23
+            .if hunterState != 2 && !hunterAlert
+                mov guardStride,41
+            .endif
+        .endif
+    .else
+        invoke Drone,21,1,0,0,SINE,0
+        invoke Drone,22,1,0,0,SINE,0
+    .endif
+    ret
+GuardSounds endp
+
+StorySounds proc
+    .if gameState == IN_BATHS
+        .if startChime
+            mov startChime,0
+            invoke Strike,118,56,6350,2,1351,4,SINE,0
+            invoke Strike,1664,1651,1536,45,1776,5,SINE,0
+        .endif
+        .if whistleSound
+            call Whistle
+            mov whistleSound,0
+        .endif
+        call ValveSounds
+        call GuardSounds
+    .else
+        invoke Drone,21,1,0,0,SINE,0
+        invoke Drone,22,1,0,0,SINE,0
+    .endif
+    .if gameState == CAUGHT && !sceneTicks
+        invoke Strike,74,7,21332,-13,3410,1,SINE,0
+        invoke Strike,141,25,9770,11,3764,2,PULSE,0
+        invoke Strike,477,51,35307,24,2350,8,SCRAPE,327
+        invoke Strike,1355,221,5432,-36,1225,7,SINE,0
+        invoke Strike,1422,312,4041,31,1512,12,SINE,0
+        invoke Strike,5,0,33442,-20,1780,21,HISS,247
+    .elseif gameState == ESCAPED
+        .if exitChime
+            mov exitChime,0
+            invoke Strike,0,0,27160,-16,924,5,HISS,279
+            invoke Strike,238,107,4411,26,915,1,SINE,0
+            invoke Strike,136,135,3395,-19,6031,319,SINE,0
+            invoke Strike,204,205,2563,41,6655,651,SINE,0
+            invoke Strike,269,270,2386,16,8383,973,SINE,0
+        .elseif sceneTicks == 157
+            invoke Strike,1758,1973,1401,-68,1922,110,SINE,0
+            invoke Strike,1790,1939,1088,51,2120,120,SINE,0
+        .endif
+    .endif
+    ret
+StorySounds endp

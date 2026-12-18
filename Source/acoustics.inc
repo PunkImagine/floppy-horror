@@ -104,7 +104,9 @@ Footfall proc uses ebx
         mov nextStep,31
     .endif
     .if motionNoise > 128
-        mov nextStep,19
+        mov nextStep,21
+    .elseif motionNoise < 55
+        mov nextStep,55
     .endif
     ret
 Footfall endp

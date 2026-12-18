@@ -7,8 +7,8 @@ watching real4 0.0,-1.0,0.0,0.0
 patrolX dd -677,-672,0,649,655,80,687,0,-684
 patrolY dd 2718,1068,1068,1068,2777,2910,3650,4449,3222
 patrolRate real4 2.15
-huntRate real4 3.32
-rageStep real4 0.265
+huntRate real4 2.92
+rageStep real4 0.34
 strideRad real4 0.036
 guardRadius real4 18.0
 .data?
@@ -212,6 +212,10 @@ Hunt proc
     .endif
     inc hunterAge
     call SensePlayer
+    .if stunned
+        mov agitation,21
+        ret
+    .endif
     .if hunterAge > 59 && (!hunterSeen || hunterDistance > 88)
         call MoveHunter
     .endif

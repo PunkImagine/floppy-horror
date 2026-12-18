@@ -1,3 +1,6 @@
+.data?
+align 16
+savedWalker real4 4 dup(?)
 .code
 DrawBand proc uses ebx,workerID:dword
     mov eax,workerID
@@ -60,6 +63,14 @@ DrawPass proc uses esi
 DrawPass endp
 
 DrawFrame proc
+    .if gameState == ESCAPED
+        movaps xmm0,player
+        movaps savedWalker,xmm0
+        push yaw
+        push pitch
+        push bob
+        call StreetCamera
+    .endif
     call ComposeWorld
     mov reflected,1
     mov imageW,SWIDTH/2
@@ -84,6 +95,15 @@ DrawFrame proc
     call DrawPass
     call LightGlows
     call FilmGrain
+    .if gameState == ESCAPED
+        call StreetRain
+        movaps xmm0,savedWalker
+        movaps player,xmm0
+        pop bob
+        pop pitch
+        pop yaw
+        call UpdateYaw
+    .endif
     call DrawOverlay
     ret
 DrawFrame endp

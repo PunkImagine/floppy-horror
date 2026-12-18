@@ -49,6 +49,11 @@ include window.inc
 include probes.inc
 
 main proc
+    local fpControl:dword
+    ; Let vanishing filter tails decay to silence instead of subnormal values.
+    stmxcsr fpControl
+    or fpControl,8040h
+    ldmxcsr fpControl
     invoke SetProcessDPIAware
     invoke QueryPerformanceFrequency,addr frequency
     invoke QueryPerformanceCounter,addr startup

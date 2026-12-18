@@ -120,7 +120,7 @@ ValveMount proc uses esi,idx:dword
     pipe 0,26,0,0,26,179,19,T_RUST,12
     pipe 0,26,56,0,26,70,23,T_STRIPE,12
     pipe 0,26,155,0,26,169,23,T_STRIPE,12
-    pipe 0,24,119,0,-1,119,12,T_STEEL
+    pipe 0,24,144,0,-1,144,12,T_STEEL
     pipe -57,30,5,-57,30,176,9,T_PIPE
     pipe 57,30,5,57,30,176,9,T_PIPE
     brick -61,13,16,-53,47,45,T_RUST
@@ -136,9 +136,9 @@ Stations proc
     brick -1870,2956,0,-1690,3040,268,-1,1
     brick 2246,1636,0,2330,1816,268,-1,1
     brick -90,4686,0,90,4770,268,-1,1
-    lamp -1780,2810,224,556,268,203,79
-    lamp 2099,1726,225,475,264,199,83
-    lamp 0,4530,226,498,278,193,78
+    lamp -1780,2810,224,556,202,162,94
+    lamp 2099,1726,225,475,201,158,99
+    lamp 0,4530,226,498,209,152,91
     invoke ValveMount,0
     invoke ValveMount,1
     invoke ValveMount,2
@@ -200,6 +200,8 @@ crankSet:
     pipe 0,12,119,0,-7,119,9,T_STEEL
     invoke Tube,0,-7,119,0,-8,119,9,0,8,T_ENAMEL
     invoke ValveBasis,esi
+    loadi xmm0,25
+    movss basisO[8],xmm0
     invoke TransformBatch,wheelStart
     mov edi,wheelStart
     .while edi < numFaces

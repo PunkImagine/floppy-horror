@@ -9,7 +9,7 @@ import wave
 
 from measure import PROJECT, EXE, LIMIT, measure, must_fail, check
 
-ROUTES = {"-test", "-hall", "-screen", "-east", "-west", "-north", "-loss"}
+ROUTES = {"-test", "-hall", "-screen", "-east", "-west", "-north", "-loss", "-finish", "-journey"}
 WINGS = {"-west": (-1776,2522), "-east": (1399,2313), "-north": (631,3847)}
 
 
@@ -43,6 +43,31 @@ def verify_path(rows, flag):
     check(any(r[2:4] != rows[0][2:4] for r in rows), "Keine Bewegung")
 
 
+def verify_story(rows, game, flag):
+    check(len(game) == len(rows) and len(game)>1, "Unvollständige Spielspur")
+    check(all(g[7] == g[11] == 0 for g in game), "Wegsuche oder Stimmenlimit")
+    if flag not in {"-finish","-journey","-loss"}:
+        return
+    states = [r[7] for r in rows]
+    check(states[0] == 0 and states[1] == 1, "Titel oder Start fehlt")
+    check(states[-1] == 1 and game[-1][0]==0 and game[-1][3]==0 and game[-1][10]==1,
+          "Unvollständiger Neustart")
+    check(rows[-1][2:4]==(38,-119), "Falsche Startposition nach Neustart")
+    check(any(g[3]==2 and g[6]<650 for g in game), "Verfolgung fehlt")
+    if flag == "-loss":
+        check(states[-2]==3 and game[-1][8:10]==(0,1), "Niederlage fehlt")
+        return
+    check(states[-2]==4 and game[-1][8:10]==(1,0) and game[-2][0]==7,
+          "Kein gültiger Sieg")
+    expected = [0,2,6,7] if flag=="-journey" else [0,2,3,7]
+    check(list(dict.fromkeys(g[0] for g in game)) == expected, "Falsche Ventilfolge")
+    check(sum(g[1]==72 for g in game)==3, "Drehen der Handräder fehlt")
+    if flag=="-journey":
+        check(any(g[0]==6 and g[2]==3 and r[7]==1 and r[1]&16 for g,r in zip(game,rows)),
+              "Vorzeitiger Ausgang nicht geprüft")
+        check(rows[-3][0]-rows[1][0]>=120*60, "Zu kurzer Erkundungslauf")
+
+
 def verify_run(work, flag):
     us, n, init, faces, polys, hits, moves, w, h, device, stopped = struct.unpack(
         "<11I", (work/"stats.bin").read_bytes())
@@ -54,13 +79,19 @@ def verify_run(work, flag):
         names += ["door","room","near","far"]
     if flag in {"-hall","-screen"}:
         names += ["basin","tower","bay"]
+    if flag in {"-finish","-journey"}:
+        names += ["title","exit","won","reset"]+[f"{s}-{v}" for v in "abc" for s in ("valve","spin","open")]
+    if flag=="-loss":
+        names += ["title","plan","chase","caught","lost","reset"]
+    if flag=="-journey":
+        names += ["locked","pressure","poster","plan"]
     captures = [(work / (name+".bmp")).read_bytes() for name in names]
     for cap in captures:
         verify_bmp(cap)
     must_fail(verify_bmp, captures[0][:54]+bytes(len(captures[0])-54))
     check(len(set(captures)) == len(captures), "Identische Aufnahme")
     path = list(struct.iter_unpack("<8i",(work/"path.bin").read_bytes()))
-    print(" | ".join(f"{r[0]} ({r[2]},{r[3]})/{r[5]}°" for r in path))
+    print(f"{len(path)} Abschnitte, Zielposition {path[-1][2:4]}")
     verify_path(path, flag)
     if flag in {"-hall","-screen"}:
         inside = path[:-1] + [(path[-1][0],8,410,905,28,90,4,0)]
@@ -68,9 +99,14 @@ def verify_run(work, flag):
     must_fail(lambda bad: verify_path(bad,flag),path+path[:1])
     verify_sound(work/"sound.wav",path[-1][0])
     must_fail(lambda ticks: verify_sound(work/"sound.wav",ticks),path[-1][0]+1)
-    if flag == "-loss":
-        print("Spielzustände", [r[7] for r in path])
-    if flag not in WINGS and flag != "-loss":
+    if (work/"game.bin").exists():
+        game = list(struct.iter_unpack("<12i",(work/"game.bin").read_bytes()))
+        verify_story(path,game,flag)
+        must_fail(lambda bad: verify_story(path,bad,flag),game[:-1])
+        if flag in {"-loss","-finish","-journey"}:
+            must_fail(lambda bad: verify_story(bad,game,flag),path[:-2]+[path[-1]]*2)
+            print("Siege / Niederlagen / Neustarts", *game[-1][8:11])
+    if flag not in WINGS and flag not in ("-loss","-finish","-journey"):
         check(n==path[-1][0], "Ausgelassene Bilder")
         check(n*1000000 >= 60*us, "Unter 60 Bildern/s")
         print(f"{n} Bilder in {us} µs, {n*1e6/us:.1f} fps")

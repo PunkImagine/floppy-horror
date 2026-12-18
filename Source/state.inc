@@ -225,3 +225,14 @@ valveNoise dd ?
 winCount dd ?
 lostCount dd ?
 restartCount dd ?
+
+WHISTLE_KEY equ 1024
+WHISTLE_WAIT equ 1200
+.data?
+whistleDelay dd ?
+stunned dd ?
+whistles dd ?
+whistleSound dd ?
+gameSteps dd ?
+dangerTime dd ?
+gateFlash dd ?

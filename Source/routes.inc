@@ -4,7 +4,21 @@
 stepInput macro holdTicks,buttons,horizontal:=<0>,vertical:=<0>,capture:=<0>
     dd holdTicks,buttons,horizontal,vertical,capture
 endm
+backName db "pressure.bmp",0
+lockedName db "locked.bmp",0
+posterName db "poster.bmp",0
 titleName db "title.bmp",0
+aName db "valve-a.bmp",0
+bName db "valve-b.bmp",0
+cName db "valve-c.bmp",0
+spinAName db "spin-a.bmp",0
+spinBName db "spin-b.bmp",0
+spinCName db "spin-c.bmp",0
+doneAName db "open-a.bmp",0
+doneBName db "open-b.bmp",0
+doneCName db "open-c.bmp",0
+exitName db "exit.bmp",0
+escapeName db "won.bmp",0
 planName db "plan.bmp",0
 scareName db "scare.bmp",0
 chaseName db "chase.bmp",0
@@ -44,6 +58,147 @@ walkHall macro
     stepInput 78,1,0,43,closeName
     stepInput 178,1
 endm
+finishRoute label dword
+    stepInput 11,0,0,0,titleName
+    stepInput 1,ENTER_KEY,0,0,0
+    stepInput 30,0,0,0,standName
+    stepInput 72,1,0,-30,walkName
+    stepInput 78,1,0,30,closeName
+    stepInput 178,1,0,0,0
+    stepInput 372,1,668,0,0
+    stepInput 66,1,-668,0,0
+    stepInput 112,1,668,0,0
+    stepInput 111,1,-668,0,0
+    stepInput 93,1,668,0,bName
+    stepInput 72,USE_KEY,0,0,spinBName
+    stepInput 60,USE_KEY,0,0,doneBName
+    stepInput 100,1,-1337,0,0
+    stepInput 108,1,2006,0,0
+    stepInput 102,1,-2006,0,0
+    stepInput 68,1,2006,0,0
+    stepInput 365,1,-2006,0,0
+    stepInput 372,1,0,0,0
+    stepInput 76,1,669,0,0
+    stepInput 210,1,-669,0,0
+    stepInput 319,1,669,0,0
+    stepInput 75,1,668,0,0
+    stepInput 94,1,-668,0,aName
+    stepInput 72,USE_KEY,0,0,spinAName
+    stepInput 60,USE_KEY,0,0,doneAName
+    stepInput 61,33,1337,0,0
+    stepInput 1,1,0,0,0
+    stepInput 85,33,-669,0,0
+    stepInput 40,33,-668,0,0
+    stepInput 3,1,0,0,0
+    stepInput 104,33,668,0,0
+    stepInput 483,1,-668,0,0
+    stepInput 1,WHISTLE_KEY,0,0,0
+    stepInput 184,1,668,0,0
+    stepInput 26,1,-668,0,cName
+    stepInput 72,USE_KEY,0,0,spinCName
+    stepInput 60,USE_KEY,0,0,doneCName
+    stepInput 116,33,668,0,0
+    stepInput 1,1,0,0,0
+    stepInput 173,33,669,0,0
+    stepInput 693,1,0,0,0
+    stepInput 84,33,-2006,0,0
+    stepInput 42,1,0,0,0
+    stepInput 96,33,2006,0,0
+    stepInput 158,1,0,0,exitName
+    stepInput 73,USE_KEY,0,0,escapeName
+    stepInput 3,RESTART_KEY,0,0,resetName
+    dd 0
+journeyRoute label dword
+    stepInput 58,0,0,0,titleName
+    stepInput 1,64,0,0,0
+    stepInput 97,0,0,0,standName
+    stepInput 81,0,-247,0,0
+    stepInput 88,0,-649,0,0
+    stepInput 75,16,-441,0,lockedName
+    stepInput 165,256,0,0,planName
+    stepInput 55,0,468,0,0
+    stepInput 24,0,468,0,0
+    stepInput 91,513,401,-70,walkName
+    stepInput 83,513,0,38,0
+    stepInput 66,0,-281,41,0
+    stepInput 76,513,-387,-9,closeName
+    stepInput 78,0,461,48,0
+    stepInput 47,1,875,-48,0
+    stepInput 36,0,-447,0,0
+    stepInput 125,513,-221,0,0
+    stepInput 62,513,668,0,0
+    stepInput 108,0,0,45,posterName
+    stepInput 57,0,-494,-45,0
+    stepInput 62,1,-174,0,0
+    stepInput 42,1,-668,0,0
+    stepInput 91,0,180,-13,0
+    stepInput 76,0,922,32,0
+    stepInput 58,0,-434,71,0
+    stepInput 116,1,0,-90,basinName
+    stepInput 110,0,0,79,towerName
+    stepInput 64,0,-735,-79,0
+    stepInput 71,0,1317,0,0
+    stepInput 75,256,86,0,doorName
+    stepInput 368,1,0,0,0
+    stepInput 68,1,-668,0,0
+    stepInput 118,1,668,0,0
+    stepInput 112,1,-668,0,0
+    stepInput 93,1,668,0,bName
+    stepInput 72,16,0,0,spinBName
+    stepInput 60,16,0,0,doneBName
+    stepInput 100,1,-1336,0,0
+    stepInput 2,1024,668,0,0
+    stepInput 140,33,0,0,0
+    stepInput 54,1,0,0,0
+    stepInput 148,1,-668,0,0
+    stepInput 159,1,0,0,0
+    stepInput 138,1,668,0,0
+    stepInput 78,0,-321,45,0
+    stepInput 194,1,321,-45,0
+    stepInput 152,1,0,0,0
+    stepInput 181,1,-668,0,0
+    stepInput 1,1024,1336,0,0
+    stepInput 21,1,-668,0,cName
+    stepInput 72,16,0,0,spinCName
+    stepInput 60,16,0,0,doneCName
+    stepInput 114,33,-668,0,0
+    stepInput 162,33,-669,0,0
+    stepInput 245,1,0,0,0
+    stepInput 461,1,0,0,0
+    stepInput 122,33,-668,0,0
+    stepInput 123,33,668,0,0
+    stepInput 114,1,0,0,0
+    stepInput 48,16,0,0,backName
+    stepInput 58,256,0,0,0
+    stepInput 2,0,1337,0,0
+    stepInput 145,33,0,0,0
+    stepInput 82,1,0,0,0
+    stepInput 169,1,668,0,0
+    stepInput 241,1,-668,0,0
+    stepInput 157,33,0,0,0
+    stepInput 55,33,-668,0,0
+    stepInput 277,1,0,0,0
+    stepInput 1,1024,0,0,0
+    stepInput 35,1,-669,0,0
+    stepInput 167,1,669,0,0
+    stepInput 66,1,-669,0,0
+    stepInput 137,1,669,0,0
+    stepInput 97,1,668,0,aName
+    stepInput 72,16,0,0,spinAName
+    stepInput 60,16,0,0,doneAName
+    stepInput 59,33,1337,0,0
+    stepInput 47,33,-2005,0,0
+    stepInput 180,33,2005,0,0
+    stepInput 33,1,0,0,0
+    stepInput 210,1,-669,0,0
+    stepInput 72,1,669,0,0
+    stepInput 1,1024,-669,0,0
+    stepInput 363,1,0,0,0
+    stepInput 175,33,669,0,0
+    stepInput 30,1,0,0,exitName
+    stepInput 175,16,0,0,escapeName
+    stepInput 3,128,0,0,resetName
+    dd 0
 lossRoute label dword
     stepInput 58,0,0,0,titleName
     stepInput 1,ENTER_KEY
@@ -96,13 +251,22 @@ entryFile dd ?
 sampleOnly dd ?
 traceFile dd ?
 traceRow dd 8 dup(?)
+gameTrace dd 12 dup(?)
+gameFile dd ?
 .data
+gameName db "game.bin",0
 traceName db "path.bin",0
 .code
 SelectRoute proc
     mov eax,offset shortRoute
     .if mode == 'h' || mode == 's'
         mov eax,offset hallRoute
+    .elseif mode == 'j'
+        mov eax,offset journeyRoute
+        mov sampleOnly,1
+    .elseif mode == 'f'
+        mov eax,offset finishRoute
+        mov sampleOnly,1
     .elseif mode == 'l'
         mov eax,offset lossRoute
         mov sampleOnly,1
@@ -125,6 +289,8 @@ SelectRoute proc
     mov routeTicks,edx
     invoke OpenOutput,addr traceName
     mov traceFile,eax
+    invoke OpenOutput,addr gameName
+    mov gameFile,eax
     ret
 SelectRoute endp
 ReadEntry proc
@@ -167,5 +333,30 @@ TraceEntry proc
     mov eax,gameState
     mov traceRow[28],eax
     invoke OutputBytes,traceFile,offset traceRow,32
+    mov eax,valveMask
+    mov gameTrace,eax
+    mov eax,crank
+    mov gameTrace[4],eax
+    mov eax,nearValve
+    mov gameTrace[8],eax
+    mov eax,hunterState
+    mov gameTrace[12],eax
+    cvtss2si eax,hunter
+    mov gameTrace[16],eax
+    cvtss2si eax,hunter[4]
+    mov gameTrace[20],eax
+    mov eax,hunterDistance
+    mov gameTrace[24],eax
+    mov eax,huntFailures
+    mov gameTrace[28],eax
+    mov eax,winCount
+    mov gameTrace[32],eax
+    mov eax,lostCount
+    mov gameTrace[36],eax
+    mov eax,restartCount
+    mov gameTrace[40],eax
+    mov eax,mixOverflow
+    mov gameTrace[44],eax
+    invoke OutputBytes,gameFile,offset gameTrace,48
     ret
 TraceEntry endp
