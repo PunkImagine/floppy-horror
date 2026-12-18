@@ -181,6 +181,7 @@ UpdateWorld proc
             movss xmm0,eyeShift
             subss xmm0,fallRate
             movss eyeShift,xmm0
+            call WatchCaptor
         .endif
         .if sceneTicks >= 55
             mov gameState,DROWNED

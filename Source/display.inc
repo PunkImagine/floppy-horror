@@ -132,7 +132,7 @@ Present proc
         cmp eax,0
         jle Fatal
         invoke GdiFlush
-        .if mode == 'p'
+        .if mode == 'p' || mode == 'v'
             invoke DwmFlush
             test eax,eax
             js Fatal

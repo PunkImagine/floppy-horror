@@ -266,8 +266,10 @@ include endurance.inc
 .code
 SelectRoute proc
     mov eax,offset shortRoute
-    .if mode == 'h' || mode == 's' || mode == 'p'
+    .if mode == 'h' || mode == 's' || mode == 'p' || mode == 'v'
         mov eax,offset hallRoute
+    .elseif mode == 'r'
+        mov eax,offset journeyRoute
     .elseif mode == 'j'
         mov eax,offset journeyRoute
         mov sampleOnly,1

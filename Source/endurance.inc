@@ -38,7 +38,9 @@ edgeRoute label dword
     stepInput 82,1,1159,-528,doorName
     stepInput 104,1,-668,0,basinName
     stepInput 1,WHISTLE_KEY
-    stepInput 1600,0,0,0,lostName
+    stepInput 917,0
+    stepInput 40,33,-515
+    stepInput 643,0,0,0,lostName
     stepInput 2,ENTER_KEY,0,0,resetName
     dd 0
 cornerRoute label dword
@@ -68,6 +70,8 @@ firstFault dd ?
 totalChecks dd ?
 maxStall dd ?
 auditCounts dd 16 dup(?)
+align 16
+staticCopy db MAXFACE*F_SIZE dup(?)
 .code
 
 SeriesLength proc uses esi ebx
@@ -88,7 +92,27 @@ SeriesLength proc uses esi ebx
     ret
 SeriesLength endp
 
-BeginAudit proc uses ebx
+; Runtime meshes must only write after the baked faces. Compare all
+; fields, including coordinates that may only appear in the reflection.
+CompareStatic proc uses esi edi
+    mov esi,offset faces
+    mov edi,offset staticCopy
+    imul ecx,numStatic,F_SIZE/4
+    repe cmpsd
+    ret
+CompareStatic endp
+
+BeginAudit proc uses ebx esi edi
+    mov esi,offset faces
+    mov edi,offset staticCopy
+    imul ecx,numStatic,F_SIZE/4
+    rep movsd
+    call CompareStatic
+    jne Fatal
+    xor byte ptr staticCopy[F_SIZE+F_U+6],1
+    call CompareStatic
+    je Fatal
+    xor byte ptr staticCopy[F_SIZE+F_U+6],1
     invoke OpenOutput,addr gridName
     mov ebx,eax
     invoke OutputBytes,ebx,offset grid,CELLS

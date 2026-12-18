@@ -7,6 +7,7 @@ tiltHigh real4 1.24
 tiltLow real4 -1.24
 phaseStep real4 0.207
 bodyR real4 24.0
+contactSquared real4 3844.0
 .data?
 moves dd ?
 bumps dd ?
@@ -59,6 +60,26 @@ blockedHere:
     stc
     ret
 Blocked endp
+
+; During the grab delay a sprint used to carry the camera through the
+; attendant. Keep a shoulder's clearance and always allow retreat.
+PlayerBlocked proc
+    call Blocked
+    jc playerContact
+    cmp hunterState,0
+    je playerContact
+    movaps xmm1,xmm0
+    subps xmm1,hunter
+    dot3 xmm1,xmm1,xmm2
+    comiss xmm1,contactSquared
+    jae playerContact
+    movaps xmm3,player
+    subps xmm3,hunter
+    dot3 xmm3,xmm3,xmm2
+    comiss xmm1,xmm3
+playerContact:
+    ret
+PlayerBlocked endp
 
 ; One simulation step per 800 stereo samples. W S A D are bits 0..3.
 MovePlayer proc uses ebx
@@ -139,7 +160,7 @@ MovePlayer proc uses ebx
         movaps xmm7,xmm6
         addss xmm7,xmm0
         movaps xmm0,xmm7
-        call Blocked
+        call PlayerBlocked
         jc bumpedX
         movaps player,xmm0
         jmp doY
@@ -151,7 +172,7 @@ MovePlayer proc uses ebx
         unpcklps xmm1,xmm5
         movq xmm1,xmm1
         addps xmm0,xmm1
-        call Blocked
+        call PlayerBlocked
         jc bumpedY
         movaps player,xmm0
         jmp stepMoved

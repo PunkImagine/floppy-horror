@@ -11,8 +11,12 @@ import endurance
 import floor
 from measure import PROJECT, EXE, LIMIT, measure, must_fail, check
 
-ROUTES = {"-test", "-hall", "-screen", "-pace", "-east", "-west", "-north", "-loss", "-finish", "-journey", "-bounds", "-corner", "-marathon"}
+HALL = {"-hall", "-screen", "-pace", "-vsync"}
+STORIES = {"-finish", "-journey", "-loss", "-bounds", "-corner"}
 WINGS = {"-west": (-1776,2522), "-east": (1399,2313), "-north": (631,3847)}
+ROUTES = HALL | STORIES | set(WINGS) | {"-test", "-replay", "-marathon"}
+SUITE = ["-test", "-hall", "-west", "-east", "-north", "-corner", "-bounds",
+         "-loss", "-finish", "-journey", "-replay", "-marathon"]
 
 
 def verify_bmp(data):
@@ -41,7 +45,7 @@ def verify_path(rows, flag):
     if flag in WINGS:
         x,y = WINGS[flag]
         check(abs(rows[-1][2]-x)<5 and abs(rows[-1][3]-y)<5, "Ziel im Seitenflügel verfehlt")
-    if flag in {"-hall","-screen","-pace"}:
+    if flag in HALL:
         x,y,hits = rows[-1][2:5]
         # Nearest point on the corner of the bench. Logs round to centimetres.
         gap = (max(0,351-x)**2 + max(0,y-910)**2)**0.5
@@ -52,7 +56,7 @@ def verify_path(rows, flag):
 def verify_story(rows, game, flag):
     check(len(game) == len(rows) and len(game)>1, "Unvollständige Spielspur")
     check(all(g[7] == g[11] == 0 for g in game), "Wegsuche oder Stimmenlimit")
-    if flag not in {"-finish","-journey","-loss","-bounds","-corner"}:
+    if flag not in STORIES:
         return
     states = [r[7] for r in rows]
     check(states[0] == 0 and states[1] == 1, "Titel oder Start fehlt")
@@ -81,6 +85,9 @@ def verify_story(rows, game, flag):
 
 
 def verify_run(work, flag):
+    continuous = flag in HALL or flag in ("-test", "-replay")
+    if flag == "-replay":
+        flag = "-journey"
     us, n, init, faces, polys, hits, moves, w, h, device, stopped = struct.unpack(
         "<11I", (work/"stats.bin").read_bytes())
     print(f"{w}x{h} {'sichtbar' if flag in ('-screen','-pace') else 'DIB'}, {device} Audiopuffer")
@@ -89,18 +96,20 @@ def verify_run(work, flag):
     names = ["stand","walk","close"]
     if flag in WINGS:
         names += ["door","room","near","far"]
-    if flag in {"-hall","-screen","-pace"}:
+    if flag in HALL:
         names += ["basin","tower","bay"]
     if flag in {"-finish","-journey"}:
         names += ["title","exit","won","reset"]+[f"{s}-{v}" for v in "abc" for s in ("valve","spin","open")]
     if flag=="-loss":
         names += ["title","plan","chase","caught","lost","reset"]
+    if flag in ("-loss", "-bounds", "-corner"):
+        names += ["grab", "sink"]
     if flag=="-bounds":
         names += ["title","near","door","basin","lost","reset"]
     if flag=="-corner":
         names += ["title","near","lost","reset"]
     if flag=="-journey":
-        names += ["locked","pressure","poster","plan"]
+        names += ["locked","pressure","poster","plan","door","basin","tower"]
     captures = [(work / (name+".bmp")).read_bytes() for name in names]
     for cap in captures:
         verify_bmp(cap)
@@ -109,7 +118,7 @@ def verify_run(work, flag):
     path = list(struct.iter_unpack("<8i",(work/"path.bin").read_bytes()))
     print(f"{len(path)} Abschnitte, Zielposition {path[-1][2:4]}")
     verify_path(path, flag)
-    if flag in {"-hall","-screen","-pace"}:
+    if flag in HALL:
         inside = path[:-1] + [(path[-1][0],8,410,905,28,90,4,0)]
         must_fail(lambda bad: verify_path(bad,flag),inside)
     must_fail(lambda bad: verify_path(bad,flag),path+path[:1])
@@ -118,15 +127,15 @@ def verify_run(work, flag):
     game = list(struct.iter_unpack("<12i",(work/"game.bin").read_bytes()))
     verify_story(path,game,flag)
     must_fail(lambda bad: verify_story(path,bad,flag),game[:-1])
-    if flag in {"-loss","-finish","-journey","-bounds","-corner"}:
+    if flag in STORIES:
         must_fail(lambda bad: verify_story(bad,game,flag),path[:-2]+[path[-1]]*2)
     endurance.audit(work, flag, path, game)
     if flag in ("-test", "-corner", "-marathon"):
         floor.inspect(work)
-    if flag in ("-test","-hall","-screen","-pace"):
-        rate,*times = struct.unpack(f"<{n+1}I",(work/"timing.bin").read_bytes())
+    rate,*times = struct.unpack(f"<{n+1}I",(work/"timing.bin").read_bytes())
+    check(0 < sum(times) <= us and min(times)>0, "Ungültige Bildzeiten")
+    if continuous:
         ordered = sorted(times)
-        check(0 < sum(times) <= us and min(times)>0, "Ungültige Bildzeiten")
         print(f"Hz {rate} / Median {ordered[n//2]} / P95 {ordered[n*95//100]} / P99 {ordered[n*99//100]} / Maximum {max(times)} µs")
         check(n==path[-1][0], "Ausgelassene Bilder")
         check(n*1000000 >= 60*us, "Unter 60 Bildern/s")
@@ -136,6 +145,23 @@ def verify_run(work, flag):
     print(f"Start {init} µs, {faces} Flächen, {polys} projiziert, {hits} Kontakte, {moves} Bewegungsschritte")
 
 
+def compare_routes(a, b):
+    def results(work):
+        names = {p.name for p in work.glob("*.bmp")}
+        names.update(["sound.wav", "game.bin", "path.bin", "motion.bin", "totals.bin"])
+        return {name: hashlib.sha256((work/name).read_bytes()).digest() for name in names}
+
+    def identical(other):
+        different = sorted(set(reference) ^ set(other) |
+                           {k for k in reference.keys() & other.keys() if reference[k] != other[k]})
+        check(not different, f"Abweichung bei unterschiedlicher Bildfolge: {different}")
+
+    reference = results(a)
+    identical(results(b))
+    must_fail(identical, dict(reference, **{"stand.bmp": bytes(32)}))
+    print(f"{len(reference)-5} Bilder, Ton und vier Spielprotokolle bytegleich")
+
+
 def main():
     endurance.self_test()
     floor.self_test()
@@ -143,15 +169,24 @@ def main():
     print("Bild / Welt / Ton / Gegner / Rest", *parts.values())
     print(f"PE32  {len(raw):,} / {LIMIT:,} B  {hashlib.sha256(raw).hexdigest()[:16]}",flush=True)
     flags = sys.argv[1:] or ["-test"]
+    if flags == ["--all"]:
+        flags = SUITE
     check(set(flags) <= ROUTES,"Unbekannter Schalter")
+    runs = {}
     for flag in flags:
         tag = datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
         work = PROJECT / "Build" / tag
         work.mkdir()
+        (work/"run.txt").write_bytes(f"{flag}\n{hashlib.sha256(raw).hexdigest()}\n".encode("ascii"))
         print(flag, work.name,flush=True)
         result = subprocess.run([EXE, flag], cwd=work)
+        check(result.returncode != 14, "Statische Geometrie beim Zeichnen verändert")
         check(result.returncode == 0, f"Abbruch {result.returncode:#x}")
         verify_run(work, flag)
+        runs[flag] = work
+    if "-replay" in runs and "-journey" in runs:
+        compare_routes(runs["-journey"], runs["-replay"])
+    check(raw == EXE.read_bytes(), "Programm während der Prüfung verändert")
 
 
 if __name__ == "__main__":

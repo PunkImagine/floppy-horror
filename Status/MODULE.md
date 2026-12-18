@@ -35,6 +35,8 @@
 - `endurance.inc` – Randroute, verkettete Runden und Bewegungsdaten pro Spielschritt.
 - `Tests/endurance.py` – unabhängige Prüfung der Positionen, Spielenden und Neustarts.
 - `Tests/floor.py` – Erreichbarkeit auf dem Zentimeterraster, Abgleich mit dem tatsächlichen Wegenetz.
+- `Tests/floppy.py` – reproduzierbares FAT12-Abbild und Gegenproben vom Teilsektor bis zur vollen Diskette.
+- `Tests/read_disk.py` – liest Verzeichnis, Langnamen und Clusterkette unabhängig vom Schreiber.
 - `Tests/measure.py` – PE-Prüfer, Bereichsgrößen und Gegenproben.
 - `mixer.inc` – Klangsteuerung.
 - `voices.inc` – Oszillatoren, Hüllkurven und Rauschfilter.

@@ -10,6 +10,7 @@ gridRadius real4 4 dup(24.0)
 sightHeight real4 135.0
 align 16
 hunterMargin real4 4 dup(19.0)
+reachMargin real4 4 dup(11.0)
 adjacent dd 1,256,-1,-256,257,255,-257,-255
 .data?
 grid db CELLS dup(?)
@@ -153,7 +154,7 @@ cached:
 Flood endp
 
 ; xmm0 and xmm1 are the ends of a horizontal segment. Set clearance for
-; walking. Eyes see over low objects. Carry means a slab blocked the line.
+; walking (1) or grabbing (2). Eyes see over low objects.
 Occluded proc uses esi,clearance:dword
     mov esi,offset boxes
     mov ecx,numBoxes
@@ -161,13 +162,15 @@ Occluded proc uses esi,clearance:dword
     addps xmm1,rayEpsilon
     rcpps xmm1,xmm1
     xorps xmm6,xmm6
-    .if clearance
+    .if clearance == 1
         movaps xmm6,xmmword ptr hunterMargin
+    .elseif clearance == 2
+        movaps xmm6,xmmword ptr reachMargin
     .endif
     .while ecx
         test dword ptr [esi+B_ATTR],SOLID
         jz continueBox
-        .if !clearance
+        .if clearance != 1
             movss xmm4,real4 ptr [esi+B_MAX+8]
             comiss xmm4,sightHeight
             jb continueBox

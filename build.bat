@@ -14,4 +14,6 @@ link /nologo /machine:x86 /subsystem:windows,6.01 /nodefaultlib /safeseh /nxcomp
 if errorlevel 1 exit /b 1
 set "PYTHONUTF8=1"
 python -B Tests\check.py %*
+if errorlevel 1 exit /b 1
+python -B Tests\floppy.py
 exit /b %errorlevel%

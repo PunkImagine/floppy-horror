@@ -95,6 +95,8 @@ def audit(work, flag, path, game):
               and seen <= 1 and heard <= 1 and node < 256*270, f"Zustand bei Schritt {i}")
         check(clearance(bins, p, 24), f"Spieler bei Schritt {i} in Wand oder außerhalb der Welt")
         check(clearance(bins, h, 18), f"Gegner bei Schritt {i} in Wand oder außerhalb der Welt")
+        if state == GRAB:
+            check(62 <= hypot(x-hx, y-hy) < 98, f"Abstand beim Zugriff in Schritt {i}")
         if old_state is not None:
             if old_state != PLAY and state == PLAY:
                 check(old_state in (TITLE, LOSS, WIN) and age == mask == hunt == stun == 0

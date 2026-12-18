@@ -47,6 +47,7 @@ cross3 macro dst,a,b,r1,r2
     subps dst,r1
 endm
 
+; Convert a signed immediate to a scalar float. Clobbers EAX.
 loadi macro dest,num
     mov eax,num
     cvtsi2ss dest,eax

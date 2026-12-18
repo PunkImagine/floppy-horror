@@ -3,6 +3,7 @@
 .data
 headAngle real4 0.238
 headTurn real4 0.021
+nodRate real4 0.003
 heaveTime real4 0.039
 stepBob real4 3.3
 skinTone real4 26.0
@@ -70,6 +71,35 @@ TiltHead proc uses ebx
     movaps basisC,xmm2
     movaps xmm0,unitY
     movaps basisB,xmm0
+    ; Lower the face toward the swimmer instead of looking over their head.
+    .if hunterDistance < 280
+        mov eax,280
+        sub eax,hunterDistance
+        cvtsi2ss xmm0,eax
+        mulss xmm0,nodRate
+        movss tubeCos,xmm0
+        fld tubeCos
+        fsincos
+        fstp tubeCos
+        fstp tubeSin
+        movss xmm0,tubeCos
+        movss xmm1,tubeSin
+        movss basisB[4],xmm0
+        movss basisB[8],xmm1
+        xorps xmm1,neg4
+        movss xmm2,rotSin
+        movss xmm3,rotCos
+        mulss xmm2,xmm1
+        mulss xmm3,xmm1
+        movss basisA[4],xmm2
+        movss basisC[4],xmm3
+        movss xmm2,rotSin
+        movss xmm3,rotCos
+        mulss xmm2,xmm0
+        mulss xmm3,xmm0
+        movss basisA[8],xmm2
+        movss basisC[8],xmm3
+    .endif
     cvtsi2ss xmm0,poseRock
     movss basisO,xmm0
     loadi xmm0,-17

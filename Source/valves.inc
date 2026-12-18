@@ -22,8 +22,12 @@ SetBasis proc
     xorps xmm2,neg4
     unpcklps xmm2,xmm0
     unpcklps xmm0,xmm1
-    movq qword ptr basisA,xmm0
-    movq qword ptr basisB,xmm2
+    ; A previous tilted head may have left nonzero Z components. Reset
+    ; every lane before transforming the body or the next hand wheel.
+    movq xmm0,xmm0
+    movq xmm2,xmm2
+    movaps basisA,xmm0
+    movaps basisB,xmm2
     movaps xmm0,xmmword ptr unitZ
     movaps basisC,xmm0
     ret
@@ -204,11 +208,12 @@ crankSet:
     movss basisO[8],xmm0
     invoke TransformBatch,wheelStart
     mov edi,wheelStart
+    ; loadi uses EAX. Load the scale before computing the face offset.
+    loadi xmm1,38
     .while edi < numFaces
         mov eax,edi
         shl eax,7
         movss xmm0,real4 ptr faces[eax+F_N+8]
-        loadi xmm1,38
         mulss xmm0,xmm1
         cvtss2si edx,xmm0
         add edx,124

@@ -1,9 +1,9 @@
 # Floppy Horror · Auftrag 1 · Assembly
 
-M4 in Arbeit. 93.696 Bytes. Die Wegsuche berücksichtigt jetzt die schmalen Nischen. `-corner`, `-finish`, `-journey`, `-loss` und `-bounds` einzeln bestanden.
+M4 in Arbeit. 94.720 Bytes. Neuer Zugriff und korrigierte Handräder. Beide Bildfolgen stimmen überein. Das Bauskript erstellt und liest nach den Prüfungen ein FAT12-Abbild.
 
-1. Nahaufnahme beim Zugriff beurteilen, Dauerlauf mit neuem Raster wiederholen und Vollbild messen.
-2. FAT12 schreiben, zurücklesen und die finale Größe aufschlüsseln.
+1. Dauerlauf mit neuem Raster wiederholen und Vollbild messen.
+2. Finale Diskette mit zweitem Leser und isoliertem Start prüfen, Größe aufschlüsseln.
 3. Englische Anleitung, Schlussbilanz und lokaler M4-Commit.
 
 ## M1 · Der Ort
@@ -43,4 +43,5 @@ M1–M3: 525,4 / 519,5 / 519,5 Bilder pro Sekunde sind ungedrosselte GDI-Überga
 |---|---|---|
 | Dauerlauf | Zwischenstand `aaa6b67`, `Build/20261218-081458-518468`, 159.860 Schritte bei 60 Hz, davon 10.830 gerendert. 10 Siege, 10 Niederlagen, 20 Neustarts. Neues Raster noch im Dauerlauf prüfen. | ERFÜLLT MIT ANMERKUNG |
 | Ecken und Wege | `Build/20261218-082051-693994` hinter dem Pfeiler. 23.522 verbundene Wegpunkte für 24.964 Zielzellen. Beide Siege mit neuem Raster in `20261218-082055-668185` und `20261218-082239-538575`. | ERFÜLLT |
+| Spiegelung und Bildfolge | `Build/20261218-083340-234159` und `20261218-083347-649224` mit 662 bzw. 9.227 Bildern. Alle 23 Aufnahmen, PCM und vier Spielprotokolle bytegleich. 136,6 Bilder/s verdeckt in 2560 × 1440. | ERFÜLLT |
 | Vollbild, Abbild und Dokumentation | Schlussprüfung steht aus. | NICHT GEPRÜFT |

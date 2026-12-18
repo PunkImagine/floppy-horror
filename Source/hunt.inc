@@ -11,6 +11,9 @@ huntRate real4 2.92
 rageStep real4 0.34
 strideRad real4 0.036
 guardRadius real4 18.0
+faceHeight real4 190.0
+faceOffset real4 29.0
+armLength real4 62.01
 .data?
 stallFrames dd ?
 hunterNoise dd ?
@@ -104,7 +107,12 @@ SensePlayer proc
     .if eax <= 1564
         movaps xmm0,hunter
         movaps xmm1,player
-        invoke Occluded,0
+        .if hunterDistance <= 115
+            ; A line of sight grazing a pillar is too narrow for a grab.
+            invoke Occluded,2
+        .else
+            invoke Occluded,0
+        .endif
         jc notSeen
         .if hunterDistance > 265 && !hunterAlert
             movaps xmm0,player
@@ -168,6 +176,22 @@ foundTarget:
     splat xmm2
     mulps xmm0,xmm2
     addps xmm0,hunter
+    ; While rounding a blind corner, slide along the contact circle
+    ; rather than entering the swimmer's space before the grab.
+    movaps xmm1,xmm0
+    subps xmm1,player
+    movaps xmm2,xmm1
+    dot3 xmm2,xmm1,xmm3
+    comiss xmm2,contactSquared
+    jae checkWall
+    sqrtss xmm2,xmm2
+    movss xmm3,armLength
+    divss xmm3,xmm2
+    splat xmm3
+    mulps xmm1,xmm3
+    addps xmm1,player
+    movaps xmm0,xmm1
+checkWall:
     ; Check every step against the real world, including smoothed corners.
     push bodyR
     mov eax,guardRadius
@@ -200,6 +224,20 @@ lostPath:
     .endif
     ret
 MoveHunter endp
+
+; Follow the tilted face as the swimmer sinks. The jaw is in front of
+; the body origin, which matters at arm's length.
+WatchCaptor proc
+    fld faceHeight
+    fsub eyeLevel
+    fsub eyeShift
+    fsub bob
+    fild hunterDistance
+    fsub faceOffset
+    fpatan
+    fstp pitch
+    ret
+WatchCaptor endp
 
 Hunt proc
     .if !hunterState
@@ -249,7 +287,14 @@ dangerBound:
             fsub real4 ptr player[4]
             fpatan
             fstp yaw
-            mov pitch,3ed70a3dh
+            call UpdateYaw
+            movss xmm0,sinYaw
+            movss xmm1,cosYaw
+            unpcklps xmm0,xmm1
+            xorps xmm0,neg4
+            movq qword ptr hunterDir,xmm0
+            call DistanceToPlayer
+            call WatchCaptor
             inc lostCount
         .endif
     .else

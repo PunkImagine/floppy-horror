@@ -1,8 +1,10 @@
 include routes.inc
 .data
-allowedFlags db "-test",0,"-hall",0,"-screen",0,"-pace",0,"-west",0,"-east",0,"-north",0
+allowedFlags db "-test",0,"-hall",0,"-screen",0,"-pace",0,"-vsync",0,"-west",0,"-east",0,"-north",0,"-replay",0
              db "-loss",0,"-finish",0,"-journey",0,"-bounds",0,"-corner",0,"-marathon",0,0
 rateName db "timing.bin",0
+grabName db "grab.bmp",0
+sinkName db "sink.bmp",0
 soundName db "sound.wav",0
 statName db "stats.bin",0
 bmpHeader db "BM"
@@ -19,7 +21,8 @@ waveSize dd 180*CHUNK
 .data?
 refreshRate dd ?
 lastFrameUS dd ?
-frameTimes dd 495 dup(?)
+frameTime dd ?
+timeFile dd ?
 caughtSaved dd ?
 waveFile dd ?
 startMeasure dq ?
@@ -101,7 +104,7 @@ RunProbe proc
     mov statAudio,eax
     call SelectRoute
     call BeginAudit
-    .if !sampleOnly || mode == 'w' || mode == 'e' || mode == 'n'
+    .if route == offset shortRoute || route == offset hallRoute || mode == 'w' || mode == 'e' || mode == 'n'
         mov actions,ENTER_KEY
         call UpdateWorld
         mov actions,0
@@ -110,6 +113,9 @@ RunProbe proc
     mov waveSize,eax
     add eax,36
     mov waveLength,eax
+    invoke OpenOutput,addr rateName
+    mov timeFile,eax
+    invoke OutputBytes,timeFile,offset refreshRate,4
     invoke OpenOutput,addr soundName
     mov waveFile,eax
     invoke OutputBytes,waveFile,offset waveHeader,44
@@ -135,17 +141,26 @@ RunProbe proc
             invoke DumpFrame,offset caughtName
             mov caughtSaved,1
         .endif
+        .if (mode == 'l' || mode == 'b' || mode == 'c') && gameState == CAUGHT
+            .if sceneTicks == 10
+                call DrawFrame
+                invoke DumpFrame,offset grabName
+            .elseif sceneTicks == 44
+                call DrawFrame
+                invoke DumpFrame,offset sinkName
+            .endif
+        .endif
         .if !sampleOnly || !entryTicks || !(tick & 15)
             call DrawFrame
+            call CompareStatic
+            jne staticChanged
             call Present
-            .if rendered < 495
-                invoke ElapsedUS,addr startMeasure
-                mov ecx,rendered
-                mov edx,eax
-                sub edx,lastFrameUS
-                mov frameTimes[ecx*4],edx
-                mov lastFrameUS,eax
-            .endif
+            invoke ElapsedUS,addr startMeasure
+            mov edx,eax
+            sub edx,lastFrameUS
+            mov frameTime,edx
+            mov lastFrameUS,eax
+            invoke OutputBytes,timeFile,offset frameTime,4
             inc rendered
         .endif
         invoke OutputBytes,waveFile,offset mixBuffer,CHUNK
@@ -159,6 +174,7 @@ RunProbe proc
     .until eax >= routeTicks
     invoke ElapsedUS,addr startMeasure
     mov runTime,eax
+    invoke CloseHandle,timeFile
     invoke CloseHandle,waveFile
     invoke CloseHandle,traceFile
     invoke CloseHandle,gameFile
@@ -169,16 +185,6 @@ RunProbe proc
     call CloseDisplay
     call CloseSound
     call EndAudit
-    invoke OpenOutput,addr rateName
-    mov waveFile,eax
-    invoke OutputBytes,waveFile,offset refreshRate,4
-    mov ecx,rendered
-    .if ecx > 495
-        mov ecx,495
-    .endif
-    shl ecx,2
-    invoke OutputBytes,waveFile,offset frameTimes,ecx
-    invoke CloseHandle,waveFile
     mov eax,numFaces
     mov statFaces,eax
     mov eax,numPolys
@@ -192,4 +198,6 @@ RunProbe proc
     invoke OutputBytes,waveFile,offset statistics,statEnd-statistics
     invoke CloseHandle,waveFile
     ret
+staticChanged:
+    invoke ExitProcess,14
 RunProbe endp

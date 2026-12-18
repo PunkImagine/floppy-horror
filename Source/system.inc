@@ -69,7 +69,8 @@ Fatal proc
 Fatal endp
 
 OpenOutput proc filename:dword
-    invoke CreateFileA,filename,40000000h,0,0,2,80h,0
+    ; Only create new probe files. Never truncate an existing recording.
+    invoke CreateFileA,filename,40000000h,0,0,1,80h,0
     cmp eax,-1
     je Fatal
     ret
