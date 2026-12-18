@@ -1,0 +1,110 @@
+; The evacuation plan is drawn from the actual blocking geometry.
+.data
+mapScale real4 13.0
+planLabel db "LAGEPLAN",0
+youLabel db "DEIN STANDORT",0
+keyA db "UMKLEIDE",0
+keyB db "DUSCHEN",0
+keyC db "FILTER",0
+outLabel db "AUSGANG",0
+panelText db "E   VENTIL HALTEN",0
+panelQuiet db "STRG   SCHLEICHEN",0
+panelRun db "SHIFT  RENNEN",0
+panelWarn db "DAS SPIEL L",91,"UFT WEITER",0
+panelClose db "TAB LOSLASSEN",0
+.data?
+planX dd ?
+planY dd ?
+.code
+
+OnPlan proc
+    divss xmm0,mapScale
+    divss xmm1,mapScale
+    cvtss2si eax,xmm0
+    cvtss2si edx,xmm1
+    add eax,344
+    neg edx
+    add edx,450
+    ret
+OnPlan endp
+
+EvacuationPlan proc uses ebx esi edi
+    local xPos:dword,yPos:dword,wSpan:dword,hSpan:dword
+    invoke DimScene,46,0
+    invoke RectFill,121,37,718,465,darkInk
+    invoke RectFill,123,39,714,461,blueInk
+    invoke RectFill,125,41,710,457,darkInk
+    invoke RectFill,143,61,402,419,blueInk
+    mov esi,offset boxes
+    mov ebx,numBoxes
+    .while ebx
+        test dword ptr [esi+B_ATTR],SOLID
+        jz nextMark
+        movss xmm0,real4 ptr [esi+B_MIN]
+        movss xmm1,real4 ptr [esi+B_MAX+4]
+        call OnPlan
+        mov xPos,eax
+        mov yPos,edx
+        movss xmm0,real4 ptr [esi+B_MAX]
+        movss xmm1,real4 ptr [esi+B_MIN+4]
+        call OnPlan
+        sub eax,xPos
+        inc eax
+        mov wSpan,eax
+        sub edx,yPos
+        inc edx
+        mov hSpan,edx
+        invoke RectFill,xPos,yPos,wSpan,hSpan,7b918bh
+    nextMark:
+        add esi,B_SIZE
+        dec ebx
+    .endw
+    invoke RectFill,308,252,73,97,10282bh
+    invoke RectFill,343,252,2,97,387678h
+    invoke RectFill,333,455,23,5,vermilion
+    xor ebx,ebx
+    .repeat
+        cvtsi2ss xmm0,valveX[ebx*4]
+        cvtsi2ss xmm1,valveY[ebx*4]
+        call OnPlan
+        sub eax,11
+        sub edx,12
+        invoke Badge,ebx,eax,edx
+        inc ebx
+    .until ebx >= 3
+    movss xmm0,player
+    movss xmm1,player[4]
+    call OnPlan
+    mov planX,eax
+    mov planY,edx
+    invoke DiskFill,planX,planY,6,darkInk
+    invoke DiskFill,planX,planY,4,cream
+    loadi xmm0,10
+    movaps xmm1,xmm0
+    mulss xmm0,sinYaw
+    mulss xmm1,cosYaw
+    cvtss2si eax,xmm0
+    cvtss2si edx,xmm1
+    add eax,planX
+    neg edx
+    add edx,planY
+    invoke DiskFill,eax,edx,2,cream
+    invoke PrintText,offset planLabel,574,77,3,4,7,cream
+    invoke RectFill,574,125,232,2,muted
+    invoke Badge,0,574,150
+    invoke Badge,1,574,186
+    invoke Badge,2,574,222
+    invoke PrintText,offset keyA,613,155,2,2,4,cream
+    invoke PrintText,offset keyB,613,191,2,2,4,cream
+    invoke PrintText,offset keyC,613,227,2,2,4,cream
+    invoke RectFill,574,267,22,5,vermilion
+    invoke PrintText,offset outLabel,613,262,2,2,4,cream
+    invoke DiskFill,585,304,4,cream
+    invoke PrintText,offset youLabel,613,298,2,2,4,cream
+    invoke PrintText,offset panelText,574,351,1,1,4,muted
+    invoke PrintText,offset panelQuiet,574,372,1,1,4,muted
+    invoke PrintText,offset panelRun,574,393,1,1,4,muted
+    invoke PrintText,offset panelWarn,574,437,1,1,4,accent
+    invoke PrintText,offset panelClose,574,459,1,1,4,muted
+    ret
+EvacuationPlan endp

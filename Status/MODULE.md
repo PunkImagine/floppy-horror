@@ -37,3 +37,12 @@
 - `voices.inc` – Oszillatoren, Hüllkurven und Rauschfilter.
 - `reverb.inc` – Hall mit vier gekoppelten Verzögerungen.
 - `acoustics.inc` – ortsbezogene Geräusche, Grundton und Gefahr.
+- `valves.inc` – Ventilstationen, Transformation und Handräder.
+- `navigation.inc` – Begehbarkeit, Sichtstrahlen und Breitensuche.
+- `hunt.inc` – Wahrnehmung, Verfolgung, Suche und Zugriff.
+- `attendant.inc` – animierter Körper des Bademeisters.
+- `play.inc` – Zustände, Ziel und Bedienung.
+- `lettering.inc` – Titelschrift und Druckspuren.
+- `interface.inc` – Spielanzeigen und Menüs.
+- `map.inc` – Lageplan aus Kollisionsgeometrie.
+- `overlay.inc` – Bildübergänge und Anzeige je Zustand.

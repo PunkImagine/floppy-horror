@@ -9,7 +9,7 @@ import wave
 
 from measure import PROJECT, EXE, LIMIT, measure, must_fail, check
 
-ROUTES = {"-test", "-hall", "-screen", "-east", "-west", "-north"}
+ROUTES = {"-test", "-hall", "-screen", "-east", "-west", "-north", "-loss"}
 WINGS = {"-west": (-1776,2522), "-east": (1399,2313), "-north": (631,3847)}
 
 
@@ -68,7 +68,9 @@ def verify_run(work, flag):
     must_fail(lambda bad: verify_path(bad,flag),path+path[:1])
     verify_sound(work/"sound.wav",path[-1][0])
     must_fail(lambda ticks: verify_sound(work/"sound.wav",ticks),path[-1][0]+1)
-    if flag not in WINGS:
+    if flag == "-loss":
+        print("Spielzustände", [r[7] for r in path])
+    if flag not in WINGS and flag != "-loss":
         check(n==path[-1][0], "Ausgelassene Bilder")
         check(n*1000000 >= 60*us, "Unter 60 Bildern/s")
         print(f"{n} Bilder in {us} µs, {n*1e6/us:.1f} fps")

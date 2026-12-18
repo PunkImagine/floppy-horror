@@ -1,5 +1,8 @@
 ; Enamel wayfinding, public health poster and damaged clock.
 .data
+stationA db "A VENTIL",0
+stationB db "B VENTIL",0
+stationC db "C VENTIL",0
 hallText db "SCHWIMMHALLE",0
 exitText db "< AUSGANG >",0
 westText db "A  UMKLEIDE",0
@@ -16,6 +19,11 @@ unitText db "01",0
 dialStep real4 0.523598776
 .code
 MakeSigns proc uses ebx esi edi
+    invoke PagePaper,T_VALVE
+    invoke RectFill,0,0,256,256,182424h
+    invoke PrintText,offset stationA,5,7,2,4,6,0ffd053h
+    invoke PrintText,offset stationB,5,55,2,4,6,0ffd053h
+    invoke PrintText,offset stationC,5,103,2,4,6,0ffd053h
     invoke PagePaper,T_SIGNS
     invoke RectFill,0,0,256,256,10363bh
     xor ebx,ebx

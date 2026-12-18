@@ -1,0 +1,255 @@
+; The attendant remembers the last noise, searches the pool, and pursues only
+; when it can hear the swimmer or see past the walls.
+.data
+align 16
+guardStart real4 -219.0,2738.0,0.0,0.0
+watching real4 0.0,-1.0,0.0,0.0
+patrolX dd -677,-672,0,649,655,80,687,0,-684
+patrolY dd 2718,1068,1068,1068,2777,2910,3650,4449,3222
+patrolRate real4 2.15
+huntRate real4 3.32
+rageStep real4 0.265
+strideRad real4 0.036
+guardRadius real4 18.0
+.data?
+stallFrames dd ?
+hunterNoise dd ?
+hearing dd ?
+lastDetect dd ?
+maxPursuit dd ?
+.code
+
+ResetHunter proc
+    movaps xmm0,guardStart
+    movaps hunter,xmm0
+    movaps hunterGoal,xmm0
+    movaps xmm0,watching
+    movaps hunterDir,xmm0
+    xor eax,eax
+    mov hunterState,eax
+    mov hunterAge,eax
+    mov hunterSeen,eax
+    mov hunterHeard,eax
+    mov hunterAlert,eax
+    mov hunterTouch,eax
+    mov hunterPhase,eax
+    mov hunterSpeed,eax
+    mov patrolID,eax
+    mov agitation,eax
+    mov attackHeat,eax
+    mov stallFrames,eax
+    mov valveNoise,eax
+    mov hunterNoise,eax
+    mov hunterNext,eax
+    mov hunterDistance,4000
+    ret
+ResetHunter endp
+
+DistanceToPlayer proc
+    movaps xmm0,player
+    subps xmm0,hunter
+    dot3 xmm0,xmm0,xmm1
+    sqrtss xmm0,xmm0
+    cvtss2si eax,xmm0
+    mov hunterDistance,eax
+    ret
+DistanceToPlayer endp
+
+PatrolGoal proc
+    mov ecx,patrolID
+    cvtsi2ss xmm0,patrolX[ecx*4]
+    cvtsi2ss xmm1,patrolY[ecx*4]
+    unpcklps xmm0,xmm1
+    movq qword ptr hunterGoal,xmm0
+    inc patrolID
+    .if patrolID >= 9
+        mov patrolID,0
+    .endif
+    ret
+PatrolGoal endp
+
+WakeHunter proc
+    mov hunterState,1
+    mov hunterAlert,294
+    mov hintTicks,253
+    mov cue,2
+    movaps xmm0,player
+    movaps hunterGoal,xmm0
+    mov blackout,34
+    inc huntEvents
+    ret
+WakeHunter endp
+
+SensePlayer proc
+    call DistanceToPlayer
+    mov hunterSeen,0
+    mov hunterHeard,0
+    mov hearing,109
+    .if isWalking
+        mov hearing,641
+        .if sprinting
+            mov hearing,1734
+        .elseif quiet
+            mov hearing,174
+        .endif
+    .endif
+    .if valveNoise
+        mov hearing,8000
+        dec valveNoise
+    .endif
+    mov eax,hunterDistance
+    .if eax <= hearing
+        mov hunterHeard,1
+    .endif
+    .if eax <= 1564
+        movaps xmm0,hunter
+        movaps xmm1,player
+        invoke Occluded,0
+        jc notSeen
+        .if hunterDistance > 265 && !hunterAlert
+            movaps xmm0,player
+            subps xmm0,hunter
+            dot3 xmm0,hunterDir,xmm1
+            comiss xmm0,zero
+            jb notSeen
+        .endif
+        mov hunterSeen,1
+    .endif
+notSeen:
+    .if hunterSeen || hunterHeard
+        movaps xmm0,player
+        movaps hunterGoal,xmm0
+        .if hunterState != 2
+            inc huntEvents
+        .endif
+        mov hunterState,2
+        mov hunterAlert,317
+        mov eax,playTicks
+        mov lastDetect,eax
+    .elseif hunterAlert
+        dec hunterAlert
+        .if !hunterAlert
+            mov hunterState,1
+            call PatrolGoal
+        .endif
+    .endif
+    ret
+SensePlayer endp
+
+MoveHunter proc
+    movss xmm0,patrolRate
+    .if hunterState == 2 || hunterAlert
+        cvtsi2ss xmm0,valveCount
+        mulss xmm0,rageStep
+        addss xmm0,huntRate
+    .endif
+    movss hunterSpeed,xmm0
+    movaps xmm0,hunter
+    movaps xmm1,hunterGoal
+    invoke Occluded,1
+    jnc straight
+    call NextNode
+    jc lostPath
+    jmp foundTarget
+straight:
+    movaps xmm0,hunterGoal
+foundTarget:
+    subps xmm0,hunter
+    movaps xmm1,xmm0
+    dot3 xmm1,xmm0,xmm2
+    comiss xmm1,one
+    jb reached
+    sqrtss xmm1,xmm1
+    movss xmm2,hunterSpeed
+    minss xmm2,xmm1
+    splat xmm1
+    divps xmm0,xmm1
+    movaps hunterDir,xmm0
+    splat xmm2
+    mulps xmm0,xmm2
+    addps xmm0,hunter
+    ; Check every step against the real world, including smoothed corners.
+    push bodyR
+    mov eax,guardRadius
+    mov bodyR,eax
+    call Blocked
+    pop bodyR
+    jc blockedStep
+    movaps hunter,xmm0
+    movss xmm1,hunterSpeed
+    mulss xmm1,strideRad
+    addss xmm1,hunterPhase
+    movss hunterPhase,xmm1
+    inc huntSteps
+    mov stallFrames,0
+    ret
+reached:
+    .if !hunterSeen && !hunterHeard
+        call PatrolGoal
+        mov hunterState,1
+        mov hunterAlert,0
+    .endif
+    ret
+blockedStep:
+    inc huntFailures
+lostPath:
+    inc stallFrames
+    .if stallFrames > 35
+        mov stallFrames,0
+        call PatrolGoal
+    .endif
+    ret
+MoveHunter endp
+
+Hunt proc
+    .if !hunterState
+        cvtss2si eax,player[4]
+        .if valveCount || (playTicks >= 1450 && sdword ptr eax > 838) || playTicks >= 3600
+            call WakeHunter
+        .else
+            ret
+        .endif
+    .endif
+    inc hunterAge
+    call SensePlayer
+    .if hunterAge > 59 && (!hunterSeen || hunterDistance > 88)
+        call MoveHunter
+    .endif
+    mov eax,hunterDistance
+    shr eax,3
+    mov edx,137
+    sub edx,eax
+    jns hot
+    xor edx,edx
+hot:
+    .if !hunterSeen
+        shr edx,1
+    .endif
+    .if hunterState == 2
+        add edx,22
+    .endif
+    cmp edx,128
+    jbe dangerBound
+    mov edx,128
+dangerBound:
+    mov agitation,edx
+    .if hunterSeen && hunterDistance < 97
+        inc hunterTouch
+        .if hunterTouch >= 18
+            mov gameState,CAUGHT
+            mov sceneTicks,0
+            mov attackHeat,125
+            fld real4 ptr hunter
+            fsub real4 ptr player
+            fld real4 ptr hunter[4]
+            fsub real4 ptr player[4]
+            fpatan
+            fstp yaw
+            mov pitch,3ed70a3dh
+            inc lostCount
+        .endif
+    .else
+        mov hunterTouch,0
+    .endif
+    ret
+Hunt endp

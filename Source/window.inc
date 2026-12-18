@@ -9,7 +9,7 @@ paintDebt dd ?
 .code
 
 StepGame proc
-    call MovePlayer
+    call UpdateWorld
     call MixSound
     inc tick
     ret

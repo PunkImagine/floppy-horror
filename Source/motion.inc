@@ -11,7 +11,7 @@ bodyR real4 24.0
 moves dd ?
 bumps dd ?
 .code
-StartGame proc
+ResetPlayer proc
     movups xmm0,xmmword ptr startPosition
     movaps player,xmm0
     xor eax,eax
@@ -19,12 +19,15 @@ StartGame proc
     mov pitch,eax
     mov walkPhase,eax
     mov bob,eax
-    mov tick,eax
-    mov actions,eax
+    mov sprinting,eax
+    mov quiet,eax
+    mov runLock,eax
+    mov stamina,300
+    mov eyeShift,eax
     mov lookDX,eax
     mov lookDY,eax
     ret
-StartGame endp
+ResetPlayer endp
 
 ; Test a circle against the nearest point of each blocking obstacle.
 ; xmm0 contains the proposed position. Carry means blocked.
@@ -88,10 +91,37 @@ MovePlayer proc uses ebx
         inc ebx
     .endif
     mov isWalking,0
+    mov sprinting,0
+    mov quiet,0
+    movss xmm5,walkSpeed
+    movss xmm4,phaseStep
+    .if stamina >= 95
+        mov runLock,0
+    .endif
+    .if (eax || ebx) && (actions & RUN_KEY) && !runLock && stamina
+        mov sprinting,1
+        sub stamina,1
+        .if !stamina
+            mov runLock,1
+        .endif
+        movss xmm5,sprintRate
+        divss xmm4,diagScale
+    .else
+        .if actions & QUIET_KEY
+            mov quiet,1
+            movss xmm5,quietRate
+            mulss xmm4,half
+        .endif
+        .if stamina < 300 && (tick & 1)
+            inc stamina
+        .endif
+    .endif
+    movss actualSpeed,xmm5
+    movss stepRate,xmm4
     .if eax || ebx
         cvtsi2ss xmm0,eax
         cvtsi2ss xmm1,ebx
-        movss xmm5,walkSpeed
+        movss xmm5,actualSpeed
         .if eax && ebx
             mulss xmm5,diagScale
         .endif
@@ -138,7 +168,7 @@ MovePlayer proc uses ebx
         inc moves
         mov isWalking,1
         fld walkPhase
-        fadd phaseStep
+        fadd stepRate
         fst walkPhase
         fsin
         fmul bobAmount

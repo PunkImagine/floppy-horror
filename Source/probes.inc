@@ -14,6 +14,7 @@ dw 4,16
 db "data"
 waveSize dd 180*CHUNK
 .data?
+caughtSaved dd ?
 waveFile dd ?
 startMeasure dq ?
 statistics label dword
@@ -74,6 +75,11 @@ RunProbe proc
     mov eax,prepared
     mov statAudio,eax
     call SelectRoute
+    .if mode != 'l'
+        mov actions,ENTER_KEY
+        call UpdateWorld
+        mov actions,0
+    .endif
     imul eax,routeTicks,CHUNK
     mov waveSize,eax
     add eax,36
@@ -96,6 +102,11 @@ RunProbe proc
         call StepGame
         .if tick <= 2
             call QueueSound
+        .endif
+        .if mode == 'l' && hunterSeen && hunterDistance < 281 && !caughtSaved
+            call DrawFrame
+            invoke DumpFrame,offset caughtName
+            mov caughtSaved,1
         .endif
         .if !sampleOnly || !entryTicks || !(tick & 15)
             call DrawFrame

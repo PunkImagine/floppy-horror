@@ -39,8 +39,12 @@ segmentMark Sound
 include sound.inc
 
 segmentMark Enemy
-
+include navigation.inc
+include hunt.inc
+include attendant.inc
 segmentMark Host
+include play.inc
+include overlay.inc
 include window.inc
 include probes.inc
 

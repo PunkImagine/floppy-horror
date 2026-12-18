@@ -21,6 +21,7 @@ MakeCamera proc
     movaps eye,xmm0
     movss xmm0,eyeLevel
     addss xmm0,bob
+    addss xmm0,eyeShift
     fld pitch
     .if reflected
         xorps xmm0,neg4

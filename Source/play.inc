@@ -1,0 +1,182 @@
+; Game state and interaction. Only the input source differs between a capture
+; and a live run. Timers, detection, valve turns and exits always advance here.
+.data
+align 16
+titleEye real4 -237.0,1007.0,0.0,0.0
+titleTilt real4 0.044
+titleAngle real4 -0.216
+valveReach real4 165.0
+faceLimit real4 0.28
+fallRate real4 0.39
+.data?
+turnEvents dd ?
+startChime dd ?
+exitChime dd ?
+.code
+
+BeginPlay proc
+    call ResetPlayer
+    call ResetHunter
+    mov gameState,IN_BATHS
+    mov playTicks,0
+    mov sceneTicks,0
+    mov hintTicks,400
+    mov valveCount,0
+    mov valveMask,0
+    mov crank,0
+    mov nearValve,-1
+    mov operating,-1
+    mov cue,1
+    mov blackout,0
+    mov exitChime,0
+    mov startChime,1
+    ret
+BeginPlay endp
+
+StartGame proc
+    call BakeGrid
+    call ResetPlayer
+    call ResetHunter
+    mov gameState,TITLE_SCREEN
+    movaps xmm0,titleEye
+    movaps player,xmm0
+    mov eax,titleTilt
+    mov pitch,eax
+    mov eax,titleAngle
+    mov yaw,eax
+    mov operating,-1
+    mov nearValve,-1
+    call UpdateYaw
+    ret
+StartGame endp
+
+CheckReach proc uses ebx
+    mov nearValve,-1
+    xor ebx,ebx
+    .repeat
+        cvtsi2ss xmm0,valveX[ebx*4]
+        cvtsi2ss xmm1,valveY[ebx*4]
+        subss xmm0,player
+        subss xmm1,player[4]
+        movaps xmm2,xmm0
+        movaps xmm3,xmm1
+        mulss xmm2,xmm0
+        mulss xmm3,xmm1
+        addss xmm2,xmm3
+        sqrtss xmm2,xmm2
+        comiss xmm2,valveReach
+        ja notHere
+        mulss xmm0,sinYaw
+        mulss xmm1,cosYaw
+        addss xmm0,xmm1
+        mulss xmm2,faceLimit
+        comiss xmm0,xmm2
+        jb notHere
+        mov nearValve,ebx
+        ret
+    notHere:
+        inc ebx
+    .until ebx >= 4
+    ret
+CheckReach endp
+
+Operate proc
+    call CheckReach
+    mov ecx,nearValve
+    .if ecx == 3 && valveCount == 3 && (actions & USE_KEY)
+        mov gameState,ESCAPED
+        mov sceneTicks,0
+        mov isWalking,0
+        mov exitChime,1
+        inc winCount
+        ret
+    .endif
+    .if ecx >= 3 || !(actions & USE_KEY)
+        jmp releaseWheel
+    .endif
+    bt valveMask,ecx
+    jc releaseWheel
+    .if operating != ecx
+        mov operating,ecx
+        mov crank,0
+    .endif
+    inc crank
+    mov valveNoise,65
+    .if crank >= VALVE_TIME
+        bts valveMask,ecx
+        inc valveCount
+        inc turnEvents
+        mov crank,0
+        mov operating,-1
+        mov hintTicks,230
+        mov cue,3
+        .if valveCount == 3
+            mov cue,4
+        .endif
+    .endif
+    ret
+releaseWheel:
+    .if crank
+        dec crank
+    .else
+        mov operating,-1
+    .endif
+    ret
+Operate endp
+
+UpdateWorld proc
+    mov eax,previousKeys
+    not eax
+    and eax,actions
+    mov pressed,eax
+    mov eax,actions
+    mov previousKeys,eax
+    inc sceneTicks
+    .if blackout
+        dec blackout
+    .endif
+    .if hintTicks
+        dec hintTicks
+    .endif
+    .if gameState == TITLE_SCREEN
+        .if pressed & (ENTER_KEY or USE_KEY)
+            call BeginPlay
+        .endif
+    .elseif gameState == IN_BATHS
+        inc playTicks
+        call MovePlayer
+        call Operate
+        .if gameState == IN_BATHS
+            call Hunt
+        .endif
+    .elseif gameState == CAUGHT
+        mov isWalking,0
+        .if sceneTicks < 45
+            movss xmm0,eyeShift
+            subss xmm0,fallRate
+            movss eyeShift,xmm0
+        .endif
+        .if sceneTicks >= 55
+            mov gameState,DROWNED
+            mov sceneTicks,0
+        .endif
+    .else
+        .if pressed & (ENTER_KEY or RESTART_KEY or USE_KEY)
+            inc restartCount
+            call BeginPlay
+        .endif
+    .endif
+    ret
+UpdateWorld endp
+
+ComposeWorld proc uses esi
+    mov eax,numStatic
+    mov numFaces,eax
+    xor esi,esi
+    .repeat
+        invoke Handwheel,esi
+        inc esi
+    .until esi >= 3
+    call DrawAttendant
+    ret
+ComposeWorld endp

@@ -1,10 +1,10 @@
 # Floppy Horror · Auftrag 1 · Assembly
 
-M1 und M2 sind spielbar. 65.536 Bytes. Bild und Ton abgenommen, sichtbare Vollbildmessung bei freiem Rechner nachholen. M3 steht an.
+M3 läuft. Ein realer `-loss`-Durchgang hat Startbild, Lageplan, Verfolgung, Niederlage und Neustart gezeigt. 78.848 Bytes. Sichtbare Vollbildmessung bei freiem Rechner nachholen.
 
-1. Drei Druckventile, Ausgang und verständliche Ziele ins Bad setzen.
-2. Bedrohung mit Wahrnehmung, Wegsuche und Klangverhalten umsetzen.
-3. Start, beide Ausgänge, Neustart und echte Spielwege prüfen.
+1. Alle Ventile und den Ausgang am echten Siegweg prüfen, Wegfindung und Klang anpassen.
+2. Spielgefühl und Bildregie mit den Prüfrouten abstimmen.
+3. M3 abnehmen, dann Dauerläufe und Diskette.
 
 ## M1 · Der Ort
 

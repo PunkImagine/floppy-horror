@@ -60,6 +60,7 @@ DrawPass proc uses esi
 DrawPass endp
 
 DrawFrame proc
+    call ComposeWorld
     mov reflected,1
     mov imageW,SWIDTH/2
     mov imageH,SHEIGHT/2
@@ -83,5 +84,6 @@ DrawFrame proc
     call DrawPass
     call LightGlows
     call FilmGrain
+    call DrawOverlay
     ret
 DrawFrame endp

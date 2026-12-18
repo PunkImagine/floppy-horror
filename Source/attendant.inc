@@ -1,0 +1,299 @@
+; The last attendant. A swimmer's cap, an empty whistle cord and a silhouette
+; with impossibly long forearms. All sections are real tapered meshes.
+.data
+headAngle real4 0.238
+headTurn real4 0.021
+heaveTime real4 0.039
+stepBob real4 3.3
+skinTone real4 26.0
+shadeSide real4 32.0
+.data?
+actorStart dd ?
+poseRock dd ?
+poseRise dd ?
+poseStep dd ?
+armReach dd ?
+poseAngle real4 ?
+.data
+align 16
+unitY real4 0.0,1.0,0.0,0.0
+.data?
+.code
+FaceMesh proc
+    ; jaw, crown, bruised sockets, wet open mouth
+    invoke Tube,0,-5,-19,0,-3,-9,4,10,12,T_BONE
+    invoke Tube,0,-3,-9,0,0,6,10,14,12,T_BONE
+    invoke Tube,0,0,6,0,1,13,14,12,12,T_FLESH
+    invoke Tube,0,1,13,0,1,17,12,0,12,T_STAIN
+    invoke Tube,0,2,7,0,1,16,15,12,16,T_RED
+    invoke Tube,0,1,16,0,1,21,12,1,16,T_STAIN
+    pipe 0,1,7,0,1,9,15,T_DARKRED,14
+    faceSide = -1
+    repeat 2
+        invoke Tube,faceSide*5,-7,4,faceSide*6,-13,4,7,5,9,T_INK
+        invoke Tube,faceSide*6,-13,4,faceSide*6,-14,4,5,0,9,T_INK
+        invoke Tube,faceSide*6,-13,4,faceSide*6,-15,4,1,0,6,T_LAMP
+        invoke Tube,faceSide*4,-12,1,faceSide*6,-12,-6,2,0,5,T_DARKRED
+        invoke Tube,faceSide*8,-11,2,faceSide*10,-10,-15,2,0,5,T_STAIN
+        invoke Tube,faceSide*12,-3,6,faceSide*13,-11,-13,2,1,4,T_INK
+        invoke Tube,faceSide*13,-11,-13,faceSide*16,-12,-38,1,0,4,T_INK
+        invoke Tube,faceSide*14,1,9,faceSide*17,-3,-23,2,0,4,T_INK
+        faceSide = 1
+    endm
+    invoke Tube,0,-13,-2,0,-14,-8,3,6,10,T_DARKRED
+    invoke Tube,0,-14,-8,0,-12,-21,6,2,10,T_DARKRED
+    invoke Tube,0,-15,-4,0,-16,-8,3,5,10,T_INK
+    invoke Tube,0,-16,-8,0,-13,-20,5,2,10,T_INK
+    tooth = -3
+    repeat 4
+        invoke Tube,tooth,-20,-6,tooth,-20,-9,1,0,4,T_BONE
+        tooth = tooth+2
+    endm
+    invoke Tube,-2,-15,-17,-3,-17,-30,1,0,4,T_STAIN
+    ret
+FaceMesh endp
+
+TiltHead proc uses ebx
+    mov ebx,numFaces
+    call FaceMesh
+    fld poseAngle
+    fsincos
+    fstp rotCos
+    fstp rotSin
+    movss xmm0,rotCos
+    movss xmm1,rotSin
+    movaps xmm2,xmm1
+    xorps xmm2,neg4
+    movlhps xmm2,xmm0
+    movlhps xmm0,xmm1
+    movaps basisA,xmm0
+    movaps basisC,xmm2
+    movaps xmm0,unitY
+    movaps basisB,xmm0
+    cvtsi2ss xmm0,poseRock
+    movss basisO,xmm0
+    loadi xmm0,-17
+    movss basisO[4],xmm0
+    mov eax,poseRise
+    add eax,195
+    cvtsi2ss xmm0,eax
+    movss basisO[8],xmm0
+    mov dword ptr basisO[12],0
+    invoke TransformBatch,ebx
+    ret
+TiltHead endp
+
+SwimmerSide proc uses ebx esi edi,side:sdword
+    local hipX:sdword,kneeX:sdword,kneeY:sdword,kneeZ:sdword,ankleY:sdword,ankleZ:sdword,toeY:sdword
+    local shoulderX:sdword,shoulderZ:sdword,elbowX:sdword,elbowY:sdword,elbowZ:sdword
+    local handX:sdword,handY:sdword,handZ:sdword,palmY:sdword,palmZ:sdword
+    local tipX:sdword,tipY:sdword,tipZ:sdword,knuckleX:sdword,knuckleY:sdword,knuckleZ:sdword
+    mov ebx,side
+    imul eax,ebx,10
+    mov hipX,eax
+    imul eax,ebx,14
+    mov kneeX,eax
+    mov eax,poseStep
+    imul eax,ebx
+    mov ankleY,eax
+    lea edx,[eax-17]
+    mov toeY,edx
+    sar eax,1
+    sub eax,11
+    mov kneeY,eax
+    mov eax,poseRise
+    add eax,49
+    mov kneeZ,eax
+    mov eax,ankleY
+    sar eax,1
+    add eax,5
+    cmp eax,6
+    jge footRaised
+    mov eax,6
+footRaised:
+    mov ankleZ,eax
+    invoke Tube,hipX,1,99,kneeX,kneeY,kneeZ,11,6,8,T_BLACK
+    invoke Tube,kneeX,kneeY,kneeZ,hipX,ankleY,ankleZ,7,3,8,T_FLESH
+    invoke Tube,hipX,ankleY,ankleZ,hipX,toeY,ankleZ,5,3,7,T_DARKRED
+    invoke Tube,hipX,toeY,ankleZ,hipX,toeY,1,4,1,6,T_INK
+    ; Step and arm swing oppose each other; the hands reach when in striking range.
+    imul eax,ebx,22
+    add eax,poseRock
+    mov shoulderX,eax
+    mov eax,poseRise
+    add eax,163
+    mov shoulderZ,eax
+    imul eax,ebx,38
+    add eax,poseRock
+    mov elbowX,eax
+    mov eax,ankleY
+    neg eax
+    sar eax,1
+    sub eax,armReach
+    mov elbowY,eax
+    mov eax,poseRise
+    add eax,118
+    mov edx,armReach
+    sar edx,1
+    add eax,edx
+    mov elbowZ,eax
+    imul eax,ebx,31
+    mov handX,eax
+    mov eax,ankleY
+    neg eax
+    sub eax,18
+    sub eax,armReach
+    sub eax,armReach
+    mov handY,eax
+    mov eax,armReach
+    lea eax,[eax*2+64]
+    add eax,poseRise
+    mov handZ,eax
+    invoke Tube,shoulderX,-4,shoulderZ,elbowX,elbowY,elbowZ,10,5,9,T_FLESH
+    invoke Tube,elbowX,elbowY,elbowZ,handX,handY,handZ,7,3,8,T_BONE
+    mov eax,handY
+    sub eax,7
+    mov palmY,eax
+    mov eax,handZ
+    sub eax,10
+    mov palmZ,eax
+    invoke Tube,handX,handY,handZ,handX,palmY,palmZ,4,6,7,T_FLESH
+    mov esi,-2
+    .repeat
+        mov eax,esi
+        imul eax,ebx
+        mov edx,handX
+        lea edx,[edx+eax*4]
+        mov knuckleX,edx
+        add edx,eax
+        mov tipX,edx
+        mov eax,palmY
+        sub eax,5
+        mov knuckleY,eax
+        sub eax,7
+        mov tipY,eax
+        mov edx,esi
+        imul edx,edx
+        mov eax,palmZ
+        sub eax,13
+        add eax,edx
+        mov knuckleZ,eax
+        sub eax,7
+        mov tipZ,eax
+        invoke Tube,handX,palmY,palmZ,knuckleX,knuckleY,knuckleZ,2,1,5,T_FLESH
+        invoke Tube,knuckleX,knuckleY,knuckleZ,tipX,tipY,tipZ,1,0,4,T_DARKRED
+        inc esi
+    .until sdword ptr esi > 2
+    ret
+SwimmerSide endp
+
+MakeBody proc uses ebx
+    local chestZ:sdword,neckZ:sdword,collarZ:sdword,waistZ:sdword
+    mov eax,poseRise
+    add eax,161
+    mov chestZ,eax
+    add eax,11
+    mov collarZ,eax
+    add eax,18
+    mov neckZ,eax
+    sub eax,67
+    mov waistZ,eax
+    invoke Tube,0,1,87,0,0,107,14,18,11,T_BLACK
+    invoke Tube,0,0,107,0,0,waistZ,18,13,11,T_DARKRED
+    invoke Tube,0,0,waistZ,poseRock,-4,chestZ,13,25,12,T_STAIN
+    invoke Tube,poseRock,-4,chestZ,poseRock,-8,collarZ,25,10,12,T_STAIN
+    invoke Tube,poseRock,-8,collarZ,poseRock,-16,neckZ,9,6,9,T_FLESH
+    ; Soggy rescue vest, torn stripes and a whistle on a cord.
+    pipe -15,-15,168,0,-28,138,1,T_INK,4
+    pipe 15,-15,168,0,-28,138,1,T_INK,4
+    pipe 0,-28,138,1,-29,131,2,T_GOLD,5
+    pipe -10,-22,146,10,-22,146,2,T_GAUZE,5
+    pipe 0,-22,138,0,-27,154,2,T_GAUZE,5
+    invoke SwimmerSide,-1
+    invoke SwimmerSide,1
+    call TiltHead
+    ret
+MakeBody endp
+
+DrawAttendant proc uses ebx esi edi
+    .if !hunterState && gameState != TITLE_SCREEN
+        ret
+    .endif
+    .if gameState != TITLE_SCREEN && hunterDistance > 2510
+        ret
+    .endif
+    mov eax,numFaces
+    mov actorStart,eax
+    fild tick
+    fmul heaveTime
+    fsin
+    fmul stepBob
+    fistp poseRise
+    fld hunterPhase
+    fsincos
+    fmul stepBob
+    fistp poseRock
+    mov ebx,24
+    cvtsi2ss xmm0,ebx
+    movss poseAngle,xmm0
+    fmul poseAngle
+    fistp poseStep
+    fild tick
+    fmul headTurn
+    fsin
+    fmul headAngle
+    fadd headAngle
+    fstp poseAngle
+    mov armReach,0
+    .if hunterDistance < 304
+        mov eax,304
+        sub eax,hunterDistance
+        shr eax,3
+        mov armReach,eax
+    .endif
+    call MakeBody
+    .if gameState == TITLE_SCREEN
+        loadi xmm0,-124
+        movss basisO,xmm0
+        loadi xmm0,1378
+        movss basisO[4],xmm0
+        loadi xmm0,-26
+        movss basisO[8],xmm0
+        mov rotSin,0be800000h
+        mov rotCos,3f77def6h
+    .else
+        movaps xmm0,hunter
+        movaps basisO,xmm0
+        mov eax,dword ptr hunterDir
+        mov rotSin,eax
+        mov eax,dword ptr hunterDir[4]
+        xor eax,80000000h
+        mov rotCos,eax
+    .endif
+    call SetBasis
+    invoke TransformBatch,actorStart
+    mov ebx,actorStart
+    .while ebx < numFaces
+        mov esi,ebx
+        shl esi,7
+        add esi,offset faces
+        movss xmm0,real4 ptr [esi+F_N]
+        mulss xmm0,shadeSide
+        movss xmm1,real4 ptr [esi+F_N+8]
+        mulss xmm1,skinTone
+        addss xmm0,xmm1
+        cvtss2si eax,xmm0
+        add eax,62
+        .if gameState == TITLE_SCREEN
+            sar eax,1
+        .endif
+        imul eax,10101h
+        add eax,3060ah
+        .if dword ptr [esi+F_M] == T_LAMP
+            mov eax,0e7e7e7h
+        .endif
+        mov [esi+F_COLOR],eax
+        inc ebx
+    .endw
+    ret
+DrawAttendant endp

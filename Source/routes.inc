@@ -4,6 +4,13 @@
 stepInput macro holdTicks,buttons,horizontal:=<0>,vertical:=<0>,capture:=<0>
     dd holdTicks,buttons,horizontal,vertical,capture
 endm
+titleName db "title.bmp",0
+planName db "plan.bmp",0
+scareName db "scare.bmp",0
+chaseName db "chase.bmp",0
+caughtName db "caught.bmp",0
+lostName db "lost.bmp",0
+resetName db "reset.bmp",0
 standName db "stand.bmp",0
 walkName db "walk.bmp",0
 closeName db "close.bmp",0
@@ -37,6 +44,17 @@ walkHall macro
     stepInput 78,1,0,43,closeName
     stepInput 178,1
 endm
+lossRoute label dword
+    stepInput 58,0,0,0,titleName
+    stepInput 1,ENTER_KEY
+    walkHall
+    stepInput 5,MAP_KEY,-668,0,planName
+    stepInput 179,1
+    stepInput 1,0,668,0,scareName
+    stepInput 1200,0,0,0,chaseName
+    stepInput 600,0,0,0,lostName
+    stepInput 2,RESTART_KEY,0,0,resetName
+    dd 0
 westRoute label dword
     walkHall
     stepInput 170,1,-668,0,doorName
@@ -85,6 +103,9 @@ SelectRoute proc
     mov eax,offset shortRoute
     .if mode == 'h' || mode == 's'
         mov eax,offset hallRoute
+    .elseif mode == 'l'
+        mov eax,offset lossRoute
+        mov sampleOnly,1
     .elseif mode == 'w'
         mov eax,offset westRoute
         mov sampleOnly,1
@@ -143,6 +164,8 @@ TraceEntry proc
     mov traceRow[20],eax
     mov eax,numPolys
     mov traceRow[24],eax
+    mov eax,gameState
+    mov traceRow[28],eax
     invoke OutputBytes,traceFile,offset traceRow,32
     ret
 TraceEntry endp

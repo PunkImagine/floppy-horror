@@ -156,4 +156,72 @@ T_MARKS equ 33
 T_POSTER equ 34
 T_CLOCK equ 35
 T_STEPS equ 36
-T_OTHER equ 37
+T_VALVE equ 37
+T_OTHER equ 38
+
+; Play states and common inputs
+TITLE_SCREEN equ 0
+IN_BATHS equ 1
+CAUGHT equ 2
+DROWNED equ 3
+ESCAPED equ 4
+USE_KEY equ 16
+RUN_KEY equ 32
+ENTER_KEY equ 64
+RESTART_KEY equ 128
+MAP_KEY equ 256
+QUIET_KEY equ 512
+VALVE_TIME equ 126
+.data
+valveX dd -1780,2256,0,0
+valveY dd 2966,1726,4696,-170
+sprintRate real4 5.85
+quietRate real4 1.80
+.data?
+gameState dd ?
+sceneTicks dd ?
+playTicks dd ?
+valveMask dd ?
+valveCount dd ?
+nearValve sdword ?
+operating sdword ?
+crank dd ?
+stamina dd ?
+runLock dd ?
+sprinting dd ?
+quiet dd ?
+hintTicks dd ?
+cue dd ?
+blackout dd ?
+previousKeys dd ?
+pressed dd ?
+newRecord dd ?
+actualSpeed real4 ?
+stepRate real4 ?
+eyeShift real4 ?
+align 16
+hunter real4 4 dup(?)
+hunterDir real4 4 dup(?)
+hunterGoal real4 4 dup(?)
+hunterAge dd ?
+hunterSeen dd ?
+hunterHeard dd ?
+hunterDistance dd ?
+hunterSpeed real4 ?
+hunterPhase real4 ?
+hunterState dd ?
+hunterAlert dd ?
+hunterTouch dd ?
+hunterPath dd ?
+hunterNext dd ?
+huntEvents dd ?
+huntSteps dd ?
+huntFailures dd ?
+patrolID dd ?
+agitation dd ?
+attackHeat dd ?
+deathSide dd ?
+valveNoise dd ?
+winCount dd ?
+lostCount dd ?
+restartCount dd ?
