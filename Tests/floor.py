@@ -106,7 +106,9 @@ def inspect(work):
             nodes, targets = navigation((work/"grid.bin").read_bytes(), spans)
             print(f"{nodes} verbundene Wegpunkte im Bad für {targets} Zielzellen")
 
-    offices = [((-1530,2150),(588,4150),(1250,4150),(1912,4150),(-1610,4250))]
+    offices = [((-1530,2150),(588,4150),(1250,4150),(1912,4150),(-1610,4250)),
+               ((-1610,794),(-1775,4050),(1703,450),(180,4050),(-392,2952),
+                (-1158,4345),(725,2390),(-1842,3042))]
     for k,(b,g) in enumerate(levels((work/"floors.bin").read_bytes())[1:]):
         for radius in (24,18):
             spans=flood(b,radius,(0,160))

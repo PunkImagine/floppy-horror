@@ -1,6 +1,7 @@
 ; The evacuation plan is drawn from the actual blocking geometry.
 .data
 mapScale real4 13.0
+planInks dd 0e15c42h,0ffc06eh,64d6cdh,0d89cdbh,0f0efbdh,0a4b361h,0fea68bh
 planLabel db "LAGEPLAN",0
 youLabel db "DEIN STANDORT",0
 keyA db "UMKLEIDE",0
@@ -67,14 +68,22 @@ EvacuationPlan proc uses ebx esi edi
             cvtsi2ss xmm0,dword ptr [esi]
             cvtsi2ss xmm1,dword ptr [esi+4]
             call OnPlan
-            mov ecx,accent
-            .if !ebx
-                mov ecx,vermilion
-            .elseif ebx == 4
-                mov ecx,ice
-            .endif
+            mov ecx,[esi+12]
+            mov ecx,planInks[ecx*4]
             invoke DiskFill,eax,edx,6,ecx
-            add esi,12
+            add esi,16
+            inc ebx
+        .endw
+        mov esi,refuges
+        xor ebx,ebx
+        .while ebx < hideCount
+            cvtsi2ss xmm0,dword ptr [esi]
+            cvtsi2ss xmm1,dword ptr [esi+4]
+            call OnPlan
+            sub eax,3
+            sub edx,3
+            invoke RectFill,eax,edx,7,7,ice
+            add esi,8
             inc ebx
         .endw
         jmp drawPin
@@ -123,12 +132,20 @@ drawPin:
     invoke PrintText,offset planLabel,574,77,3,4,7,cream
     invoke RectFill,574,125,232,2,muted
     .if area
-        invoke DiskFill,585,160,6,vermilion
-        invoke DiskFill,585,196,6,accent
-        invoke DiskFill,585,232,6,ice
-        invoke PrintText,offset trayKey,613,155,2,2,4,cream
-        invoke PrintText,offset boxKey,613,191,2,2,4,cream
-        invoke PrintText,offset gateKey,613,227,2,2,4,cream
+        mov esi,legendWords
+        xor ebx,ebx
+        mov edi,141
+        .while ebx < legendSize
+            invoke DiskFill,585,edi,6,planInks[ebx*4]
+            lea eax,[edi-5]
+            invoke PrintText,dword ptr [esi+ebx*4],610,eax,2,2,3,cream
+            add edi,25
+            inc ebx
+        .endw
+        .if hideCount
+            invoke RectFill,581,326,8,8,ice
+            invoke PrintText,offset coverLabel,613,326,1,1,4,ice
+        .endif
         invoke PrintText,offset readKey,574,351,1,1,4,muted
         jmp legend
     .endif

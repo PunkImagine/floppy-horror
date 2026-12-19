@@ -11,6 +11,21 @@ issueName db "issue.bmp",0
 tokenName db "token.bmp",0
 serviceName db "service.bmp",0
 clawName db "claw.bmp",0
+relayMapName db "relay-map.bmp",0
+relayName db "relay.bmp",0
+chartRoomName db "chart-room.bmp",0
+chartName db "chart.bmp",0
+switchName db "switchboard.bmp",0
+trapName db "trap.bmp",0
+bridgeName db "bridge.bmp",0
+westBellName db "west-bell.bmp",0
+windName db "wind.bmp",0
+eastBellName db "east-bell.bmp",0
+listenName db "listen.bmp",0
+northBellName db "north-bell.bmp",0
+listenerName db "listener.bmp",0
+operatorName db "operator.bmp",0
+lobbyReturnName db "bath-hatch.bmp",0
 align 4
 serviceRoute label dword
     stepInput 1,16,0,0,officeName
@@ -46,6 +61,62 @@ serviceRoute label dword
     stepInput 337,1,-669
     stepInput 60,1,669,0,serviceName
     stepInput 1,0
+    stepInput 1,16,0,0,operatorName
+    stepInput 1,256,0,0,relayMapName
+    stepInput 111,1,0,0,relayName
+    stepInput 441,1,-668,0,chartRoomName
+    stepInput 62,1,667,0,chartName
+    stepInput 1,0,1
+    stepInput 1,16,0,0,switchName
+    stepInput 54,1,1104
+    stepInput 249,1,-440
+    stepInput 219,1,-665
+    stepInput 280,1,-645
+    stepInput 256,1,647,0,trapName
+    stepInput 251,1,82,0,bridgeName
+    stepInput 105,1,-532
+    stepInput 148,1,449,0,westBellName
+    stepInput 1,0
+    stepInput 1,1024,0,0,windName
+    stepInput 1,2048
+    stepInput 68,1,-1337
+    stepInput 275,1,-668
+    stepInput 455,1,-1
+    stepInput 253,1,264
+    stepInput 234,1,406
+    stepInput 103,1,-488
+    stepInput 269,1,487
+    stepInput 335,1,668
+    stepInput 140,1,-667
+    stepInput 259,1,-669
+    stepInput 86,1,670
+    stepInput 1,0,-2
+    stepInput 1,1024,0,0,eastBellName
+    stepInput 86,1,-1337
+    stepInput 261,1,-668
+    stepInput 158,1,668
+    stepInput 446,513
+    stepInput 121,513,-47
+    stepInput 1,4096
+    stepInput 80,0,0,0,listenName
+    stepInput 1,4096
+    stepInput 23,1,924
+    stepInput 220,1,-221
+    stepInput 32,1,-473
+    stepInput 153,1,-183
+    stepInput 196,1,-165
+    stepInput 329,1,-497
+    stepInput 99,1,664
+    stepInput 1,0,-2
+    stepInput 1,1024,0,0,northBellName
+    stepInput 1,2048,1148,0,listenerName
+    stepInput 57,1,189
+    stepInput 441,1,626
+    stepInput 219,1,-621
+    stepInput 369,1,26
+    stepInput 311,1,-699
+    stepInput 387,1,-668,0,lobbyReturnName
+    stepInput 1,0,-1
     stepInput 73,16,0,0,escapeName
     stepInput 1,128,0,0,resetName
     dd 0

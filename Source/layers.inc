@@ -1,6 +1,5 @@
 ; Prepare all pressure zones once so a door never waits for a new light bake.
 ; A cache contains only the occupied prefixes of the construction buffers.
-LEVELS equ 2
 CACHE_SIZE equ 128*1024*1024
 .data?
 snapshots dd LEVELS dup(?)
@@ -45,7 +44,7 @@ LoadLevel proc uses esi edi,idx:dword
     restorePart faces,numStatic,F_SIZE
     restorePart boxes,numBoxes,B_SIZE
     restorePart lamps,numLights,L_SIZE
-    restorePart lightAtlas,endLux,1*4
+    restorePart lightAtlas,endLux,4
     shl endLux,2
     mov edi,offset grid
     mov ecx,CELLS/4
@@ -65,6 +64,8 @@ BuildLevels proc uses esi edi ebx
             call MakeBaths
         .elseif ebx == 1
             call MakeArchive
+        .elseif ebx == 2
+            call MakeReceiver
         .endif
 ifdef ROUTE_LAB
         mov eax,numFaces

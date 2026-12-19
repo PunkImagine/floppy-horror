@@ -169,3 +169,52 @@ def claim():
         r.strike(at+.009,147,STEEL,.14*.68**j,.41,-.09,.64)
     r.hall([7.5,10.8,3.5],[1.5,3.4,1.6],[5.3,1.7,1.2])
     return r.finish()
+
+
+def ringer():
+    # A pulse dial unwinds, line voltage sags and a distant caller
+    # coughs water into a carbon microphone. The relay repeats the call.
+    r=Room(6.08,317)
+    t=r.t
+    for j in range(13):
+        at=.042+j*.068-.00154*j*j
+        r.strike(at,433+j*6,BRASS,.31,.114,-.106,1.43)
+        r.strike(at+.009,149,STEEL,.26,.085,.023,.8)
+    r.strike(.75,176,STEEL,.73,1.52,-.08,.78)
+    r.strike(.816,620,GLASS,.24,.89,.018,.5)
+    line=Room(6.08,734)
+    line.mix+=.061*np.sin(t*2*pi*99.54+np.cos(t*2*pi*4.9))
+    line.mix+=.081*line.air(t,550,8764)
+    for j in range(35):
+        at=r.rng.uniform(.94,4.87)
+        line.mix+=line.air(t,1700,6330)*smooth(t,at,.0007,at+.013,.009)*r.rng.uniform(.06,.38)
+    # A broken, nearly whispered "hier" ending in a rising whistle.
+    line.mix+=line.air(t,1160,9460)*smooth(t,1.12,.15,1.63,.19)*.36
+    line.put(1.34,.73*line.vocal(1.06,[163,206,191,148,174],[I,I,I,E,A,N],.64,1.65)
+             *smooth(seconds(1.06),0,.072,1.06,.21))
+    for j,(at,duration) in enumerate([(2.56,.375),(3.04,.581)]):
+        breath=seconds(duration)
+        throat=line.vocal(duration,[102,217,129,76],[A,A,O,U],.57,2.1)
+        flow=line.air(breath,703,7752)
+        line.put(at,(throat*.67+flow*.67)*smooth(breath,0,.019,duration,.176))
+        for _ in range(22):
+            off=r.rng.uniform(.046,duration)
+            shape=seconds(.046)
+            line.put(at+off,np.sin(2*pi*r.rng.uniform(320,1250)*shape*(1+11*shape))
+                     *.28*np.exp(-119*shape))
+    broken=1-.96*smooth(t,1.97,.012,2.022,.028)-.93*smooth(t,3.126,.007,3.216,.025)
+    line.mix=np.tanh(line.mix*2.9)*broken
+    line.mix=band(line.mix,249,3543)*.51+band(line.mix,1160,1510)*.35
+    r.mix+=line.mix*smooth(t,.818,.013,5.08,.009)
+    for j in range(3):
+        at=3.671+j*.44
+        v=seconds(.387)
+        relay=260+103*j
+        phase=relay*v+4.4*np.sin(v*17)*v
+        b=np.sin(2*pi*phase)+.42*np.sin(4*pi*phase)+.15*np.sin(6*pi*phase)
+        r.put(at,.221*b*smooth(v,0,.031,.387,.132))
+        r.strike(at,363,STEEL,.18,.23,-.27,.64)
+    r.strike(5.064,86,STEEL,.77,.91,-.044,.48)
+    r.strike(5.111,621,GLASS,.23,.49,.018,.96)
+    r.hall([6.7,14.4,4.2],[1.7,5.6,1.7],[3.6,7.9,1.9],.74,.32)
+    return r.finish()

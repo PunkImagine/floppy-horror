@@ -13,11 +13,32 @@ safeVisits dd ?
 witnessed dd ?
 .code
 
-FindCover proc uses ebx
+FindCover proc uses ebx esi
     mov coverDoor,0
     cvtss2si edx,player
     cvtss2si ecx,player[4]
     xor ebx,ebx
+    .if area
+        mov esi,refuges
+        .while ebx < hideCount
+            mov eax,edx
+            sub eax,[esi]
+            imul eax,eax
+            push edx
+            mov edx,ecx
+            sub edx,[esi+4]
+            imul edx,edx
+            add eax,edx
+            pop edx
+            inc ebx
+            .if eax < 11236
+                mov coverDoor,ebx
+                ret
+            .endif
+            add esi,8
+        .endw
+        ret
+    .endif
     .repeat
         mov eax,edx
         sub eax,hatchX[ebx*4]
@@ -83,11 +104,21 @@ Shelter endp
 CoverCamera proc
     mov ecx,hiddenIn
     dec ecx
+    .if area
+        mov edx,refuges
+        cvtsi2ss xmm0,dword ptr [edx+ecx*8]
+        cvtsi2ss xmm1,dword ptr [edx+ecx*8+4]
+        movss player,xmm0
+        movss player[4],xmm1
+        mov eax,dword ptr hatchYaw
+        jmp sheltered
+    .endif
     cvtsi2ss xmm0,eyeHatchX[ecx*4]
     movss player,xmm0
     cvtsi2ss xmm0,eyeHatchY[ecx*4]
     movss player[4],xmm0
     mov eax,dword ptr hatchYaw[ecx*4]
+sheltered:
     mov yaw,eax
     mov pitch,0
     mov bob,0

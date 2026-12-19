@@ -53,6 +53,7 @@ def test(seed,delay,init):
         r.for_ticks(init)
         r.baths()
         r.archive(seed%2==0)
+        r.relay()
         check(r.s.state==4 and not r.s.faults,"Keine Flucht in der Vorprobe")
         return r.s.time
 

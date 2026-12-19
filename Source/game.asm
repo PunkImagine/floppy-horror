@@ -31,7 +31,7 @@ segmentMark Image
 include type.inc
 include album.inc
 include decals.inc
-ArchiveType proto
+include boards.inc
 include texture.inc
 include camera.inc
 include project.inc
@@ -46,6 +46,8 @@ include tubes.inc
 include bake.inc
 include baths.inc
 include archive.inc
+include plant.inc
+include receiver.inc
 include motion.inc
 
 segmentMark Sound

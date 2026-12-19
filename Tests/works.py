@@ -83,6 +83,11 @@ def inspect(work):
           "Dunkelkammer, Fach oder Dienstgang fehlt")
     check(any(not z[4] and z[3]==0 for z in office) and any(z[4]==1 for z in office),
           "Rotlichtprobe fehlt")
+    relay=[z for z in zones if z[0]==2]
+    check(list(dict.fromkeys(z[2] for z in relay))==[0,1,3,7,15] and relay[-1][8]==31,
+          "Unvollständige Schaltfolge der Rufanlage")
+    check(any(m[8] and m[10] and m[11] for m,z in zip(motion,zones) if z[0]==2),
+          "Sucher folgt keinem Geräusch")
     check(zones[-2][6]==(1<<len(sheets))-1 and zones[-2][10]==(1<<len(tracks))-1,
           "Unvollständige Quellen im Spiel")
     print(f"{len(sheets)} Abzüge pixelgenau, {len(tracks)} vollständige Klangfolgen mit korrekter Prüfsumme")

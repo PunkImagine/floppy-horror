@@ -78,3 +78,7 @@
 - `Content/negative.py` – die Zeichnung des zurückgebliebenen Badegasts.
 - `Content/resonance.py` – Erregung, Resonanzen und Reflexionen für die räumlichen Geräusche.
 - `Tests/works.py` – pixelgenauer Bildvergleich und Prüfsumme über alle decodierten Tonwerte.
+- `boards.inc` – Schilderseiten mit acht Zeilen je Etage.
+- `plant.inc` – Außenwände, Trennwände, Türen, Spinde und Leuchtkästen der Technikräume.
+- `receiver.inc` – Hörner, Schaltpult, Schalldämpfer, Brücke und Patrouille.
+- `Content/switchboard.py` – Zeichnung des Hörrohrs und der Schaltfolge.

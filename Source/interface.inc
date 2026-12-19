@@ -10,6 +10,8 @@ lostLine db "ER HAT DEINE SCHRITTE GEH",92,"RT.",0
 lostAdvice db "SCHLEICHE MIT STRG. BRICH DEN SICHTKONTAKT.",0
 victoryLine db "DER DRUCK IST WEG. DIE T",93,"R GIBT NACH.",0
 afterLine db "DRINNEN PFEIFT JEMAND ZUM ANSCHWIMMEN.",0
+metalEars db "ER H",92,"RT DURCH DIE WAND.",0
+tipEars db "LICHT AUS. MIT STRG SCHLEICHEN, MIT DER PFEIFE WEGLOCKEN.",0
 labelValves db "VENTILE",0
 valveLetters db "A",0,"B",0,"C",0
 textUse db "E HALTEN   /   VENTIL ",65," ",92,"FFNEN",0
@@ -139,6 +141,9 @@ EndCard proc
         .elseif lossReason == 2
             invoke PrintText,offset footFall,62,286,2,2,3,cream
             invoke PrintText,offset tipRun,62,321,1,2,3,muted
+        .elseif lossReason == 4
+            invoke PrintText,offset metalEars,62,285,2,2,3,cream
+            invoke PrintText,offset tipEars,62,321,1,2,3,muted
         .elseif lossReason == 3
             invoke PrintText,offset beacon,62,286,2,2,3,cream
             invoke PrintText,offset tipDark,62,321,1,2,3,muted

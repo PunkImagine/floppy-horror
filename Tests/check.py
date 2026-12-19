@@ -159,6 +159,8 @@ def verify_run(work, flag):
         names += ["basin","tower","bay"]
     if flag in {"-finish","-journey"}:
         names += "office desk office-map red wash tray negative mail issue token claw service".split()
+        names += "relay-map relay chart-room chart switchboard trap bridge west-bell wind east-bell".split()
+        names += "listen north-bell listener operator bath-hatch".split()
         names += ["visitor","hand","throat"]
         names += ["title","exit","won","reset"]+[f"{s}-{v}" for v in "abc" for s in ("valve","spin","open")]
     if flag=="-loss":
@@ -188,7 +190,8 @@ def verify_run(work, flag):
     events = list(struct.iter_unpack("<16I", (work/"events.bin").read_bytes()))
     check(len(events)==path[-1][0], "Unvollständige Ereignisfolge")
     if flag in ("-finish","-ambush","-kiting"):
-        check_cover(path,events,flag)
+        zone = list(endurance.ZONE.iter_unpack((work/"zones.bin").read_bytes()))
+        check_cover(path,[e for i,e in enumerate(events) if not zone[i][0]],flag)
         must_fail(lambda bad: check_cover(path,bad,flag),[events[0]]*len(events))
     if flag in ("-finish","-journey"):
         works.inspect(work)

@@ -1,0 +1,38 @@
+.data
+nightBoards db "FUNDB",93,"RO",0,"DUNKELKAMMER",0,"AUSGABE",0,"DIENSTGANG",0
+            db "FACH  07",0,"FACH  17",0,"FACH  71",0,"NOCH  1  IM BAD",0
+signalBoards db "RUFANLAGE",0,"SCHALTFOLGE",0,"HORN WEST",0,"HORN OST",0
+             db "HORN NORD",0,"BEWEGUNGSBAD",0,"< WEST",0,"OST >",0
+.code
+
+MakeBoards proc uses esi ebx edi
+    local pageID:dword
+    mov pageID,T_DIRECTORY
+    mov esi,offset nightBoards
+nextPage:
+    invoke PagePaper,pageID
+    invoke RectFill,0,0,256,256,0e2225h
+    xor ebx,ebx
+    .repeat
+        lea eax,[ebx+1]
+        invoke RectFill,0,eax,224,29,854331h
+        lea eax,[ebx+2]
+        invoke RectFill,1,eax,222,27,281e1bh
+        lea eax,[ebx+4]
+        invoke RectFill,4,eax,4,23,0cd482eh
+        xor edi,edi
+        .while byte ptr [esi+edi]
+            inc edi
+        .endw
+        imul eax,edi,-7
+        add eax,113
+        lea edx,[ebx+8]
+        invoke PrintText,esi,eax,edx,2,2,4,0f9de9fh
+        lea esi,[esi+edi+1]
+        add ebx,32
+    .until ebx >= 256
+    inc pageID
+    cmp pageID,T_OTHER
+    jb nextPage
+    ret
+MakeBoards endp

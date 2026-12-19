@@ -6,6 +6,7 @@ guardStart real4 -219.0,2738.0,0.0,0.0
 watching real4 0.0,-1.0,0.0,0.0
 patrolX dd -677,-672,0,649,655,80,687,0,-684
 patrolY dd 2718,1068,1068,1068,2777,2910,3650,4449,3222
+listenerRate real4 3.27
 patrolRate real4 2.15
 huntRate real4 3.79
 rageStep real4 0.18
@@ -62,10 +63,17 @@ DistanceToPlayer endp
 
 PatrolGoal proc
     mov ecx,patrolID
+    .if area == 2
+        movq xmm0,qword ptr receiverPatrol[ecx*8]
+        cvtdq2ps xmm0,xmm0
+        movq qword ptr hunterGoal,xmm0
+        jmp picked
+    .endif
     cvtsi2ss xmm0,patrolX[ecx*4]
     cvtsi2ss xmm1,patrolY[ecx*4]
     unpcklps xmm0,xmm1
     movq qword ptr hunterGoal,xmm0
+picked:
     inc patrolID
     .if patrolID >= 9
         mov patrolID,0
@@ -121,6 +129,24 @@ SensePlayer proc
     .endif
     .if torch
         mov vision,1940
+    .endif
+    .if area == 2
+        ; The listener has metal diaphragms for eyes. It can only grab
+        ; at arm's length. The lamp switch clicks, and the ballast hums.
+        mov vision,103
+        .if sprinting
+            mov hearing,2980
+        .elseif isWalking && !quiet
+            mov hearing,927
+        .elseif quiet
+            mov hearing,96
+        .endif
+        .if torch && hearing < 1155
+            mov hearing,1155
+        .endif
+        .if pressed & TORCH_KEY
+            mov hearing,1702
+        .endif
     .endif
     .if hiddenIn && coverSeen
         mov hearing,8000
@@ -186,6 +212,13 @@ MoveHunter proc
         cvtsi2ss xmm1,chaseTime
         mulss xmm1,closingRate
         addss xmm0,xmm1
+    .endif
+    .if area == 2 && hunterState == 2
+        movss xmm0,listenerRate
+        .if sprinting && hunterHeard
+            movss xmm0,sprintRate
+            subss xmm0,rageStep
+        .endif
     .endif
     movss hunterSpeed,xmm0
     movaps xmm0,hunter
@@ -327,6 +360,8 @@ dangerBound:
             mov lossReason,0
             .if hiddenIn && coverSeen
                 mov lossReason,1
+            .elseif area == 2
+                mov lossReason,4
             .elseif sprinting || chaseTime >= 245
                 mov lossReason,2
             .elseif torch

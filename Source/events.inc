@@ -159,6 +159,21 @@ StorySounds proc
             call Whistle
             mov whistleSound,0
         .endif
+        .if hornTone
+            .if hornTone == 4
+                invoke Strike,127,81,7506,11,1012,28,PULSE,0
+                invoke Strike,181,64,6821,-11,630,31,SCRAPE,103
+            .else
+                imul eax,hornTone,103
+                add eax,157
+                invoke Strike,eax,eax,13862,0,1968,42,SINE,0
+                imul eax,hornTone,206
+                add eax,314
+                invoke Strike,eax,eax,6568,4,1254,149,SINE,0
+                invoke Strike,131,84,9250,-17,652,17,SCRAPE,103
+            .endif
+            mov hornTone,0
+        .endif
         call ValveSounds
         call GuardSounds
     .else

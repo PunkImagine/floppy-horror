@@ -12,8 +12,8 @@ import numpy as np
 from codec import encode_print,decode_print,encode_sound,decode_sound,self_test
 from printshop import ROOT,OUT
 
-PRINTS=("negative",)
-SOUNDS=("claim",)
+PRINTS=("negative","switchboard")
+SOUNDS=("claim","ringer")
 
 
 def write_wave(dest,data,rate=24000):

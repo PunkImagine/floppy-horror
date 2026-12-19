@@ -54,9 +54,33 @@ FaceMesh proc
     ret
 FaceMesh endp
 
+; A voice coil replaces the face. The two outboard cones point
+; forward. The brass yoke moves with the head, not with the torso.
+ListenerMask proc
+    invoke Tube,0,1,-17,0,1,16,13,16,14,T_INK
+    invoke Tube,0,1,16,0,1,22,16,7,14,T_PIPE
+    invoke Tube,0,-9,-11,0,-27,-14,6,14,16,T_RED
+    invoke Tube,0,-27,-14,0,-28,-14,14,10,16,T_GOLD
+    invoke Tube,0,-28,-14,0,-29,-14,10,0,16,T_INK
+    invoke Tube,0,-28,-14,0,-31,-14,3,1,11,T_EMBER
+    for side,<-1,1>
+        invoke Tube,side*11,-2,7,side*17,-12,8,7,12,13,T_PIPE
+        invoke Tube,side*17,-12,8,side*18,-16,8,12,13,13,T_GOLD
+        invoke Tube,side*18,-16,8,side*18,-17,8,13,0,13,T_GRATE
+        invoke Tube,side*18,-17,8,side*18,-18,8,5,0,8,T_INK
+        pipe side*13,1,-4,side*16,-3,-28,2,T_GOLD,6
+        pipe side*16,-3,-28,side*8,-16,-36,1,T_PIPE,5
+    endm
+    ret
+ListenerMask endp
+
 TiltHead proc uses ebx
     mov ebx,numFaces
-    call FaceMesh
+    .if area == 2
+        call ListenerMask
+    .else
+        call FaceMesh
+    .endif
     fld poseAngle
     fsincos
     fstp rotCos
@@ -233,12 +257,33 @@ MakeBody proc uses ebx
     invoke Tube,0,0,waistZ,poseRock,-4,chestZ,13,25,12,T_STAIN
     invoke Tube,poseRock,-4,chestZ,poseRock,-8,collarZ,25,10,12,T_STAIN
     invoke Tube,poseRock,-8,collarZ,poseRock,-16,neckZ,9,6,9,T_FLESH
+    .if area == 2
+        ; Tarred receiver leads pass through the ribs and wind together
+        ; in the buckle. The overhead cable broke at the operator's back.
+        invoke Tube,0,0,99,poseRock,-4,chestZ,17,26,10,T_GRATE
+        invoke Tube,poseRock,-4,chestZ,poseRock,-8,collarZ,26,12,10,T_GRATE
+        pipe -19,-18,163,17,-22,134,3,T_ENAMEL
+        pipe 18,-18,160,-16,-23,137,2,T_RUST
+        pipe -9,-21,150,8,-27,90,3,T_BLACK
+        pipe 8,-27,90,26,-18,68,2,T_PIPE
+        pipe 26,-18,68,31,9,119,1,T_GOLD
+        pipe 13,-21,147,-5,-28,103,1,T_RED
+        invoke Tube,0,-27,133,0,-31,131,12,9,12,T_GOLD
+        invoke Tube,0,-31,131,0,-32,131,9,0,12,T_INK
+        invoke Tube,0,-33,130,0,-34,130,4,0,8,T_EMBER
+        pipe 6,14,147,19,21,202,4,T_BLACK
+        pipe 19,21,202,10,14,237,3,T_RUST
+        pipe 10,14,237,-21,12,244,2,T_INK
+        pipe -21,12,244,-34,1,218,2,T_GOLD
+        pipe -34,1,218,-32,-6,205,1,T_RUST,5
+    .else
     ; Soggy rescue vest, torn stripes and a whistle on a cord.
     pipe -15,-15,168,0,-28,138,1,T_INK,4
     pipe 15,-15,168,0,-28,138,1,T_INK,4
     pipe 0,-28,138,1,-29,131,2,T_GOLD,5
     pipe -10,-22,146,10,-22,146,2,T_GAUZE,5
     pipe 0,-22,138,0,-27,154,2,T_GAUZE,5
+    .endif
     invoke SwimmerSide,-1
     invoke SwimmerSide,1
     call TiltHead

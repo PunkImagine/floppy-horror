@@ -158,9 +158,10 @@ T_CLOCK equ 35
 T_STEPS equ 36
 T_VALVE equ 37
 T_PRINT equ 38
-PRINT_COUNT equ 1
+PRINT_COUNT equ 2
+LEVELS equ 3
 T_DIRECTORY equ T_PRINT+PRINT_COUNT
-T_OTHER equ T_DIRECTORY+1
+T_OTHER equ T_DIRECTORY+LEVELS-1
 PLATE_W equ 384
 PLATE_H equ 256
 PLATE_SIZE equ PLATE_W*PLATE_H
@@ -198,6 +199,11 @@ mistakes dd ?
 visited dd ?
 artSeen dd ?
 zoneBits dd ?
+refuges dd ?
+hideCount dd ?
+legendWords dd ?
+legendSize dd ?
+hornTone dd ?
 running dd ?
 choice dd ?
 helpPage dd ?

@@ -61,3 +61,9 @@
 - Die erzeugte Datei heißt `trackdata.inc`. Der vorige Name verdeckte `tracks.inc` und löste eine Doppeldeklaration `A2005` aus. Bei den Fachschildern wird der variable Zeilenversatz nach der konstanten Texturkoordinate gesetzt, da `MASM` die Differenz im Makro mit `A2032` ablehnte.
 - Die Probe des Bildprüfers 184759-989974 meldete den lesbaren Lageplan als leer. Sie betrachtete nur Blau. Jetzt muss in mindestens einem der drei Farbkanäle echte Bildvariation vorhanden sein, eine leere Aufnahme scheitert weiterhin. Der überlange Bedienhinweis kam vom vorzeichenbehafteten Stationswert −1 und ist behoben. Die Warnlampe sitzt über der Beschriftung.
 - Die erste Handrechnung zur Tonprüfsumme verwechselte beim Rotieren den Übertrag. Die drei Werte −2, 3 und 7 ergeben mit fünf Stellen Linksrotation und XOR `FFFFFB98`. Die Gegenprobe ändert einen Tonwert, die Bildprobe einen Farbkanal eines Pixels.
+
+## Auftrag 1B · E3
+
+- Der Sucher hinter der Rufanlage folgt Schall und dem Summen der Lampe. Nur in Armlänge prüft er den direkten Kontakt. Die Rufhörner tragen jeden Pfiff, das Betäuben bleibt an die ursprüngliche Erholungszeit gebunden.
+- Die Rufreihenfolge steht auch auf dem gezeichneten Schaltplan. Farbe, Wort und Nummer bleiben unterscheidbar. Falsche Pfiffe verbauen die Lösung nicht.
+- Das Messprotokoll der normalen Fensterfassung enthält jetzt Abschnitt, Aufgabe und ausgelösten Inhalt. Für E1 gilt das alte Format in dessen separatem Neubau.

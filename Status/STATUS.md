@@ -1,9 +1,9 @@
 # Floppy Horror · Auftrag 1B · Ausbau
 
-**Auftrag 1B · E2 gebaut, Fensterprüfungen offen.** Fundbüro und Dunkelkammer sind über die drei Ventile erreichbar. 210.944 Bytes, davon 195.072 ohne Prüfer. Bis zum Ziel fehlen mindestens 1.189.709 Bytes im Spiel. Die Originaldateien bleiben erhalten.
+**Auftrag 1B · E3 im Bau.** Bis einschließlich Rufanlage spielbar. Die 320.000 Bytes enthalten 303.104 Bytes Spiel. Bis zur Mindestgröße fehlen 1.081.677 Bytes. Die Fensterprüfungen stehen aus.
 
-1. Beim nächsten freien Bildschirm E1 am bytegleichen Neubau `Build/20261218-182953-081103` und E2 am zugehörigen Neubau prüfen. Anwesenheitsabfrage unmittelbar vor dem Start, bei `frei` an `python -B Tests/live.py full` übergeben. Die 26 Vorproben je Stand gelangen.
-2. E3 nach `AUSBAU.md`. Rufanlage, Sucher und die nächsten Räume aufbauen und jeweils den kürzesten brauchbaren Weg prüfen.
+1. Beim nächsten freien Bildschirm E1 am bytegleichen Neubau `Build/20261218-182953-081103` und E2 in `Build/20261218-185420-734006` prüfen. Anwesenheitsabfrage unmittelbar vor dem Start, bei `frei` an `python -B Tests/live.py full` übergeben. Die 26 Vorproben je Stand gelangen.
+2. E3 nach `AUSBAU.md`. Als Nächstes Oberflächen und Bewegungsbad, dann Maschinenhaus, Wasser, Rettung und Rückkehr. Kürzesten brauchbaren Weg separat prüfen.
 3. Am fertigen Stand vollständige Bildzeitreihe im aktiven Vollbild, alle Inhalte nachweisen, E4 und Schlussbilanz.
 
 Auftrag 1 ist abgeschlossen (Commit `b802985`, Marke `v1-95kb`). Seine Tabellen und Schlussbilanz stehen in `Status\AUFTRAG_1_BILANZ.md`.
@@ -29,4 +29,13 @@ Auftrag 1 ist abgeschlossen (Commit `b802985`, Marke `v1-95kb`). Seine Tabellen 
 | Platzplan | `AUSBAU.md`, 1.398.472 Bytes geplant, korrigiert nach dem ersten Abschnitt. | ERFÜLLT |
 | Erster Abschnitt | `-finish` 185305-747546. 13.814 Schritte, ohne Wandkontakt, Rückkehr über Fach 17 und Dienstgang. Drehkreuz, Rotlicht, Negativ, Fächer, Hand und Ausgang angesehen, Rattern, Stimme und Schreck gehört. Der Vergleich findet alle 98.304 Bildpunkte und die Prüfsumme über 128.640 Tonwerte. | ERFÜLLT |
 | Erreichbarkeit | `-test` 185302-370328, 42.577 verbundene Wegpunkte im Fundbüro. Beide Radien im Außenmauertest. Alle Ziele erreichbar. `-ghost`, `-journey`, `-kiting`, `-ambush` und `-ui` bestanden. | ERFÜLLT |
+| Einzeldatei und Diskette | `baca422` aus 78 Eingabedateien in 185420-734006 neu gebaut. EXE und IMG bytegleich. Als FAT12 mit 7-Zip nach 185424-082712 extrahiert, EXE bytegleich und spielbar. | ERFÜLLT |
 | Bedienung und Vollbild | 26 Vorproben mit simulierten Verzögerungen, teils beide falschen Fächer vor dem richtigen. Die Anzeigetests stehen aus. | NICHT GEPRÜFT |
+
+## E3 · Die letzte Marke
+
+| Kriterium | Nachweis | Urteil |
+|---|---|---|
+| Rufanlage | 20261219-215853-243152, 22.470 Schritte. Zwei Abzüge, zwei Tonfolgen und drei Hörner. Die Glocke verdeckte zuerst das Schild. Schild nach vorn versetzt, Lampen und verschiedene Fassungen geprüft. `listen.bmp` und `listener.bmp` zeigen den Sucher beim Spind und nach dem Nordruf. Ton ab 239,1 s und ab 342,9 s gehört. `-journey` 215907-547799 mit 23.818 Schritten. | ERFÜLLT |
+| Flucht vor dem Sucher | Direkter Weg im Labor nach dem Osthorn gescheitert. Schleichen, Spind und Rückruf erfolgreich. 26 Vorproben mit 0 bis 10 % verzögerten Tastenwechseln. | ERFÜLLT |
+| Gesamtspiel, Größe, Dauer, Vollbild | Zwischenstand. | NICHT GEPRÜFT |

@@ -1,36 +1,5 @@
 ; Below the turnstile. Wet paper, brass token drawers, an enlarger
 ; and red safety glass in place of the public pool's blue strip lights.
-.data
-nightBoards db "FUNDB",93,"RO",0,"DUNKELKAMMER",0,"AUSGABE",0,"DIENSTGANG",0
-            db "FACH  07",0,"FACH  17",0,"FACH  71",0,"NOCH  1  IM BAD",0
-.code
-
-ArchiveType proc uses esi ebx edi
-    invoke PagePaper,T_DIRECTORY
-    invoke RectFill,0,0,256,256,0e2225h
-    mov esi,offset nightBoards
-    xor ebx,ebx
-    .repeat
-        lea eax,[ebx+1]
-        invoke RectFill,0,eax,224,29,854331h
-        lea eax,[ebx+2]
-        invoke RectFill,1,eax,222,27,281e1bh
-        lea eax,[ebx+4]
-        invoke RectFill,4,eax,4,23,0cd482eh
-        xor edi,edi
-        .while byte ptr [esi+edi]
-            inc edi
-        .endw
-        imul eax,edi,-7
-        add eax,113
-        lea edx,[ebx+8]
-        invoke PrintText,esi,eax,edx,2,2,4,0f9de9fh
-        lea esi,[esi+edi+1]
-        add ebx,32
-    .until ebx >= 256
-    ret
-ArchiveType endp
-
 SafetyLight proc uses ebx,posX:sdword,posY:sdword
     local x0:sdword,x1:sdword
     mov ebx,posX

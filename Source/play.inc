@@ -219,9 +219,7 @@ UpdateWorld proc
         .else
             call MovePlayer
         .endif
-        .if !area
-            call Shelter
-        .endif
+        call Shelter
         .if whistleDelay
             dec whistleDelay
         .endif
@@ -248,9 +246,13 @@ UpdateWorld proc
         .elseif !hiddenIn
             call Operate
         .endif
-        .if !area && gameState == IN_BATHS
-            call Hunt
-            call Disturb
+        .if gameState == IN_BATHS
+            .if !area
+                call Hunt
+                call Disturb
+            .elseif hunterState
+                call Hunt
+            .endif
         .endif
     .elseif gameState == CAUGHT
         mov isWalking,0
