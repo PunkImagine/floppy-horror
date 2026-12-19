@@ -27,6 +27,11 @@ segmentMark Tracks
 trackSource label byte
 include trackdata.inc
 trackLimit label byte
+segmentMark Skins
+.data
+skinSource label byte
+include skins.inc
+skinLimit label byte
 segmentMark Image
 include type.inc
 include album.inc

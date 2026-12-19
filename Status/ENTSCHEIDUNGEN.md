@@ -67,3 +67,4 @@
 - Der Sucher hinter der Rufanlage folgt Schall und dem Summen der Lampe. Nur in Armlänge prüft er den direkten Kontakt. Die Rufhörner tragen jeden Pfiff, das Betäuben bleibt an die ursprüngliche Erholungszeit gebunden.
 - Die Rufreihenfolge steht auch auf dem gezeichneten Schaltplan. Farbe, Wort und Nummer bleiben unterscheidbar. Falsche Pfiffe verbauen die Lösung nicht.
 - Das Messprotokoll der normalen Fensterfassung enthält jetzt Abschnitt, Aufgabe und ausgelösten Inhalt. Für E1 gilt das alte Format in dessen separatem Neubau.
+- Ab dem zweiten Inhaltsabschnitt speichert die Bildkodierung nur noch benutzte Palettenfarben. Arbeitsflächen haben zwei Bildpunkte je Zentimeter und eigene Verkleinerungsstufen. Der Lageplan, das Versteck und die vergrößerten Abzüge zählen nicht als Beleg für die Sichtbarkeit eines Materials.

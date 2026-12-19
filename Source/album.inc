@@ -1,4 +1,4 @@
-; A 32-colour print consists of 96 BGR bytes, a counted binary tree
+; A print or relief contains a counted BGR palette, a counted binary tree
 ; and a prefix stream of modulo-32 differences from a median predictor.
 .data?
 align 16
@@ -6,10 +6,14 @@ sheetPixels dd PLATE_SIZE*PRINT_COUNT dup(?)
 printIndex db PLATE_SIZE dup(?)
 .code
 
-ReadPrint proc uses esi edi ebx,pSource:dword,pDest:dword
+ReadPrint proc uses esi edi ebx,pSource:dword,pDest:dword,rowWidth:dword,pixelCount:dword
     local tree:dword
     mov esi,pSource
-    add esi,96
+    movzx eax,byte ptr [esi]
+    inc esi
+    mov pSource,esi
+    lea eax,[eax+eax*2]
+    add esi,eax
     movzx eax,byte ptr [esi]
     inc esi
     mov tree,esi
@@ -36,12 +40,14 @@ haveBits:
 stillBits:
     test eax,80h
     jz nextBit
-    .if edi > PLATE_W
+    .if edi > rowWidth
         ; Clamp left + above - upper left to the interval between
         ; the two known neighbours. EBX holds the preceding colour.
         push edx
-        movzx ecx,printIndex[edi-PLATE_W]
-        movzx edx,printIndex[edi-PLATE_W-1]
+        mov ecx,edi
+        sub ecx,rowWidth
+        movzx edx,printIndex[ecx-1]
+        movzx ecx,printIndex[ecx]
         .if ebx > ecx
             xchg ebx,ecx
         .endif
@@ -63,7 +69,7 @@ stillBits:
     mov ecx,pDest
     mov [ecx+edi*4],eax
     inc edi
-    cmp edi,PLATE_SIZE
+    cmp edi,pixelCount
     jb nextSymbol
     mov eax,esi
     ret
@@ -76,7 +82,7 @@ MakePrints proc uses ebx esi edi
     .repeat
         imul esi,ebx,PLATE_SIZE*4
         add esi,offset sheetPixels
-        invoke ReadPrint,src,esi
+        invoke ReadPrint,src,esi,PLATE_W,PLATE_SIZE
         mov src,eax
         imul edi,ebx,PAGEBYTES
         add edi,offset pages+T_PRINT*PAGEBYTES+255*1024
@@ -106,6 +112,17 @@ MakePrints proc uses ebx esi edi
         inc ebx
     .until ebx >= PRINT_COUNT
     cmp src,offset printLimit
+    jne Fatal
+    mov esi,offset skinSource
+    mov edi,offset pages+PAGEBYTES*T_SKIN
+    mov ebx,SKIN_COUNT
+    .repeat
+        invoke ReadPrint,esi,edi,256,65536
+        mov esi,eax
+        add edi,PAGEBYTES
+        dec ebx
+    .until zero?
+    cmp esi,offset skinLimit
     jne Fatal
     ret
 MakePrints endp

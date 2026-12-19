@@ -82,3 +82,4 @@
 - `plant.inc` – Außenwände, Trennwände, Türen, Spinde und Leuchtkästen der Technikräume.
 - `receiver.inc` – Hörner, Schaltpult, Schalldämpfer, Brücke und Patrouille.
 - `Content/switchboard.py` – Zeichnung des Hörrohrs und der Schaltfolge.
+- `Content/relief.py` – periodische Ablagerung, Erosion und Horizontschatten auf den Oberflächen.

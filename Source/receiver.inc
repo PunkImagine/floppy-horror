@@ -21,14 +21,14 @@ CallHorn proc uses ebx esi edi,px:sdword,py:sdword,side:sdword,rowID:dword
     mov y0,eax
     lea eax,[esi+110]
     mov y1,eax
-    brick x0,y0,0,x1,y1,81,T_ENAMEL,3
+    brick x0,y0,0,x1,y1,81,T_VITREOUS,3
     mov edi,numFaces
     brick -155,-99,77,155,100,92,T_GOLD
-    brick -124,46,87,124,94,312,T_CHECK
-    pipe -99,24,268,-99,-94,268,4,T_STEEL
-    pipe 99,24,268,99,-94,268,4,T_STEEL
-    brick -120,-105,250,120,-91,294,T_WOOD
-    invoke Notice,0,-106,256,1,T_CALL,rowID
+    brick -124,46,87,124,94,312,T_BAFFLE
+    pipe -99,24,268,-99,-85,268,4,T_STEEL
+    pipe 99,24,268,99,-85,268,4,T_STEEL
+    brick -120,-86,242,120,-67,286,T_WOOD
+    invoke Notice,0,-87,248,1,T_CALL,rowID
     pipe -95,0,80,-95,0,189,6,T_RUST
     pipe 95,0,80,95,0,189,6,T_RUST
     pipe -99,0,171,99,0,171,9,T_ENAMEL
@@ -86,7 +86,7 @@ BassTrap proc uses esi ebx,px:sdword,py:sdword,n:dword
     lea edx,[ebx+238]
     mov opposite,edx
     brick ebx,esi,0,edx,eax,105,T_RUST,3
-    brick ebx,esi,105,opposite,back,270,T_GRATE,3
+    brick ebx,esi,105,opposite,back,270,T_BAFFLE,3
     brick ebx,esi,270,opposite,back,286,T_INK
     add ebx,119
     add esi,52
@@ -133,7 +133,7 @@ MakeReceiver proc uses ebx
     brick -875,1100,254,-367,1180,462,T_ENAMEL,2
     invoke Notice,-96,1098,159,1,T_CALL,1
     plate -349,1098,97,110,0,110,T_CLOCK,0,0
-    brick -2100,230,0,-2001,810,217,T_GRATE,3
+    brick -2100,230,0,-2001,810,217,T_BAFFLE,3
     pipe -2051,476,215,-2051,476,461,18,T_PIPE
     lightBar -285,521,380
     lamp -1267,413,197,712,114,153,196

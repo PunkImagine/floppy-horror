@@ -89,6 +89,7 @@ ParseMode proc uses esi edi
 ParseMode endp
 
 DumpFrame proc uses ebx,filename:dword
+    invoke VisibleSurfaces,filename
     invoke OpenOutput,filename
     mov ebx,eax
     invoke OutputBytes,ebx,offset bmpHeader,14

@@ -86,7 +86,15 @@ pixelLoop:
     and ebx,255
     and ecx,255
     mov edx,[esi+F_M]
-    .if edx == T_CHECK && tu >= 4096 && tu < 8192 && tv >= 4096 && tv < 12288
+    .if edx >= T_SKIN
+        ; Twice the texel density on high relief equipment. Light maps
+        ; remain in world centimetres and retain their original resolution.
+        add ebx,ebx
+        add ecx,ecx
+        and ebx,255
+        and ecx,255
+        add eax,eax
+    .elseif edx == T_CHECK && tu >= 4096 && tu < 8192 && tv >= 4096 && tv < 12288
         mov edx,T_STEPS
     .endif
     imul edx,PAGEBYTES

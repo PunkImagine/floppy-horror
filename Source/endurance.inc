@@ -5,6 +5,7 @@ poseName db "motion.bin",0
 boxName db "walls.bin",0
 gridName db "grid.bin",0
 resultsName db "totals.bin",0
+skinFileName db "visible.bin",0
 zoneName db "zones.bin",0
 floorName db "floors.bin",0
 eventName db "events.bin",0
@@ -108,6 +109,10 @@ seriesEnd dd ?
 poseHandle dd ?
 eventHandle dd ?
 zoneHandle dd ?
+skinHandle dd ?
+skinStamp dd 2 dup(?)
+skinFrame db 32 dup(?)
+skinCount dd SKIN_COUNT dup(?)
 eventRecord dd 16 dup(?)
 poseRecord dd 16 dup(?)
 faults dd ?
@@ -187,6 +192,8 @@ BeginAudit proc uses ebx esi edi
         inc edi
     .until edi >= LEVELS
     invoke CloseHandle,ebx
+    invoke OpenOutput,addr skinFileName
+    mov skinHandle,eax
     invoke OpenOutput,addr zoneName
     mov zoneHandle,eax
     invoke OpenOutput,addr poseName
@@ -195,6 +202,48 @@ BeginAudit proc uses ebx esi edi
     mov eventHandle,eax
     ret
 BeginAudit endp
+
+; Only the unobstructed central view, with the first surface selected
+; by the real depth test. No evidence through overlays or closed doors.
+VisibleSurfaces proc uses esi edi ebx,pName:dword
+    .if gameState != IN_BATHS || (actions & MAP_KEY) || inspection || hiddenIn || blackout
+        ret
+    .endif
+    mov eax,tick
+    mov skinStamp,eax
+    mov eax,area
+    mov skinStamp[4],eax
+    mov edi,offset skinFrame
+    xor eax,eax
+    mov ecx,8+SKIN_COUNT
+    rep stosd
+    mov edi,offset skinFrame
+    mov esi,pName
+    mov ecx,31
+    .repeat
+        lodsb
+        stosb
+        test al,al
+        jz countRays
+        dec ecx
+    .until zero?
+countRays:
+    mov ebx,SWIDTH*82
+    .repeat
+        cmp dword ptr zBuffer[ebx*4],0
+        jle hiddenFace
+        mov edi,faceIds[ebx*4]
+        mov eax,[edi+F_M]
+        sub eax,T_SKIN
+        cmp eax,SKIN_COUNT
+        jae hiddenFace
+        inc skinCount[eax*4]
+    hiddenFace:
+        inc ebx
+    .until ebx >= SWIDTH*417
+    invoke OutputBytes,skinHandle,offset skinStamp,40+SKIN_COUNT*4
+    ret
+VisibleSurfaces endp
 
 RecordFault proc
     inc faults
@@ -307,6 +356,7 @@ EndAudit proc uses ebx
     invoke CloseHandle,poseHandle
     invoke CloseHandle,eventHandle
     invoke CloseHandle,zoneHandle
+    invoke CloseHandle,skinHandle
     auditValue 0,totalChecks
     auditValue 1,faults
     auditValue 2,firstFault

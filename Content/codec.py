@@ -23,7 +23,9 @@ def residuals(data,stride):
 def encode_print(indices,palette):
     if palette.shape!=(32,3) or indices.max()>=32 or indices.dtype!=np.uint8:
         raise ValueError("Invalid print palette")
-    symbols=residuals(indices.tobytes(),indices.shape[1])
+    used,index_map=np.unique(indices,return_inverse=True)
+    symbols=residuals(index_map.astype(np.uint8).tobytes(),indices.shape[1])
+    palette=palette[used]
     freq=Counter(symbols)
     queue=[(n,i,i) for i,n in freq.items()]
     if len(queue)<2:
@@ -61,13 +63,16 @@ def encode_print(indices,palette):
             count-=8
     if count:
         payload.append(acc)
-    return palette[:,::-1].tobytes()+bytes([len(tree)])+tree+payload
+    return bytes([len(palette)])+palette[:,::-1].tobytes()+bytes([len(tree)])+tree+payload
 
 
 def decode_print(blob,width,height):
-    pal=np.frombuffer(blob,np.uint8,count=96).reshape(32,3)[:,::-1]
-    tree=blob[97:97+blob[96]]
-    payload=blob[97+len(tree):]
+    if not blob or not 1<=blob[0]<=32 or len(blob)<2+3*blob[0]:
+        raise ValueError("Missing palette")
+    end=1+3*blob[0]
+    pal=np.frombuffer(blob,np.uint8,offset=1,count=end-1).reshape(-1,3)[:,::-1]
+    tree=blob[end+1:end+1+blob[end]]
+    payload=blob[end+1+len(tree):]
     if len(tree)%2 or not (2<=len(tree)<=62):
         raise ValueError("Bad code tree")
     image=bytearray()
@@ -85,6 +90,8 @@ def decode_print(blob,width,height):
             b,c=image[-width],image[-width-1]
             a=sorted((a,b,a+b-c))[1]
         image.append((code+a)&31)
+    if set(image)!=set(range(len(pal))):
+        raise ValueError("Unused or missing colours")
     if (ptr+7)//8!=len(payload):
         raise ValueError("Unused bytes in picture")
     return np.frombuffer(image,np.uint8).reshape(height,width),pal
@@ -138,6 +145,11 @@ def self_test():
     ix,colors=decode_print(packed,16,16)
     if not np.array_equal(ix,sample) or not np.array_equal(colors,pal):
         raise AssertionError("Print codec")
+    short=sample.copy()
+    short[short<20]=23
+    ix,colors=decode_print(encode_print(short,pal),16,16)
+    if len(colors)!=12 or not np.array_equal(colors[ix],pal[short]):
+        raise AssertionError("Compact palette")
     tone=encode_sound(np.array([8,27,-10,31],dtype=np.int16))
     # Steps 64, 52, 46, 47 give deltas +8, +19, -40, +41.
     if tone[4:]!=bytes([0x10,0x3b]) or not np.array_equal(decode_sound(tone),[8,27,-13,28]):

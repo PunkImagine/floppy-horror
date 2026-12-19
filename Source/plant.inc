@@ -63,7 +63,7 @@ Hatch proc uses ebx esi,px:sdword,py:sdword,panel:dword,lineID:dword
     add left,11
     sub right,11
     sub esi,2
-    brick left,esi,11,right,py,241,T_WOOD
+    brick left,esi,11,right,py,241,T_VITREOUS
     sub esi,2
     invoke Notice,ebx,esi,172,1,panel,lineID
     lea eax,[ebx-109]
@@ -109,7 +109,7 @@ PlaceLockers proc uses esi ebx edi,table:dword,count:dword
         sub frontY,6
         add lowX,8
         sub highX,8
-        brick lowX,frontY,9,highX,back,248,T_ENAMEL
+        brick lowX,frontY,9,highX,back,248,T_VITREOUS
         dec frontY
         add lowX,30
         sub highX,30

@@ -1,6 +1,7 @@
 """Build the game's source artwork and physical sound tracks as MASM data."""
 from pathlib import Path
 import hashlib
+import ast
 import importlib
 import os
 import struct
@@ -14,6 +15,7 @@ from printshop import ROOT,OUT
 
 PRINTS=("negative","switchboard")
 SOUNDS=("claim","ringer")
+SKINS=("vitreous","baffle")
 
 
 def write_wave(dest,data,rate=24000):
@@ -36,9 +38,19 @@ def draw(name,folder):
     p=importlib.import_module(name).print_plate()
     data=encode_print(p.indices,p.pal)
     ix,pal=decode_print(data,384,256)
-    if not np.array_equal(ix,p.indices) or not np.array_equal(pal,p.pal):
+    if not np.array_equal(pal[ix],p.rgb()):
         raise ValueError("Bild weicht nach dem Rücklesen ab")
     png(folder/"proof.png",p.rgb())
+    return data
+
+
+def skin(name,folder):
+    indices,colors=getattr(importlib.import_module("relief"),name)()
+    data=encode_print(indices,colors)
+    ix,pal=decode_print(data,256,256)
+    if not np.array_equal(colors[indices],pal[ix]):
+        raise ValueError("Oberfläche weicht nach dem Rücklesen ab")
+    png(folder/"proof.png",pal[ix])
     return data
 
 
@@ -56,7 +68,19 @@ def sound(name,folder):
 def item(name,make,sources):
     h=hashlib.sha256(np.__version__.encode())
     for src in ("Content/make.py","Content/codec.py",*sources):
-        h.update((ROOT/src).read_bytes())
+        data=(ROOT/src).read_bytes()
+        if src in ("Content/make.py","Content/resonance.py","Content/relief.py"):
+            # A new item should not invalidate the other expensive simulations.
+            # Include shared code, each item's own body and every dependency.
+            code=data.decode("utf-8")
+            for node in ast.parse(code).body:
+                if isinstance(node,ast.FunctionDef) and node.name in SOUNDS+SKINS and node.name!=name:
+                    continue
+                if isinstance(node,ast.Assign) and getattr(node.targets[0],"id","") in ("PRINTS","SOUNDS","SKINS"):
+                    continue
+                h.update(ast.get_source_segment(code,node).encode())
+        else:
+            h.update(data)
     folder=OUT/name/h.hexdigest()[:16]
     folder.mkdir(exist_ok=True,parents=True)
     file=folder/"asset.bin"
@@ -86,6 +110,8 @@ def main():
     self_test()
     prints=[item(p,draw,("Content/printshop.py","Source/type.inc",f"Content/{p}.py")) for p in PRINTS]
     cues=[item(p,sound,("Content/resonance.py",)) for p in SOUNDS]
+    skins=[item(p,skin,("Content/relief.py","Content/printshop.py")) for p in SKINS]
+    print("Oberflächen",emit("skins.inc",skins))
     print("Bilddaten",emit("prints.inc",prints),"Klangdaten",emit("trackdata.inc",cues))
 
 

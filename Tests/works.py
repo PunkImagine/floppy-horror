@@ -8,7 +8,7 @@ from endurance import ZONE, POSE
 
 sys.path.insert(0,str(PROJECT/"Content"))
 from codec import decode_print, decode_sound
-from make import PRINTS, SOUNDS
+from make import PRINTS, SOUNDS, SKINS
 
 
 def records(path):
@@ -51,7 +51,26 @@ def heard(expected,hashes):
     check(expected==hashes,"Ton nicht vollständig abgespielt oder falsch gelesen")
 
 
+def coverage(counts):
+    check(len(counts) and min(max(col) for col in zip(*counts))>6600,
+          "Eine Oberfläche ist auf keinem Bild deutlich sichtbar")
+
+
+def exposures(work):
+    raw=(work/"visible.bin").read_bytes()
+    item=struct.Struct("<2I32s"+str(len(SKINS))+"I")
+    shots=list(item.iter_unpack(raw))
+    coverage([row[3:] for row in shots])
+    for i,skin in enumerate(SKINS,3):
+        best=max(shots,key=lambda r:r[i])
+        name=best[2].split(b"\0")[0].decode("ascii")
+        check((work/name).is_file(),"Unbekannte Aufnahme")
+        print(f"{skin} in {name}, {best[i]} sichtbare Pixel")
+
+
 def self_test():
+    coverage([(7100,0),(0,9920)])
+    must_fail(coverage,[(6642,0),(96223,42)])
     sheet=np.arange(256*384*3,dtype=np.uint8).reshape(256,384,3)
     visible=sheet.repeat(2,axis=0).repeat(2,axis=1)
     printed(sheet,visible)
@@ -67,6 +86,7 @@ def inspect(work):
     zones=list(ZONE.iter_unpack((work/"zones.bin").read_bytes()))
     motion=list(POSE.iter_unpack((work/"motion.bin").read_bytes()))
     sheets,tracks=source()
+    exposures(work)
     for name,picture in zip(PRINTS,sheets):
         buf=(work/(name+".bmp")).read_bytes()
         visible=np.frombuffer(buf,np.uint8,offset=54).reshape(540,960,4)[14:526,96:864,:3]

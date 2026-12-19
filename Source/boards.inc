@@ -32,7 +32,7 @@ nextPage:
         add ebx,32
     .until ebx >= 256
     inc pageID
-    cmp pageID,T_OTHER
+    cmp pageID,T_SKIN
     jb nextPage
     ret
 MakeBoards endp

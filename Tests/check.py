@@ -244,7 +244,7 @@ def verify_run(work, flag):
 def compare_routes(a, b):
     def results(work):
         names = {p.name for p in work.glob("*.bmp")}
-        names.update(["sound.wav", "game.bin", "path.bin", "motion.bin", "totals.bin", "events.bin", "zones.bin", "floors.bin"])
+        names.update(["sound.wav", "game.bin", "path.bin", "motion.bin", "totals.bin", "events.bin", "zones.bin", "floors.bin", "visible.bin"])
         return {name: hashlib.sha256((work/name).read_bytes()).digest() for name in names}
 
     def identical(other):
@@ -255,7 +255,7 @@ def compare_routes(a, b):
     reference = results(a)
     identical(results(b))
     must_fail(identical, dict(reference, **{"stand.bmp": bytes(32)}))
-    print(f"{len(reference)-8} Bilder, Ton und sieben Spielprotokolle bytegleich")
+    print(f"{len(reference)-9} Bilder, Ton und acht Spielprotokolle bytegleich")
 
 
 def main():
@@ -263,7 +263,7 @@ def main():
     floor.self_test()
     works.self_test()
     raw, parts = measure()
-    print("Druck / Klänge / Bild / Welt / Ton / Gegner / Aufgaben / Fenster / Prüfbereich / Einstieg / Rest", *parts.values())
+    print("Druck / Klänge / Oberflächen / Bild / Welt / Ton / Gegner / Aufgaben / Fenster / Prüfbereich / Einstieg / Rest", *parts.values())
     print(f"PE32  {len(raw):,} / {LIMIT:,} B  {hashlib.sha256(raw).hexdigest()[:16]}",flush=True)
     flags = sys.argv[1:] or ["-test"]
     if flags == ["--all"]:

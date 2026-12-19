@@ -49,7 +49,7 @@ def verify_pe(raw, content=False):
 def sizes(raw, text):
     marks = {name:int(value,16) for value,name in re.findall(
         r"^\s*000[13]:(\w+)\s+_(\w+(?:Code|Data))\s",text,re.M)}
-    areas = ("Prints", "Tracks", "Image", "World", "Sound", "Enemy", "Journey", "Host", "Diagnostics", "Entry", "Last")
+    areas = ("Prints", "Tracks", "Skins", "Image", "World", "Sound", "Enemy", "Journey", "Host", "Diagnostics", "Entry", "Last")
     parts = {}
     for before, after in zip(areas, areas[1:]):
         parts[before] = sum(marks[after+t]-marks[before+t] for t in ("Data","Code"))
@@ -89,7 +89,7 @@ def measure():
     must_fail(lambda bad:game_bytes(content,bad),text)
     must_fail(lambda bad:game_bytes(bad,content_map),raw)
     check(0 < parts["Diagnostics"] <= len(raw)-len(content),"Ungültige Prüfgröße")
-    for k in ("Prints","Tracks","Image","World"):
+    for k in ("Prints","Tracks","Skins","Image","World"):
         check(parts[k]==regions[k], "Abweichung im Spielbereich "+k)
     print(f"Spiel ohne Prüfer {len(content)} B, Prüfer einschließlich PE-Differenz {len(raw)-len(content)} B")
     return raw, parts

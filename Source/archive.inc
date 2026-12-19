@@ -64,7 +64,7 @@ TokenDesk proc uses ebx esi,px:sdword,markY:dword
     mov x0,eax
     lea eax,[ebx+141]
     mov x1,eax
-    brick x0,4334,0,x1,4500,274,T_ENAMEL,3
+    brick x0,4334,0,x1,4500,274,T_VITREOUS,3
     brick x0,4330,247,x1,4341,270,T_RUST
     lea eax,[ebx-112]
     mov leftX,eax
@@ -247,7 +247,7 @@ MakeArchive proc uses ebx
     lamp 409,1401,264,700,166,156,98
     ; Darkroom. The print lies on a light box above the developer tray.
     invoke Stalls,-2120,1050,7
-    brick -1748,2252,0,-1327,2400,103,T_RUST,3
+    brick -1748,2252,0,-1327,2400,103,T_VITREOUS,3
     brick -1764,2242,103,-1310,2397,116,T_STEEL,1
     brick -1701,2360,116,-1358,2390,287,T_BLACK,3
     plate -1626,2357,138,192,0,128,T_PRINT,0,0
