@@ -68,7 +68,13 @@ def exposures(work):
         print(f"{skin} in {name}, {best[i]} sichtbare Pixel")
 
 
+def shutters(rows):
+    check(rows==[(1,1,3),(2,2,7),(3,1,15)],"Blitzfolge oder Lichtweg falsch")
+
+
 def self_test():
+    shutters([(1,1,3),(2,2,7),(3,1,15)])
+    must_fail(shutters,[(1,1,3),(2,1,7),(3,1,15)])
     coverage([(7100,0),(0,9920)])
     must_fail(coverage,[(6642,0),(96223,42)])
     sheet=np.arange(256*384*3,dtype=np.uint8).reshape(256,384,3)
@@ -108,6 +114,9 @@ def inspect(work):
           "Unvollständige Schaltfolge der Rufanlage")
     check(any(m[8] and m[10] and m[11] for m,z in zip(motion,zones) if z[0]==2),
           "Sucher folgt keinem Geräusch")
+    ward=[z for z in zones if z[0]==3]
+    check(ward[-1][8]==31 and ward[-1][2]==15,"Fehlender Therapieraum")
+    shutters([(z[3],z[13],z[2]) for a,z in zip(ward,ward[1:]) if z[2]>1 and z[2]!=a[2]])
     check(zones[-2][6]==(1<<len(sheets))-1 and zones[-2][10]==(1<<len(tracks))-1,
           "Unvollständige Quellen im Spiel")
     print(f"{len(sheets)} Abzüge pixelgenau, {len(tracks)} vollständige Klangfolgen mit korrekter Prüfsumme")

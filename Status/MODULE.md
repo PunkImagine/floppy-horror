@@ -83,3 +83,9 @@
 - `receiver.inc` – Hörner, Schaltpult, Schalldämpfer, Brücke und Patrouille.
 - `Content/switchboard.py` – Zeichnung des Hörrohrs und der Schaltfolge.
 - `Content/relief.py` – periodische Ablagerung, Erosion und Horizontschatten auf den Oberflächen.
+- `therapy.inc` – Bäder, Blitzstände, Spiegelwand und Beobachtungsraum.
+- `patient.inc` – Kopfstütze, Patientin und Bewegungen des Gewands.
+- `shutter.inc` – direkter und am Spiegel reflektierter Sichtweg, Belichtungsfolge und Reaktion.
+- `wardhud.inc` – Lageplan und Hinweise zur Belichtung.
+- `Content/exposure.py` – gezeichnete Durchleuchtung mit Markierung der drei Blitze.
+- `Tests/attempts.py` – Versuche mit geänderten Tasten und Blickrichtungen in der Spiellogik.

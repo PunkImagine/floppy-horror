@@ -1,4 +1,6 @@
 .data
+glassPlane real4 4496.0
+glassPair real4 8992.0
 eyeLevel real4 162.0
 bobAmount real4 2.4
 .data?
@@ -23,7 +25,7 @@ MakeCamera proc
     addss xmm0,bob
     addss xmm0,eyeShift
     fld pitch
-    .if reflected
+    .if reflected == 1
         xorps xmm0,neg4
         fchs
     .endif
@@ -52,6 +54,15 @@ MakeCamera proc
     movss downVec,xmm0
     movss downVec[4],xmm1
     movss downVec[8],xmm3
+    .if reflected == 2
+        ; Reflect the whole camera across the wall, including handedness.
+        movss xmm0,glassPair
+        subss xmm0,eye[4]
+        movss eye[4],xmm0
+        xor dword ptr rightVec[4],80000000h
+        xor dword ptr downVec[4],80000000h
+        xor dword ptr look[4],80000000h
+    .endif
     ret
 MakeCamera endp
 

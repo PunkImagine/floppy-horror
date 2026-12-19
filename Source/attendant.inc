@@ -74,10 +74,14 @@ ListenerMask proc
     ret
 ListenerMask endp
 
+include patient.inc
+
 TiltHead proc uses ebx
     mov ebx,numFaces
     .if area == 2
         call ListenerMask
+    .elseif area == 3
+        call PatientHead
     .else
         call FaceMesh
     .endif
@@ -336,7 +340,12 @@ DrawAttendant proc uses ebx esi edi
         shr eax,3
         mov armReach,eax
     .endif
-    call MakeBody
+    .if area == 3
+        call PatientBody
+        call TiltHead
+    .else
+        call MakeBody
+    .endif
     .if gameState == TITLE_SCREEN
         loadi xmm0,-124
         movss basisO,xmm0
@@ -371,9 +380,19 @@ DrawAttendant proc uses ebx esi edi
         add eax,62
         .if gameState == TITLE_SCREEN
             sar eax,1
+        .elseif area == 3
+            or dword ptr [esi+F_FLAGS],LIVE
+            .if heldGaze
+                add eax,34
+            .elseif !torch
+                sar eax,1
+            .endif
         .endif
         imul eax,10101h
         add eax,3060ah
+        .if area == 3
+            add eax,000b1dh
+        .endif
         .if dword ptr [esi+F_M] == T_LAMP
             mov eax,0e7e7e7h
         .endif

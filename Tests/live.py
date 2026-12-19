@@ -2,8 +2,8 @@
 
 Run only after the presence check has released the workstation. The executable
 is launched with no arguments. A single foreign input or focus loss cancels
-the run. No window is activated, enumerated, repositioned or sent game input
-with window messages.
+the run. Only the newly launched game may ask for foreground at startup.
+No enumeration, repositioning or game input with window messages.
 """
 from collections import namedtuple
 import ctypes as c
@@ -35,6 +35,7 @@ close_file = api(K,"CloseHandle",I,P)
 counter = api(K,"QueryPerformanceCounter",I,P)
 millis = api(K,"GetTickCount",D)
 foreground = api(U,"GetForegroundWindow",P)
+request_focus = api(U,"SetForegroundWindow",I,P)
 visible = api(U,"IsWindowVisible",I,P)
 iconic = api(U,"IsIconic",I,P)
 owner = api(U,"GetWindowThreadProcessId",D,P,P)
@@ -126,6 +127,8 @@ def self_test():
 
 
 class Game:
+    last_area = 3
+
     def __init__(self):
         self.work = PROJECT/"Build"/datetime.now().strftime("%Y%m%d-%H%M%S-%f")
         self.work.mkdir()
@@ -171,7 +174,10 @@ class Game:
         self.proc = subprocess.Popen([EXE],cwd=self.work)
         name = f"Local\\FloppyHorror.{self.proc.pid:08X}".encode("ascii")
         t0 = time.perf_counter()
+        asked = False
+        n = 0
         while self.proc.poll() is None and time.perf_counter()-t0<6:
+            check(last()==self.recent,"Eingriff beim Start")
             if not self.file:
                 self.file = open_view(4,False,name)
                 if self.file:
@@ -179,6 +185,10 @@ class Game:
                     check(self.ptr,"Keine Lesesicht")
             if self.ptr:
                 n,self.wnd,self.hz,_ = HEADER.unpack(c.string_at(self.ptr,HEADER.size))
+                if (not asked and self.owned() and visible(self.wnd) and not iconic(self.wnd)
+                        and not self.active() and time.perf_counter()-t0>.5 and last()==self.recent):
+                    asked = True
+                    self.log("Spiel bittet um Vordergrund",request_focus(self.wnd))
                 if n and self.owned() and self.active():
                     self.guard()
                     self.read()
@@ -187,6 +197,9 @@ class Game:
                     check(self.s.state==0 and self.s.active,"Kein bedienbarer Titel")
                     return
             time.sleep(.002)
+        self.log("Prozessende",self.proc.poll(),"Protokoll",bool(self.ptr),"Einträge",n,
+                 "eigenes Fenster",self.owned(),"sichtbar",visible(self.wnd) if self.owned() else False,
+                 "aktiv",self.active() if self.owned() else False)
         raise ValueError("Kein aktives Spielfenster")
 
     def read(self):
@@ -366,6 +379,8 @@ class Game:
         self.along((717,4585,"shift"),(717,3730,"shift"),(675,3060),(675,1078),(38,1078),(38,-74))
         self.aim(pi)
         self.send("e")
+        if self.last_area==0:
+            return self.depart()
         self.wait(lambda s:s.area==1,"Fundbüro")
         self.send()
         self.mark("Fundbüro")
@@ -403,6 +418,8 @@ class Game:
         self.along((1250,3240),(-380,3240),(-380,4030),(-1610,4030),(-1610,4250))
         self.aim(0)
         self.send("e")
+        if self.last_area==1:
+            return self.depart()
         self.wait(lambda s:s.area==2,"Rufanlage")
         self.send()
         self.mark("Rufanlage")
@@ -439,6 +456,38 @@ class Game:
         self.along((180,3840),(-1423,3680),(-1431,2881),(-1528,1537),(-392,1537),(-392,2952))
         self.aim(0)
         self.send("e")
+        if self.last_area==2:
+            return self.depart()
+        self.wait(lambda s:s.area==3,"Bewegungsbad")
+        self.send()
+        self.mark("Bewegungsbad")
+
+    def ward(self):
+        self.tap("tab")
+        self.walk(0,674)
+        self.aim(0)
+        self.send("e")
+        self.wait(lambda s:s.page==3,"Röntgenbild")
+        self.for_ticks(47)
+        self.send()
+        self.along((-475,357),(-1665,415),(-1690,2000))
+        for idx in (1,2,3):
+            if idx==2:
+                self.walk(-1690,4172)
+                self.aim(0)
+            else:
+                if idx==3:
+                    self.along((-1690,3780),(-500,3920),(575,3940),(1660,3855),(1660,580))
+                self.aim(atan2(self.s.gx-self.s.x,self.s.gy-self.s.y))
+            self.tap("e")
+            check(self.s.jobs==(2<<idx)-1,"Aufnahme verfehlt")
+            self.mark(("Direkt A","Spiegel B","Direkt C")[idx-1])
+        self.along((1330,585),(1340,1770),(623,1770),(630,2670),(510,3150))
+        self.aim(0)
+        self.send("e")
+        self.depart()
+
+    def depart(self):
         self.wait(lambda s:s.state==4,"Ausgang")
         self.send()
         self.mark("Entkommen")
@@ -484,8 +533,12 @@ class Game:
             self.basic_controls()
         if mode!="smoke":
             self.baths()
-            self.archive(mode=="full")
-            self.relay()
+            if self.last_area>=1:
+                self.archive(mode=="full")
+            if self.last_area>=2:
+                self.relay()
+            if self.last_area>=3:
+                self.ward()
             self.ending()
         if mode!="route":
             self.lose()
@@ -519,7 +572,23 @@ class Game:
 if __name__=="__main__":
     self_test()
     if sys.argv[1:]!=["selftest"]:
-        check(len(sys.argv)==2 and sys.argv[1] in ("full","smoke","route"),"Prüfart fehlt")
+        if len(sys.argv)==4:
+            # Earlier milestone snapshots have shorter campaigns and E1 also
+            # has a shorter record. Only accept byte-identical local releases.
+            stage,folder=sys.argv[2:]
+            check(stage in ("E1","E2"),"Unbekannter Stand")
+            EXE=(PROJECT/folder/"Release"/EXE.name).resolve()
+            check(EXE.is_relative_to(PROJECT/"Build"),"Unerwarteter Archivort")
+            rev={"E1":"ac29aac","E2":"baca422"}[stage]
+            check(subprocess.check_output(["git","show",rev+":Release/"+EXE.name],cwd=PROJECT)
+                  == EXE.read_bytes(),"Abweichender Archivstand")
+            Game.last_area=int(stage[1])-1
+            if stage=="E1":
+                ROW=struct.Struct("<Q10I6f3Ii18I")
+                Frame=namedtuple("Frame",Frame._fields[:38]+("serial",))
+                SIZE=64+256*ROW.size
+                self_test()
+        check(len(sys.argv) in (2,4) and sys.argv[1] in ("full","smoke","route"),"Prüfart fehlt")
         game=Game()
         try:
             print(game.work.name,flush=True)

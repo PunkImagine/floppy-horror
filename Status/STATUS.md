@@ -1,9 +1,9 @@
 # Floppy Horror · Auftrag 1B · Ausbau
 
-**Auftrag 1B · E3 im Bau.** Bis einschließlich Rufanlage spielbar, erste zwei Oberflächen geprüft. 375.296 Bytes, 357.888 ohne Prüfer. Fensterprüfungen stehen aus.
+**Auftrag 1B · E3 im Bau.** Bis zum Bewegungsbad spielbar. 530.944 Bytes, 513.536 ohne Prüfer. E1 kurz im Vollbild gemessen. Eingaben ausstehend.
 
-1. Beim nächsten freien Bildschirm E1 am bytegleichen Neubau `Build/20261218-182953-081103` und E2 in `Build/20261218-185420-734006` prüfen. Anwesenheitsabfrage unmittelbar vor dem Start, bei `frei` an `python -B Tests/live.py full` übergeben. Die 26 Vorproben je Stand gelangen.
-2. E3 nach `AUSBAU.md`. Als Nächstes Oberflächen und Bewegungsbad, dann Maschinenhaus, Wasser, Rettung und Rückkehr. Kürzesten brauchbaren Weg separat prüfen.
+1. Beim nächsten freien Bildschirm E1 am bytegleichen Neubau `Build/20261218-182953-081103` und E2 in `Build/20261218-185420-734006` prüfen. Anwesenheitsabfrage unmittelbar vor dem Start, bei `frei` an `python -B Tests/live.py full E1 Build/20261218-182953-081103` bzw. `full E2 Build/20261218-185420-734006` übergeben. Die 26 Vorproben je Stand gelangen.
+2. E3 nach `AUSBAU.md`. Als Nächstes das Maschinenhaus, dann Wasser, Rettung und Rückkehr. Kürzesten brauchbaren Weg separat prüfen.
 3. Am fertigen Stand vollständige Bildzeitreihe im aktiven Vollbild, alle Inhalte nachweisen, E4 und Schlussbilanz.
 
 Auftrag 1 ist abgeschlossen (Commit `b802985`, Marke `v1-95kb`). Seine Tabellen und Schlussbilanz stehen in `Status\AUFTRAG_1_BILANZ.md`.
@@ -19,7 +19,8 @@ Auftrag 1 ist abgeschlossen (Commit `b802985`, Marke `v1-95kb`). Seine Tabellen 
 | Dunkelheit | Neun Bilder in `Status/Bildpaare`. Takt und Positionen von `-test` und `-off` mit dem Original 141841-931124 verglichen. Schilder und Wege bleiben erkennbar. | ERFÜLLT MIT ANMERKUNG |
 | Schreckmomente | `-finish` 142503-866401 und `-ghost` 142509-626615. Bei denselben Gehschritten erscheinen Hand, Schlund und Gesicht an verschiedenen Orten in anderer Reihenfolge. Alle drei angesehen und angehört. Dauerlauf 142625-458421 bestanden. `-journey` und `-replay` mit 26 identischen Bildern, Ton und fünf identischen Spielprotokollen. | ERFÜLLT |
 | Verstecke | `-interiors` 182536-025066. Alle elf in derselben Runde erreicht, betreten, angesehen und verlassen, drei unterschiedliche Sicht- und Hörsituationen. `-ambush` 182552-396030 bestätigt die Ausnahme bei Sichtkontakt. | ERFÜLLT |
-| Bedienprüfung und Vollbild | Fensterloser Gesamttest bestanden. Sichtbare Prüfung ausstehend. | NICHT GEPRÜFT |
+| Vollbild | `-pace` am Neubau von `ac29aac` unter `20261219-221220-033019`. 2.560 × 1.440, 495 Bilder in 4,569 s, 108,3 Bilder/s. Median 9,062 ms, P95 13,913 ms, Maximum 17,763 ms. | ERFÜLLT |
+| Bedienprüfung | Erster Start ohne Schalter 221230-259967 ohne aktives Fenster. Keine Eingaben gesendet. | NICHT GEPRÜFT |
 | Einzeldatei und Diskette | Neubau aus Git `ac29aac` unter 182953-081103 ergab beide Dateien bytegleich. 182950-982271 mit 7-Zip als FAT12 gelesen, extrahierte EXE gestartet und Dreierprobe geprüft. | ERFÜLLT |
 
 ## E2 · Fundbüro
@@ -40,3 +41,4 @@ Auftrag 1 ist abgeschlossen (Commit `b802985`, Marke `v1-95kb`). Seine Tabellen 
 | Flucht vor dem Sucher | Direkter Weg im Labor nach dem Osthorn gescheitert. Schleichen, Spind und Rückruf erfolgreich. 26 Vorproben mit 0 bis 10 % verzögerten Tastenwechseln. | ERFÜLLT |
 | Gesamtspiel, Größe, Dauer, Vollbild | Zwischenstand. | NICHT GEPRÜFT |
 | Oberflächen | 220422-756660. In `bath-hatch.bmp` 175.230 sichtbare Emaillepixel und in `chart-room.bmp` 169.404 Pixel Akustikverkleidung. Hörner im Nahbild geprüft. Der Zähler verwendet im HUD-freien Ausschnitt den vordersten Treffer aus der Tiefenprüfung. | ERFÜLLT |
+| Bewegungsbad | `-finish` 222024-346360, 27.106 Schritte, `-journey` 222041-393047, 28.454. Kein Wandkontakt. 42.842 Wegpunkte. `ward-close.bmp`, `exposure.bmp` und `mirror.bmp` angesehen, Ton bei 374, 389,7 und 399,5 s gehört. Drei verschiedene Aufnahmen und alle Tonprüfsummen erreicht. 26 Vorproben. Gegenproben ohne Licht, Blick weg, oben und direkt bei B abgewiesen, nach 300 Takten Festhalten im Dunkeln gefasst (222054-505456). | ERFÜLLT |

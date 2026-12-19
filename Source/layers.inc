@@ -66,6 +66,8 @@ BuildLevels proc uses esi edi ebx
             call MakeArchive
         .elseif ebx == 2
             call MakeReceiver
+        .elseif ebx == 3
+            call MakeTherapy
         .endif
 ifdef ROUTE_LAB
         mov eax,numFaces

@@ -340,7 +340,7 @@ legalHunter:
     eventValue 10,trackHeard
     eventValue 11,trackHash
     eventValue 12,trackIndex
-    eventValue 13,workHint
+    eventValue 13,heldGaze
     eventValue 14,workDelay
     eventValue 15,yaw
     invoke OutputBytes,zoneHandle,offset eventRecord,64

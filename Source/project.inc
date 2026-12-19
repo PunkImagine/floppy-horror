@@ -29,7 +29,11 @@ ProjectWorld proc uses ebx esi edi
         comiss xmm1,zero
         jae nextFace
     bothSides:
-        .if reflected
+        .if reflected == 2
+            movss xmm1,real4 ptr [esi+F_CENTER+4]
+            comiss xmm1,glassPlane
+            jae nextFace
+        .elseif reflected
             test dword ptr [esi+F_FLAGS],WET
             jnz nextFace
         .endif

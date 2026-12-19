@@ -159,6 +159,13 @@ StorySounds proc
             call Whistle
             mov whistleSound,0
         .endif
+        .if shutter
+            mov shutter,0
+            invoke Strike,214,80,25411,0,461,2,HISS,733
+            invoke Strike,123,30,12541,0,823,4,SCRAPE,53
+            invoke Strike,2271,2381,4122,-9,967,10,SINE,0
+            invoke Strike,131,63,5802,17,534,48,SINE,0
+        .endif
         .if hornTone
             .if hornTone == 4
                 invoke Strike,127,81,7506,11,1012,28,PULSE,0

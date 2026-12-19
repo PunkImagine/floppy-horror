@@ -79,6 +79,7 @@ DimScene proc uses edi,gain:dword,tint:dword
 DimScene endp
 
 include menu.inc
+include wardhud.inc
 include slats.inc
 
 TitleCard proc
@@ -141,6 +142,9 @@ EndCard proc
         .elseif lossReason == 2
             invoke PrintText,offset footFall,62,286,2,2,3,cream
             invoke PrintText,offset tipRun,62,321,1,2,3,muted
+        .elseif lossReason == 5
+            invoke PrintText,offset wardDeath,62,286,2,2,3,cream
+            invoke PrintText,offset wardTip,62,321,1,2,3,muted
         .elseif lossReason == 4
             invoke PrintText,offset metalEars,62,285,2,2,3,cream
             invoke PrintText,offset tipEars,62,321,1,2,3,muted

@@ -218,3 +218,32 @@ def ringer():
     r.strike(5.111,621,GLASS,.23,.49,.018,.96)
     r.hall([6.7,14.4,4.2],[1.7,5.6,1.7],[3.6,7.9,1.9],.74,.32)
     return r.finish()
+
+
+def radiograph():
+    # The contactor closes a tuning fork circuit. A second pair of
+    # heart sounds drifts out of sync underneath the patient's breath.
+    r=Room(5.92,217)
+    r.strike(.033,126,BRASS,.71,.67,-.13,.97)
+    r.strike(.19,201,STEEL,.42,1.3,-.03,.54)
+    r.strike(.48,436,(1,1.004,2.1,4.7),.18,3.8,-.012,.12)
+    t=r.t
+    f=156+np.sin(t*7.1)*12-22*t
+    r.mix+=.224*np.sin(2*pi*t*f)*smooth(t,.21,.38,3.4,1.25)
+    r.mix+=r.air(t,648,9076)*(.031+.134*np.clip(t-1.6,0,1))*smooth(t,.54,1.15,4.78,.57)
+    for k in range(7):
+        a=.37+.87*k-.025*k*k
+        for offset,root,volume in ((0,64,.55),(.41-.027*k,102,.27)):
+            r.strike(a+offset,root,(1,1.17,2.31),volume,.28,-.85,.012)
+            r.strike(a+offset+.137,root*.83,(1,1.6,1.84),volume*.83,.23,-.27,.016)
+    r.put(.96,r.vocal(2.23,[80,91,93,119,124,170,174],[N,U,U,O,A,I],.55,1.85)
+          *.59*smooth(seconds(2.23),0,.41,2.23,.37))
+    s=seconds(1.43)
+    breath=r.vocal(1.43,[276,241,158,196,307,323,406],[I,E,O,A,E,I],.67,2.82)
+    r.put(3.21,breath*.63*smooth(s,0,.26,1.43,.17)*(1+.27*np.sin(44*s)))
+    r.strike(4.761,711,GLASS,.37,.77,-.05,1.46)
+    r.strike(4.777,110,STEEL,.55,.88,-.28,1.42)
+    for i in range(8):
+        r.strike(4.81+.043*i,533+46*i,GLASS,.18*(.84**i),.24,-.05,1.4)
+    r.hall([9.5,15,4.5],[1.3,1.5,1.6],[2,4.6,2.1],.76,.41)
+    return r.finish()

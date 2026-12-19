@@ -46,7 +46,10 @@ findChart db "DER SCHALTPLAN H",91,"NGT LINKS VOM EINGANG.",0
 
 WorkLabel proc uses ebx esi
     mov esi,offset office
-    .if area == 2
+    .if area == 3
+        call WardLabel
+        jmp drawLabel
+    .elseif area == 2
         mov esi,offset relayTitle
         mov ebx,offset toBoard
         .if jobFlags == 15
@@ -79,7 +82,12 @@ WorkHintLine proc uses ebx
         call CoverHint
         ret
     .endif
-    .if area == 2
+    .if area == 3
+        call WardHint
+        test ebx,ebx
+        jnz drawHint
+        ret
+    .elseif area == 2
         .if workDelay && workHint == 2
             mov ebx,offset offLine
         .elseif !station

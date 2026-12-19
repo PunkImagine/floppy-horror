@@ -103,6 +103,20 @@ SensePlayer proc
     call DistanceToPlayer
     mov hunterSeen,0
     mov hunterHeard,0
+    .if area == 3
+        movaps xmm0,player
+        movaps hunterGoal,xmm0
+        mov hunterState,2
+        mov hunterAlert,164
+        .if hunterDistance <= 127
+            movaps xmm1,hunter
+            invoke Occluded,2
+            jc behindWard
+            mov hunterSeen,1
+        .endif
+    behindWard:
+        ret
+    .endif
     mov hearing,109
     mov vision,510
     mov lampExposure,0
@@ -220,6 +234,16 @@ MoveHunter proc
             subss xmm0,rageStep
         .endif
     .endif
+    .if area == 3
+        movss xmm0,patientWalk
+        .if hunterDistance > 1150
+            movss xmm0,patientCatch
+        .elseif hunterDistance > 548
+            movss xmm0,patientReach
+        .elseif hunterDistance < 213
+            movss xmm0,patientNear
+        .endif
+    .endif
     movss hunterSpeed,xmm0
     movaps xmm0,hunter
     movaps xmm1,hunterGoal
@@ -319,6 +343,11 @@ Hunt proc
     .endif
     inc hunterAge
     call SensePlayer
+    .if area == 3 && (heldGaze || inspection)
+        mov hunterTouch,0
+        mov agitation,36
+        ret
+    .endif
     .if stunned
         mov agitation,21
         ret
@@ -362,6 +391,8 @@ dangerBound:
                 mov lossReason,1
             .elseif area == 2
                 mov lossReason,4
+            .elseif area == 3
+                mov lossReason,5
             .elseif sprinting || chaseTime >= 245
                 mov lossReason,2
             .elseif torch

@@ -26,6 +26,18 @@ northBellName db "north-bell.bmp",0
 listenerName db "listener.bmp",0
 operatorName db "operator.bmp",0
 lobbyReturnName db "bath-hatch.bmp",0
+wardName db "ward.bmp",0
+wardMapName db "ward-map.bmp",0
+patientName db "patient.bmp",0
+exposureName db "exposure.bmp",0
+cameraStandName db "stand-a.bmp",0
+patientAName db "patient-a.bmp",0
+mirrorPassName db "reflection.bmp",0
+mirrorName db "mirror.bmp",0
+wardEastName db "east.bmp",0
+patientCName db "patient-c.bmp",0
+annexeName db "annexe.bmp",0
+patientNearName db "ward-close.bmp",0
 align 4
 serviceRoute label dword
     stepInput 1,16,0,0,officeName
@@ -117,6 +129,39 @@ serviceRoute label dword
     stepInput 311,1,-699
     stepInput 387,1,-668,0,lobbyReturnName
     stepInput 1,0,-1
+    stepInput 1,16,0,0,wardName
+    stepInput 1,256,0,0,wardMapName
+    stepInput 141,1,0,0,patientName
+    stepInput 1,0
+    stepInput 1,16,0,0,exposureName
+    stepInput 157,1,-919
+    stepInput 326,1,272
+    stepInput 344,1,638,0,cameraStandName
+    stepInput 90,1,11
+    stepInput 1,0,1299,0,patientAName
+    stepInput 1,0
+    stepInput 1,16
+    stepInput 589,1,-1301,0,mirrorPassName
+    stepInput 30,1
+    stepInput 1,0,0,0,mirrorName
+    stepInput 1,0
+    stepInput 1,16
+    stepInput 131,1,-1337
+    stepInput 328,1,-718
+    stepInput 295,1,42
+    stepInput 298,1,41
+    stepInput 262,1,635,0,wardEastName
+    stepInput 635,1
+    stepInput 1,0,1336,0,patientCName
+    stepInput 1,0
+    stepInput 1,16
+    stepInput 91,1,-663
+    stepInput 325,1,668
+    stepInput 197,1,-673,0,annexeName
+    stepInput 247,1,673
+    stepInput 135,1,-108
+    stepInput 1,0,-1318,0,patientNearName
+    stepInput 1,0,-1252
     stepInput 73,16,0,0,escapeName
     stepInput 1,128,0,0,resetName
     dd 0

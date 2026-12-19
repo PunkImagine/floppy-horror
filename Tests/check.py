@@ -161,6 +161,7 @@ def verify_run(work, flag):
         names += "office desk office-map red wash tray negative mail issue token claw service".split()
         names += "relay-map relay chart-room chart switchboard trap bridge west-bell wind east-bell".split()
         names += "listen north-bell listener operator bath-hatch".split()
+        names += "ward ward-map patient exposure stand-a patient-a reflection mirror east patient-c annexe ward-close".split()
         names += ["visitor","hand","throat"]
         names += ["title","exit","won","reset"]+[f"{s}-{v}" for v in "abc" for s in ("valve","spin","open")]
     if flag=="-loss":

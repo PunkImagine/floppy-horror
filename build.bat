@@ -18,7 +18,15 @@ if errorlevel 1 exit /b 1
 python -B Tests\check.py %*
 if errorlevel 1 exit /b 1
 python -B Tests\floppy.py
-exit /b %errorlevel%
+if errorlevel 1 exit /b 1
+if /I "%~1"=="--all" (
+    set "FH_DEV_ENV=1"
+    call Tests\lab.bat
+    if errorlevel 1 exit /b 1
+    python -B Tests\attempts.py
+    if errorlevel 1 exit /b 1
+)
+exit /b 0
 
 :assemble
 ml /nologo /c /coff /safeseh /WX %3 /I Source /I Build /FoBuild\%1.obj Source\game.asm

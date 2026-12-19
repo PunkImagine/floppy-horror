@@ -133,7 +133,7 @@ def self_test():
 def audit(work, flag, path, game):
     walls = list(rectangles((work/"walls.bin").read_bytes()))
     rooms = levels((work/"floors.bin").read_bytes())
-    check(len(rooms)==3 and rooms[0][0]==walls,"Grundrisse fehlen")
+    check(len(rooms)==4 and rooms[0][0]==walls,"Grundrisse fehlen")
     bins = [index_boxes(b) for b,_ in rooms]
     zones = (work/"zones.bin").read_bytes()
     counts = TOTALS.unpack((work/"totals.bin").read_bytes())
@@ -193,6 +193,8 @@ def audit(work, flag, path, game):
                 if hunt and not prior_hunt:
                     if level==2:
                         check(h==(-551,1560) and keys&1024 and z[2]==3,"Sucher ohne Ruf")
+                    elif level==3:
+                        check(h==(728,173) and keys&16 and z[2]==1,"Patientin ohne Akte")
                     else:
                         appearance(p, h)
                 else:

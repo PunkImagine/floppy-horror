@@ -20,6 +20,11 @@ DrawOverlay proc
             add eax,127
             invoke DimScene,eax,0
         .endif
+        .if photoFlash
+            imul eax,photoFlash,18
+            imul eax,10101h
+            invoke DimScene,80,eax
+        .endif
         .if actions & MAP_KEY
             call EvacuationPlan
         .elseif inspection

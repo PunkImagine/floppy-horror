@@ -21,6 +21,7 @@ distanceBeam dw 4096*8 dup(?)
 vignette dd NPIX dup(?)
 beam dd NPIX dup(?)
 reflectIndex dd NPIX dup(?)
+portraitIndex dd NPIX dup(?)
 .code
 LightSetting proc
     movdqa xmm0,xmmword ptr roomLight
@@ -43,7 +44,9 @@ LightSetting endp
 ShadeBand proc uses ebx esi edi,firstRow:dword,pastRow:dword
     local limit:dword,dst:dword,tu:dword,tv:dword,depth:dword,shine:dword
     mov eax,offset frame
-    .if reflected
+    .if reflected == 2
+        mov eax,offset portrait
+    .elseif reflected
         mov eax,offset mirror
     .endif
     mov dst,eax
@@ -79,22 +82,21 @@ pixelLoop:
     cvttss2si ecx,xmm3
     mov tu,ebx
     mov tv,ecx
+    mov edx,[esi+F_M]
+    .if edx >= T_SKIN && edx != T_SILVER
+        ; Double before discarding the fraction so that odd texels survive.
+        ; Light maps remain in world centimetres.
+        add ebx,ebx
+        add ecx,ecx
+        add eax,eax
+    .endif
     shr ebx,4
     shr ecx,4
     add ebx,[esi+F_S]
     add ecx,[esi+F_T]
     and ebx,255
     and ecx,255
-    mov edx,[esi+F_M]
-    .if edx >= T_SKIN
-        ; Twice the texel density on high relief equipment. Light maps
-        ; remain in world centimetres and retain their original resolution.
-        add ebx,ebx
-        add ecx,ecx
-        and ebx,255
-        and ecx,255
-        add eax,eax
-    .elseif edx == T_CHECK && tu >= 4096 && tu < 8192 && tv >= 4096 && tv < 12288
+    .if edx == T_CHECK && tu >= 4096 && tu < 8192 && tv >= 4096 && tv < 12288
         mov edx,T_STEPS
     .endif
     imul edx,PAGEBYTES
@@ -178,6 +180,11 @@ lit:
         pminsw xmm1,xmmword ptr word255
     .endif
 emissive:
+    ; The image of the patient cuts through the front layer of mist.
+    .if reflected == 2 && (dword ptr [esi+F_FLAGS] & LIVE)
+        shr eax,1
+        and eax,-16
+    .endif
     pmullw xmm0,xmm1
     psrlw xmm0,7
     pmullw xmm0,xmmword ptr distanceGain[eax]
@@ -185,6 +192,19 @@ emissive:
     paddw xmm0,xmmword ptr distanceFog[eax]
     cmp reflected,0
     jne packPixel
+    .if dword ptr [esi+F_M] == T_SILVER
+        ; Dark, clear regions return the reflected scene. Corrosion and
+        ; de-silvered edges obscure it with the wall's local colour.
+        mov ebx,portraitIndex[edi*4]
+        movd xmm1,portrait[ebx*4]
+        punpcklbw xmm1,xmm7
+        movdqa xmm2,xmmword ptr word128
+        psubusw xmm2,xmm0
+        pmullw xmm1,xmm2
+        psrlw xmm1,7
+        paddw xmm0,xmm1
+        jmp darkEdges
+    .endif
     test dword ptr [esi+F_FLAGS],WET
     jz darkEdges
     mov ebx,reflectIndex[edi*4]
@@ -285,6 +305,11 @@ MakeFog proc uses esi ebx edi
             shr edx,1
             add eax,edx
             mov reflectIndex[edi*4],eax
+            mov eax,ebx
+            shr eax,1
+            imul eax,SWIDTH/2
+            add eax,edx
+            mov portraitIndex[edi*4],eax
             lea eax,[esi-SWIDTH/2-9]
             lea edx,[ebx-SHEIGHT/2-16]
             imul eax,eax

@@ -18,6 +18,9 @@ ResetFloor proc
     mov hideCount,0
     mov whistleDelay,0
     mov hornTone,0
+    mov heldGaze,0
+    mov photoFlash,0
+    mov shutter,0
     mov station,-1
     mov inspection,0
     mov workHint,0
@@ -64,6 +67,11 @@ EnterFloor proc idx:dword
         mov legendSize,5
         mov refuges,offset receiverHides
         mov hideCount,3
+    .elseif area == 3
+        mov jobTable,offset therapyJobs
+        mov numJobs,5
+        mov legendWords,offset wardLegend
+        mov legendSize,5
     .endif
     ret
 EnterFloor endp
@@ -86,6 +94,10 @@ ReachStation proc uses esi ebx
         cvtsi2ss xmm4,dword ptr [esi+8]
         comiss xmm2,xmm4
         ja notHere
+        .if area == 3 && ebx >= 1 && ebx <= 3
+            mov station,ebx
+            ret
+        .endif
         mulss xmm0,sinYaw
         mulss xmm1,cosYaw
         addss xmm0,xmm1
@@ -160,7 +172,7 @@ ListenLine proc
         mov inspection,2
     .elseif station == 4 && (pressed & USE_KEY)
         .if jobFlags == 15
-            call ComeHome
+            invoke EnterFloor,3
         .else
             mov doorSound,2
         .endif
@@ -204,9 +216,17 @@ done:
     ret
 ListenLine endp
 
+include shutter.inc
+
 Jobs proc
     inc areaTime
     mov inspection,0
+    .if photoFlash
+        dec photoFlash
+    .endif
+    .if area == 3
+        call Spotlight
+    .endif
     .if scareTicks
         dec scareTicks
     .endif
@@ -225,6 +245,8 @@ Jobs proc
             call Develop
         .elseif area == 2
             call ListenLine
+        .elseif area == 3
+            call ExposePlate
         .endif
     .endif
     ret

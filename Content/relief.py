@@ -147,3 +147,68 @@ def baffle():
     value*=1-.76*hole-.35*recess
     return finish(h,value,pigment,19,("110e12","43282a","803c31","bd6847","ffcd84"),
                   ("061413","344642","75948a","ebe8c2"))
+
+
+def mosaic():
+    # Individually bedded tesserae form a two-colour wave. Missing pieces
+    # reveal the porous concrete below, not another tile.
+    rng=np.random.default_rng(16777)
+    cloud=noise(rng,18)
+    chip=noise(rng,2)
+    pits=noise(rng,.45)
+    lime,scale=oxide(rng,cloud+.36*chip-2.08,.38+.13*chip,98)
+    x=X+.20*chip+.62*noise(rng,21)
+    y=Y+.19*chip+.47*noise(rng,29)
+    tx=np.floor(x/16).astype('i')%16
+    ty=np.floor(y/16).astype('i')%16
+    def tile():
+        return rng.random((16,16)).astype('f')[ty,tx]
+    u=x%16-8
+    v=y%16-8
+    tilt=(tile()-.5)*.11
+    a,b=abs(u+v*tilt),abs(v-u*tilt)
+    dist=np.maximum(np.maximum(a,b),.72*(a+b)-2.5)
+    active=tile()>.037
+    gap=sat((7.45-dist+.11*pits-.74*lime)*2)*active
+    z=.19*chip+.17*pits+.43*cloud
+    bed=1.94+tile()*.8-.0042*(u*u+v*v)+.16*chip+.021*pits+cloud*.45
+    h=z*(1-gap)+gap*(bed-.14*lime)
+    # A wave crests twice on each band.
+    curve=(ty+np.rint(np.sin((tx+.5)*TAU/8)*1.5))%8
+    light=(curve<=1)|(curve==5)
+    gleam=.061+tile()*.11
+    ink=.52+.19*tile()+.047*cloud+.13*(curve==3)+gleam*sat(1-abs(u+v+6))
+    value=(1-gap)*(.42+.16*pits+.095*chip)+gap*(ink-.4*lime-.14*scale)
+    return finish(h,value,(light*gap+1-gap)*sat(2.5-2*lime),18,
+                  ("03172a","083754","177c95","48bdb1","adf9d1"),
+                  ("161925","2f484b","818b7d","d7d4a9","ffefbb"))
+
+
+def silver():
+    # Mercury has separated along several impact rays. The reflected
+    # scene will show through the dark centre, clouded below the crust.
+    rng=np.random.default_rng(6735)
+    stain=noise(rng,18)
+    flow=noise(rng,4,50)
+    craze=noise(rng,2)
+    dust=noise(rng,.47)
+    y=Y+.36*craze+.16*dust
+    x=X+.65*craze+.12*dust
+    seam=np.minimum(abs((x+128)%256-128),abs((y+128)%256-128))
+    pit=.48*stain+1.93*sat((40-seam)/40)+.26*flow+.22*craze+.07*dust-1.86
+    salt,bleed=oxide(rng,pit,.16+.39*sat(1-seam/58)+.063*flow,163)
+    broken=sat(3.1*salt-.44+.2*dust)
+    arcs=np.zeros_like(Y)
+    for ox,oy in ((32,39),(207,241)):
+        u,v=x-ox,y-oy
+        for a in range(13):
+            phi=TAU*(a+rng.random()*.54)/13
+            d=u*np.cos(phi)+v*np.sin(phi)
+            offset=abs(u*np.sin(phi)-v*np.cos(phi)+np.sin(d/12)*1.71)
+            ray=sat(1.13-1.75*offset)*sat(d)*sat(rng.uniform(32,112)-d)
+            arcs=np.maximum(arcs,ray)
+    h=.059*stain+.043*flow+.024*dust+broken*(.4*craze+.18*dust)+.3*arcs
+    value=.19+.048*stain+.019*craze+.021*flow+.17*bleed+.51*arcs
+    value+=broken*(.39+.08*craze-.06*flow)
+    return finish(h,value,broken,17,("06090e","132329","2d454c","627b7b","c7ddcd"),
+                  ("241719","55362c","908570","d6c6a9","ffe3bb"))

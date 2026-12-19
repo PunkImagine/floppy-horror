@@ -3,6 +3,8 @@ nightBoards db "FUNDB",93,"RO",0,"DUNKELKAMMER",0,"AUSGABE",0,"DIENSTGANG",0
             db "FACH  07",0,"FACH  17",0,"FACH  71",0,"NOCH  1  IM BAD",0
 signalBoards db "RUFANLAGE",0,"SCHALTFOLGE",0,"HORN WEST",0,"HORN OST",0
              db "HORN NORD",0,"BEWEGUNGSBAD",0,"< WEST",0,"OST >",0
+wardBoards db "LICHTTHERAPIE",0,"PATIENTIN 17",0,"A   DIREKT",0,"B   SPIEGEL",0
+           db "C   DIREKT",0,"MASCHINENHAUS",0,"NICHT BLINZELN",0,"ZU STELLE C >",0
 .code
 
 MakeBoards proc uses esi ebx edi

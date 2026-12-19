@@ -118,6 +118,7 @@ align 16
 polygons db MAXFACE*P_SIZE dup(?)
 frame dd NPIX dup(?)
 mirror dd NPIX/4 dup(?)
+portrait dd NPIX/4 dup(?)
 zBuffer real4 NPIX dup(?)
 faceIds dd NPIX dup(?)
 uBuffer real4 NPIX dup(?)
@@ -158,13 +159,15 @@ T_CLOCK equ 35
 T_STEPS equ 36
 T_VALVE equ 37
 T_PRINT equ 38
-PRINT_COUNT equ 2
-LEVELS equ 3
+PRINT_COUNT equ 3
+LEVELS equ 4
 T_DIRECTORY equ T_PRINT+PRINT_COUNT
 T_SKIN equ T_DIRECTORY+LEVELS-1
 T_VITREOUS equ T_SKIN
 T_BAFFLE equ T_SKIN+1
-SKIN_COUNT equ 2
+T_MOSAIC equ T_SKIN+2
+T_SILVER equ T_SKIN+3
+SKIN_COUNT equ 4
 T_OTHER equ T_SKIN+SKIN_COUNT
 if T_OTHER GT NTEX
     .err
@@ -211,6 +214,9 @@ hideCount dd ?
 legendWords dd ?
 legendSize dd ?
 hornTone dd ?
+heldGaze dd ?
+photoFlash dd ?
+shutter dd ?
 running dd ?
 choice dd ?
 helpPage dd ?

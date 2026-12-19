@@ -88,6 +88,10 @@ DrawFrame proc
     loadi xmm0,SHEIGHT/4
     movss midY,xmm0
     call DrawPass
+    .if area == 3
+        mov reflected,2
+        call DrawPass
+    .endif
     mov reflected,0
     mov imageW,SWIDTH
     mov imageH,SHEIGHT
