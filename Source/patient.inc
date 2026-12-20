@@ -12,15 +12,29 @@ PatientHead proc uses ebx
     invoke Tube,0,-14,-4,0,-20,-10,2,6,11,T_INK
     invoke Tube,0,-20,-10,0,-22,-23,6,3,11,T_INK
     invoke Tube,0,-22,-22,-1,-21,-46,1,0,5,T_DARKRED
-    for side,<-1,1>
-        invoke Tube,side*6,-9,3,side*7,-15,2,7,6,10,T_INK
-        invoke Tube,side*7,-15,2,side*7,-16,2,6,0,10,T_INK
-        invoke Tube,side*7,-16,2,side*7,-18,2,1,0,6,T_LAMP
-        invoke Tube,side*8,-13,-1,side*9,-13,-12,2,0,5,T_DARKRED
-        pipe side*12,2,3,side*23,-1,2,4,T_PIPE,7
-        pipe side*23,-1,2,side*22,1,26,2,T_STEEL,6
-        pipe side*22,1,26,side*10,3,32,1,T_GOLD,5
-    endm
+    mov ebx,-1
+    .repeat
+        imul eax,ebx,6
+        imul edx,ebx,7
+        invoke Tube,eax,-9,3,edx,-15,2,7,6,10,T_INK
+        imul eax,ebx,7
+        invoke Tube,eax,-15,2,eax,-16,2,6,0,10,T_INK
+        imul eax,ebx,7
+        invoke Tube,eax,-16,2,eax,-18,2,1,0,6,T_LAMP
+        imul eax,ebx,8
+        imul edx,ebx,9
+        invoke Tube,eax,-13,-1,edx,-13,-12,2,0,5,T_DARKRED
+        imul eax,ebx,12
+        imul edx,ebx,23
+        pipe eax,2,3,edx,-1,2,4,T_PIPE,7
+        imul eax,ebx,23
+        imul edx,ebx,22
+        pipe eax,-1,2,edx,1,26,2,T_STEEL,6
+        imul eax,ebx,22
+        imul edx,ebx,10
+        pipe eax,1,26,edx,3,32,1,T_GOLD,5
+        add ebx,2
+    .until sdword ptr ebx > 1
     pipe -10,3,32,6,3,32,1,T_RUST,5
     ; Hair hangs from the temple in irregular wet strings.
     mov ebx,-5

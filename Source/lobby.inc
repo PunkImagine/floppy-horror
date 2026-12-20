@@ -1,5 +1,5 @@
 .code
-Lobby proc
+Lobby proc uses ebx
     slab -320,-200,320,840,368,T_CHECK
     wall -354,-200,-320,840
     wall 320,-200,354,840
@@ -41,11 +41,12 @@ Lobby proc
     brick -128,398,110,-122,520,254,T_ENAMEL,2
     brick -280,282,113,-124,287,125,T_PIPE
     brick -316,282,239,-119,288,254,T_PIPE
-    counterX = -310
-    repeat 14
-        brick counterX,283,124,counterX+3,287,241,T_RUST
-        counterX = counterX+14
-    endm
+    mov ebx,-310
+    .repeat
+        lea eax,[ebx+3]
+        brick ebx,283,124,eax,287,241,T_RUST
+        add ebx,14
+    .until sdword ptr ebx > -128
     brick -319,283,181,-120,287,184,T_RUST
     brick -250,277,265,-129,286,311,T_BLACK
     plate -240,276,271,101,0,34,T_SIGNS,0,204

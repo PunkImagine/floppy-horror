@@ -1,6 +1,25 @@
 ; Geometry construction. AddFace takes origin, full U and V in xmm0..2
 ; and material in eax. It returns a face pointer, or zero for a degenerate face.
+; A single construction origin for repeated fixtures. Translate integer
+; endpoints before tessellating so the normals and seams are identical.
+; Mounts do not nest. The origin is zero throughout play.
+.data?
+align 16
+buildOrigin dd 4 dup(?)
 .code
+Mount proc px:sdword,py:sdword,pz:sdword
+    movdqu xmm0,xmmword ptr px
+    andps xmm0,maskXYZ
+    movaps xmmword ptr buildOrigin,xmm0
+    ret
+Mount endp
+
+Unmount proc
+    xorps xmm0,xmm0
+    movaps xmmword ptr buildOrigin,xmm0
+    ret
+Unmount endp
+
 AddFace proc uses edi
     mov edi,numFaces
     cmp edi,MAXFACE
@@ -55,6 +74,7 @@ AddFace endp
 
 Quad proc px:sdword,py:sdword,pz:sdword,ux:sdword,uy:sdword,uz:sdword,vx:sdword,vy:sdword,vz:sdword,mat:dword
     movdqu xmm0,xmmword ptr px
+    paddd xmm0,xmmword ptr buildOrigin
     movdqu xmm1,xmmword ptr ux
     movdqu xmm2,xmmword ptr vx
     cvtdq2ps xmm0,xmm0
@@ -75,6 +95,8 @@ MakeBox proc uses edi,x0:sdword,y0:sdword,z0:sdword,x1:sdword,y1:sdword,z1:sdwor
         add edi,offset boxes
         movdqu xmm0,xmmword ptr x0
         movdqu xmm1,xmmword ptr x1
+        paddd xmm0,xmmword ptr buildOrigin
+        paddd xmm1,xmmword ptr buildOrigin
         cvtdq2ps xmm0,xmm0
         cvtdq2ps xmm1,xmm1
         andps xmm0,maskXYZ
@@ -116,6 +138,7 @@ AddLamp proc uses edi,px:sdword,py:sdword,pz:sdword,radius:sdword,red:sdword,gre
     imul edi,L_SIZE
     add edi,offset lamps
     movdqu xmm0,xmmword ptr px
+    paddd xmm0,xmmword ptr buildOrigin
     cvtdq2ps xmm0,xmm0
     andps xmm0,maskXYZ
     movaps [edi+L_POS],xmm0

@@ -152,26 +152,40 @@ MakeSigns proc uses ebx esi edi
 MakeSigns endp
 
 ; A single, broken trail of bare prints leading away from the pool.
-printFoot macro px,py,sgn
-    invoke DiskFill,px,py,5,330f0bh
-    invoke DiskFill,px+sgn,py+5,4,451511h
-    invoke DiskFill,px+2*sgn,py+10,4,35120bh
-    invoke DiskFill,px+sgn,py+15,6,401609h
-    invoke DiskFill,px-4*sgn,py+23,2,35110ah
-    invoke DiskFill,px+sgn,py+23,1,4a1b10h
-    invoke DiskFill,px+4*sgn,py+21,1,371007h
-    invoke DiskFill,px+7*sgn,py+19,1,551100h
-endm
+; Sole impression. Signed offsets describe the left foot. The right
+; impression uses the same nibs mirrored across its local centre.
+.data
+sole db  0,0,5,0bh,0fh,33h,   1,5,4,11h,15h,45h
+     db  2,10,4,0bh,12h,35h, 1,15,6,09h,16h,40h
+     db -4,23,2,0ah,11h,35h, 1,23,1,10h,1bh,4ah
+     db  4,21,1,07h,10h,37h, 7,19,1,00h,11h,55h
+.code
+Footprint proc uses ebx esi edi,px:sdword,py:sdword,side:sdword
+    mov esi,offset sole
+    .repeat
+        movsx eax,byte ptr [esi]
+        imul eax,side
+        add eax,px
+        movzx edx,byte ptr [esi+1]
+        add edx,py
+        movzx edi,byte ptr [esi+2]
+        mov ebx,[esi+2]
+        shr ebx,8
+        invoke DiskFill,eax,edx,edi,ebx
+        add esi,6
+    .until esi >= offset sole+48
+    ret
+Footprint endp
 MakeTrail proc uses ebx esi edi
     mov esi,offset pages+T_CHECK*PAGEBYTES
     mov edi,offset pages+T_STEPS*PAGEBYTES
     mov ecx,65536
     rep movsd
     invoke PagePaper,T_STEPS
-    printFoot 96,9,-1
-    printFoot 133,76,1
-    printFoot 113,152,-1
-    printFoot 130,223,1
+    invoke Footprint,96,9,-1
+    invoke Footprint,133,76,1
+    invoke Footprint,113,152,-1
+    invoke Footprint,130,223,1
     invoke RectFill,120,125,2,47,3a1611h
     invoke RectFill,122,107,1,59,3b1814h
     invoke DiskFill,151,108,3,460912h

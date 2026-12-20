@@ -1,38 +1,67 @@
 ; West changing rooms. A double row of numbered lockers forms each island.
-lockerRow macro px,py,firstID
-    brick px,py,0,px+588,py+105,198,T_BLACK,3
-    brick px-4,py-6,198,px+592,py+112,203,T_ENAMEL
-    lockerX = px
-    lockerID = firstID
-    repeat 12
-        if (lockerID EQ 5) or (lockerID EQ 29)
+.code
+; Label positions run across the eight columns of the original sheet.
+LockerNumber proc uses ebx,colID:dword,px:sdword,py:sdword,span:sdword
+    invoke Quad,px,py,117,span,0,0,0,0,21,T_MARKS
+    mov ebx,colID
+    and ebx,7
+    shl ebx,5
+    mov [eax+F_S],ebx
+    mov ebx,colID
+    shr ebx,3
+    shl ebx,5
+    mov edx,235
+    sub edx,ebx
+    mov [eax+F_T],edx
+    ret
+LockerNumber endp
+
+LockerRow proc uses ebx esi edi,px:sdword,py:sdword,firstID:dword
+    invoke Mount,px,py,0
+    brick 0,0,0,588,105,198,T_BLACK,3
+    brick -4,-6,198,592,112,203,T_ENAMEL
+    mov ebx,px
+    mov esi,firstID
+    mov edi,12
+    .repeat
+        invoke Mount,ebx,py,0
+        .if esi == 5 || esi == 29
             ; Bent-open door.
-            brick lockerX+4,py-4,8,lockerX+7,py,192,T_RUST
-            brick lockerX+4,py-4,135,lockerX+46,py,138,T_STEEL
-            invoke Quad,lockerX+1,py-5,8,32,-35,0,0,0,185,T_LOCKER
+            brick 4,-4,8,7,0,192,T_RUST
+            brick 4,-4,135,46,0,138,T_STEEL
+            invoke Quad,1,-5,8,32,-35,0,0,0,185,T_LOCKER
             or dword ptr [eax+F_FLAGS],TWOSIDE
-            brick lockerX,py-37,0,lockerX+34,py,190,-1,SOLID
-        else
-            brick lockerX+1,py-3,8,lockerX+48,py,194,T_LOCKER
+            brick 0,-37,0,34,0,190,-1,SOLID
+        .else
+            brick 1,-3,8,48,0,194,T_LOCKER
             mov edx,numFaces
             shl edx,7
-            mov dword ptr faces[edx-6*F_SIZE+F_S],(lockerID MOD 4)*64
-            brick lockerX+37,py-7,87,lockerX+42,py-3,105,T_BLACK
-            plate lockerX+9,py-4,117,32,0,21,T_MARKS,(lockerID MOD 8)*32,(lockerID/8)*32
-        endif
-        brick lockerX+1,py+105,8,lockerX+48,py+109,194,T_LOCKER
+            mov eax,esi
+            and eax,3
+            shl eax,6
+            mov dword ptr faces[edx-6*F_SIZE+F_S],eax
+            brick 37,-7,87,42,-3,105,T_BLACK
+            invoke LockerNumber,esi,9,-4,32
+        .endif
+        brick 1,105,8,48,109,194,T_LOCKER
         mov edx,numFaces
         shl edx,7
-        mov dword ptr faces[edx-5*F_SIZE+F_S],((lockerID+1) MOD 4)*64
-        brick lockerX+7,py+109,87,lockerX+12,py+113,105,T_BLACK
-        plate lockerX+40,py+110,117,-32,0,21,T_MARKS,((lockerID+12) MOD 8)*32,((lockerID+12)/8)*32
-        lockerX = lockerX+49
-        lockerID = lockerID+1
-    endm
-endm
+        lea eax,[esi+1]
+        and eax,3
+        shl eax,6
+        mov dword ptr faces[edx-5*F_SIZE+F_S],eax
+        brick 7,109,87,12,113,105,T_BLACK
+        lea eax,[esi+12]
+        invoke LockerNumber,eax,40,110,-32
+        add ebx,49
+        inc esi
+        dec edi
+    .until !edi
+    call Unmount
+    ret
+LockerRow endp
 
-.code
-Lockers proc
+Lockers proc uses ebx
     slab -2330,840,-940,3040,368,T_CHECK
     wall -2370,800,-2330,3080
     wall -2330,800,-940,840
@@ -41,8 +70,8 @@ Lockers proc
     wall -1472,2594,-1434,3040
     brick -1491,1247,0,-1415,1286,245,T_ENAMEL,3
     brick -1491,2577,0,-1415,2616,245,T_ENAMEL,3
-    lockerRow -1993,1510,0
-    lockerRow -1993,2234,24
+    invoke LockerRow,-1993,1510,0
+    invoke LockerRow,-1993,2234,24
     bench -1900,1794
     brick -1842,1789,48,-1780,1844,53,T_GAUZE
     brick -1842,1788,11,-1780,1793,48,T_GAUZE
@@ -53,15 +82,17 @@ Lockers proc
     plate -1167,2000,111,0,-100,142,T_POSTER,0,0
     brick -1133,1480,0,-1126,2288,4,T_GRATE
     ; Private cubicles on the far wall, the last curtain is torn open.
-    cabinY = 1037
-    repeat 5
-        brick -2330,cabinY,0,-2114,cabinY+11,239,T_ENAMEL,3
-        pipe -2119,cabinY,229,-2119,cabinY+361,229,3,T_STEEL
-        brick -2330,cabinY+42,0,-2273,cabinY+305,44,T_WOOD,3
-        brick -2128,cabinY+14,21,-2118,cabinY+146,224,T_GAUZE,3
-        brick -2128,cabinY+298,21,-2118,cabinY+357,224,T_GAUZE,3
-        cabinY = cabinY+361
-    endm
+    mov ebx,1037
+    .repeat
+        invoke Mount,0,ebx,0
+        brick -2330,0,0,-2114,11,239,T_ENAMEL,3
+        pipe -2119,0,229,-2119,361,229,3,T_STEEL
+        brick -2330,42,0,-2273,305,44,T_WOOD,3
+        brick -2128,14,21,-2118,146,224,T_GAUZE,3
+        brick -2128,298,21,-2118,357,224,T_GAUZE,3
+        add ebx,361
+    .until ebx >= 2842
+    call Unmount
     brick -2330,2842,0,-2114,2855,239,T_ENAMEL,3
     girder -2330,1467,1390,314
     girder -2330,2440,1390,314
@@ -84,7 +115,7 @@ Lockers proc
 Lockers endp
 
 ; East showers. Two ranks of cold taps, broken drains and shattered partitions.
-ShowerRoom proc
+ShowerRoom proc uses ebx
     slab 940,840,2330,3040,394,T_FLOOR
     wall 940,800,2330,840,394
     wall 2330,800,2370,3080,394
@@ -103,20 +134,22 @@ ShowerRoom proc
     pipe 1522,845,314,1522,3039,314,8,T_RUST
     pipe 2131,845,315,2131,3039,315,10,T_STEEL
     pipe 1373,845,305,1373,3039,305,12,T_RUST
-    tapY = 1510
-    repeat 6
-        pipe 1656,tapY,78,1656,tapY,229,3,T_STEEL
-        pipe 1535,tapY,78,1535,tapY,229,3,T_STEEL
-        pipe 1656,tapY,224,1703,tapY,218,3,T_RUST
-        pipe 1535,tapY,224,1488,tapY,218,3,T_RUST
-        invoke Tube,1703,tapY,218,1708,tapY,205,4,13,8,T_STEEL
-        invoke Tube,1488,tapY,218,1483,tapY,205,4,13,8,T_STEEL
-        brick 1647,tapY-14,99,1665,tapY+14,113,T_STEEL
-        brick 1526,tapY-14,99,1544,tapY+14,113,T_STEEL
-        brick 1665,tapY-11,102,1673,tapY-4,110,T_RED
-        brick 1518,tapY+4,102,1526,tapY+11,110,T_AQUA
-        tapY = tapY+163
-    endm
+    mov ebx,1510
+    .repeat
+        invoke Mount,0,ebx,0
+        pipe 1656,0,78,1656,0,229,3,T_STEEL
+        pipe 1535,0,78,1535,0,229,3,T_STEEL
+        pipe 1656,0,224,1703,0,218,3,T_RUST
+        pipe 1535,0,224,1488,0,218,3,T_RUST
+        invoke Tube,1703,0,218,1708,0,205,4,13,8,T_STEEL
+        invoke Tube,1488,0,218,1483,0,205,4,13,8,T_STEEL
+        brick 1647,-14,99,1665,14,113,T_STEEL
+        brick 1526,-14,99,1544,14,113,T_STEEL
+        brick 1665,-11,102,1673,-4,110,T_RED
+        brick 1518,4,102,1526,11,110,T_AQUA
+        add ebx,163
+    .until ebx >= 2488
+    call Unmount
     brick 1935,1168,0,1967,1492,247,T_TILE,3
     brick 1935,1897,0,1967,2352,247,T_TILE,3
     brick 1933,1164,247,1969,1496,252,T_RED

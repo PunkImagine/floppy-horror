@@ -116,6 +116,8 @@ TubeVectors endp
 Tube proc x0:sdword,y0:sdword,z0:sdword,x1:sdword,y1:sdword,z1:sdword,r0:dword,r1:dword,sides:dword,mat:dword
     movdqu xmm0,xmmword ptr x0
     movdqu xmm1,xmmword ptr x1
+    paddd xmm0,xmmword ptr buildOrigin
+    paddd xmm1,xmmword ptr buildOrigin
     cvtdq2ps xmm0,xmm0
     cvtdq2ps xmm1,xmm1
     andps xmm0,maskXYZ

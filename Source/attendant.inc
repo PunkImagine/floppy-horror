@@ -20,7 +20,7 @@ align 16
 unitY real4 0.0,1.0,0.0,0.0
 .data?
 .code
-FaceMesh proc
+FaceMesh proc uses ebx
     ; jaw, crown, bruised sockets, wet open mouth
     invoke Tube,0,-5,-19,0,-3,-9,4,10,12,T_BONE
     invoke Tube,0,-3,-9,0,0,6,10,14,12,T_BONE
@@ -29,48 +29,74 @@ FaceMesh proc
     invoke Tube,0,2,7,0,1,16,15,12,16,T_RED
     invoke Tube,0,1,16,0,1,21,12,1,16,T_STAIN
     pipe 0,1,7,0,1,9,15,T_DARKRED,14
-    faceSide = -1
-    repeat 2
-        invoke Tube,faceSide*5,-7,4,faceSide*6,-13,4,7,5,9,T_INK
-        invoke Tube,faceSide*6,-13,4,faceSide*6,-14,4,5,0,9,T_INK
-        invoke Tube,faceSide*6,-13,4,faceSide*6,-15,4,1,0,6,T_LAMP
-        invoke Tube,faceSide*4,-12,1,faceSide*6,-12,-6,2,0,5,T_DARKRED
-        invoke Tube,faceSide*8,-11,2,faceSide*10,-10,-15,2,0,5,T_STAIN
-        invoke Tube,faceSide*12,-3,6,faceSide*13,-11,-13,2,1,4,T_INK
-        invoke Tube,faceSide*13,-11,-13,faceSide*16,-12,-38,1,0,4,T_INK
-        invoke Tube,faceSide*14,1,9,faceSide*17,-3,-23,2,0,4,T_INK
-        faceSide = 1
-    endm
+    mov ebx,-1
+    .repeat
+        imul eax,ebx,5
+        imul edx,ebx,6
+        invoke Tube,eax,-7,4,edx,-13,4,7,5,9,T_INK
+        imul eax,ebx,6
+        invoke Tube,eax,-13,4,eax,-14,4,5,0,9,T_INK
+        imul eax,ebx,6
+        invoke Tube,eax,-13,4,eax,-15,4,1,0,6,T_LAMP
+        imul eax,ebx,4
+        imul edx,ebx,6
+        invoke Tube,eax,-12,1,edx,-12,-6,2,0,5,T_DARKRED
+        imul eax,ebx,8
+        imul edx,ebx,10
+        invoke Tube,eax,-11,2,edx,-10,-15,2,0,5,T_STAIN
+        imul eax,ebx,12
+        imul edx,ebx,13
+        invoke Tube,eax,-3,6,edx,-11,-13,2,1,4,T_INK
+        imul eax,ebx,13
+        imul edx,ebx,16
+        invoke Tube,eax,-11,-13,edx,-12,-38,1,0,4,T_INK
+        imul eax,ebx,14
+        imul edx,ebx,17
+        invoke Tube,eax,1,9,edx,-3,-23,2,0,4,T_INK
+        add ebx,2
+    .until sdword ptr ebx > 1
     invoke Tube,0,-13,-2,0,-14,-8,3,6,10,T_DARKRED
     invoke Tube,0,-14,-8,0,-12,-21,6,2,10,T_DARKRED
     invoke Tube,0,-15,-4,0,-16,-8,3,5,10,T_INK
     invoke Tube,0,-16,-8,0,-13,-20,5,2,10,T_INK
-    tooth = -3
-    repeat 4
-        invoke Tube,tooth,-20,-6,tooth,-20,-9,1,0,4,T_BONE
-        tooth = tooth+2
-    endm
+    mov ebx,-3
+    .repeat
+        invoke Tube,ebx,-20,-6,ebx,-20,-9,1,0,4,T_BONE
+        add ebx,2
+    .until sdword ptr ebx > 3
     invoke Tube,-2,-15,-17,-3,-17,-30,1,0,4,T_STAIN
     ret
 FaceMesh endp
 
 ; A voice coil replaces the face. The two outboard cones point
 ; forward. The brass yoke moves with the head, not with the torso.
-ListenerMask proc
+ListenerMask proc uses ebx
     invoke Tube,0,1,-17,0,1,16,13,16,14,T_INK
     invoke Tube,0,1,16,0,1,22,16,7,14,T_PIPE
     invoke Tube,0,-9,-11,0,-27,-14,6,14,16,T_RED
     invoke Tube,0,-27,-14,0,-28,-14,14,10,16,T_GOLD
     invoke Tube,0,-28,-14,0,-29,-14,10,0,16,T_INK
     invoke Tube,0,-28,-14,0,-31,-14,3,1,11,T_EMBER
-    for side,<-1,1>
-        invoke Tube,side*11,-2,7,side*17,-12,8,7,12,13,T_PIPE
-        invoke Tube,side*17,-12,8,side*18,-16,8,12,13,13,T_GOLD
-        invoke Tube,side*18,-16,8,side*18,-17,8,13,0,13,T_GRATE
-        invoke Tube,side*18,-17,8,side*18,-18,8,5,0,8,T_INK
-        pipe side*13,1,-4,side*16,-3,-28,2,T_GOLD,6
-        pipe side*16,-3,-28,side*8,-16,-36,1,T_PIPE,5
-    endm
+    mov ebx,-1
+    .repeat
+        imul eax,ebx,11
+        imul edx,ebx,17
+        invoke Tube,eax,-2,7,edx,-12,8,7,12,13,T_PIPE
+        imul eax,ebx,17
+        imul edx,ebx,18
+        invoke Tube,eax,-12,8,edx,-16,8,12,13,13,T_GOLD
+        imul eax,ebx,18
+        invoke Tube,eax,-16,8,eax,-17,8,13,0,13,T_GRATE
+        imul eax,ebx,18
+        invoke Tube,eax,-17,8,eax,-18,8,5,0,8,T_INK
+        imul eax,ebx,13
+        imul edx,ebx,16
+        pipe eax,1,-4,edx,-3,-28,2,T_GOLD,6
+        imul eax,ebx,16
+        imul edx,ebx,8
+        pipe eax,-3,-28,edx,-16,-36,1,T_PIPE,5
+        add ebx,2
+    .until sdword ptr ebx > 1
     ret
 ListenerMask endp
 

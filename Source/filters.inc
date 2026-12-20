@@ -1,35 +1,39 @@
 ; Filtration plant, north of the two emergency routes.
-vessel macro px,py
-    brick px-99,py-99,0,px+99,py+99,389,-1,3
-    ; Cover the curved sides, foot and protruding gauge with two cross bars.
-    brick px-127,py-62,0,px+127,py+62,356,-1,SOLID
-    brick px-62,py-127,0,px+62,py+127,356,-1,SOLID
-    pipe px,py,0,px,py,36,128,T_BLACK,12
-    invoke Tube,px,py,36,px,py,64,126,113,12,T_RUST
-    pipe px,py,64,px,py,356,113,T_ENAMEL,16
-    pipe px,py,101,px,py,113,118,T_STRIPE,16
-    pipe px,py,285,px,py,300,118,T_RUST,16
-    pipe px,py,340,px,py,354,118,T_STEEL,16
-    invoke Tube,px,py,356,px,py,405,113,34,16,T_PIPE
-    pipe px,py,405,px,py,508,34,T_RUST,10
-    pipe px-36,py-117,12,px-36,py-117,305,6,T_RUST
-    pipe px-11,py-117,12,px-11,py-117,305,6,T_STEEL
-    brick px+9,py-122,136,px+47,py-104,196,T_GOLD
-    brick px+17,py-126,145,px+38,py-122,169,T_BLACK
-    brick px+23,py-127,174,px+35,py-121,186,T_EMBER
-endm
 .code
-Filters proc
+Vessel proc px:sdword,py:sdword
+    invoke Mount,px,py,0
+    brick -99,-99,0,99,99,389,-1,3
+    ; Cover the curved sides, foot and protruding gauge with two cross bars.
+    brick -127,-62,0,127,62,356,-1,SOLID
+    brick -62,-127,0,62,127,356,-1,SOLID
+    pipe 0,0,0,0,0,36,128,T_BLACK,12
+    invoke Tube,0,0,36,0,0,64,126,113,12,T_RUST
+    pipe 0,0,64,0,0,356,113,T_ENAMEL,16
+    pipe 0,0,101,0,0,113,118,T_STRIPE,16
+    pipe 0,0,285,0,0,300,118,T_RUST,16
+    pipe 0,0,340,0,0,354,118,T_STEEL,16
+    invoke Tube,0,0,356,0,0,405,113,34,16,T_PIPE
+    pipe 0,0,405,0,0,508,34,T_RUST,10
+    pipe -36,-117,12,-36,-117,305,6,T_RUST
+    pipe -11,-117,12,-11,-117,305,6,T_STEEL
+    brick 9,-122,136,47,-104,196,T_GOLD
+    brick 17,-126,145,38,-122,169,T_BLACK
+    brick 23,-127,174,35,-121,186,T_EMBER
+    call Unmount
+    ret
+Vessel endp
+
+Filters proc uses ebx
     slab -900,3080,900,4770,516,T_CONCRETE
     wall -940,3080,-900,4810,516
     wall 900,3080,940,4810,516
     wall -900,4770,900,4810,516
     brick -130,3080,0,130,3500,250,T_CONCRETE,3
     brick -136,3080,250,136,3507,269,T_STRIPE,2
-    vessel -490,3584
-    vessel 490,3584
-    vessel -490,4266
-    vessel 490,4266
+    invoke Vessel,-490,3584
+    invoke Vessel,490,3584
+    invoke Vessel,-490,4266
+    invoke Vessel,490,4266
     ; A dogleg, with sight lines under the ducts.
     brick -336,3891,0,336,3952,361,T_CONCRETE,3
     brick -342,3890,342,342,3954,362,T_STRIPE
@@ -43,14 +47,14 @@ Filters proc
     girder -900,3469,1800,462
     girder -900,4100,1800,462
     girder -900,4628,1800,462
-    ductX = -284
-    repeat 5
-        pipe ductX,3085,410,ductX,4768,410,29,T_RUST
-        pipe ductX,3444,410,ductX,3485,410,33,T_STEEL
-        pipe ductX,3921,410,ductX,3962,410,33,T_PIPE
-        pipe ductX,4572,410,ductX,4613,410,33,T_PIPE
-        ductX = ductX+142
-    endm
+    mov ebx,-284
+    .repeat
+        pipe ebx,3085,410,ebx,4768,410,29,T_RUST
+        pipe ebx,3444,410,ebx,3485,410,33,T_STEEL
+        pipe ebx,3921,410,ebx,3962,410,33,T_PIPE
+        pipe ebx,4572,410,ebx,4613,410,33,T_PIPE
+        add ebx,142
+    .until sdword ptr ebx > 284
     pipe 867,3091,55,867,4768,55,21,T_RED
     pipe 867,3091,122,867,4768,122,21,T_PIPE
     pipe -867,3091,55,-867,4768,55,21,T_RED

@@ -14,53 +14,134 @@ plate macro px,py,pz,ux,uy,h,material,leftPos,topPos
     mov dword ptr [eax+F_T],256-topPos-h
 endm
 slab macro x0,y0,x1,y1,height,ground:=<T_FLOOR>,roof:=<T_CEIL>
-    invoke Quad,x0,y0,0,x1-(x0),0,0,0,y1-(y0),0,ground
-    invoke Quad,x0,y1,height,x1-(x0),0,0,0,y0-(y1),0,roof
+    invoke Deck,x0,y0,x1,y1,height,ground,roof
 endm
 wall macro x0,y0,x1,y1,h:=<368>
-    brick x0,y0,0,x1,y1,224,T_TILE,SOLID or CASTS
-    brick x0,y0,224,x1,y1,h,T_PLASTER,CASTS
+    invoke TileWall,x0,y0,x1,y1,h
 endm
 lightBar macro px,py,pz
-    brick px-80,py-12,pz,px+80,py+12,pz+6,T_BLACK
-    brick px-75,py-9,pz-4,px+75,py-4,pz,T_LAMP
-    brick px-75,py+4,pz-4,px+75,py+9,pz,T_LAMP
-    lamp px,py,pz-12,629,141,203,206,38
+    invoke CeilingLight,px,py,pz
 endm
 alarm macro px,py,pz
-    pipe px,py,pz+8,px,py,pz+11,11,T_BLACK
-    brick px-6,py-5,pz-8,px+6,py+5,pz+8,T_EMBER
-    lamp px,py,pz-10,357,416,46,16,30
+    invoke AlarmBell,px,py,pz
 endm
-; A red and chalk-white rescue ring, hanging in an XZ plane.
 ring macro px,py,pz
-    pipe px-9,py,pz+30,px+9,py,pz+30,6,T_WHITE
-    pipe px+9,py,pz+30,px+23,py,pz+23,6,T_RED
-    pipe px+23,py,pz+23,px+30,py,pz+9,6,T_RED
-    pipe px+30,py,pz+9,px+30,py,pz-9,6,T_WHITE
-    pipe px+30,py,pz-9,px+23,py,pz-23,6,T_RED
-    pipe px+23,py,pz-23,px+9,py,pz-30,6,T_RED
-    pipe px+9,py,pz-30,px-9,py,pz-30,6,T_WHITE
-    pipe px-9,py,pz-30,px-23,py,pz-23,6,T_RED
-    pipe px-23,py,pz-23,px-30,py,pz-9,6,T_RED
-    pipe px-30,py,pz-9,px-30,py,pz+9,6,T_WHITE
-    pipe px-30,py,pz+9,px-23,py,pz+23,6,T_RED
-    pipe px-23,py,pz+23,px-9,py,pz+30,6,T_RED
+    invoke Lifebuoy,px,py,pz
 endm
 bench macro px,py
-    brick px,py,0,px+212,py+54,48,-1,SOLID
-    brick px+16,py+3,0,px+23,py+51,43,T_RUST,CASTS
-    brick px+188,py+3,0,px+195,py+51,43,T_RUST,CASTS
-    brick px,py,43,px+212,py+16,48,T_WOOD,CASTS
-    brick px,py+19,43,px+212,py+35,48,T_WOOD,CASTS
-    brick px,py+38,43,px+212,py+54,48,T_WOOD,CASTS
+    invoke Seat,px,py
 endm
 girder macro px,py,len,pz
-    brick px,py-17,pz,px+len,py+17,pz+6,T_RUST,CASTS
-    brick px,py-4,pz+6,px+len,py+4,pz+48,T_PIPE,CASTS
-    brick px,py-17,pz+48,px+len,py+17,pz+54,T_RUST
+    invoke SteelBeam,px,py,len,pz
 endm
 cable macro px,py,pz,len
-    pipe px,py,pz,px-6,py+2,pz-len/2,1,T_INK,5
-    pipe px-6,py+2,pz-len/2,px-3,py,pz-len,1,T_INK,5
+    invoke Wire,px,py,pz,len
 endm
+
+.code
+Deck proc x0:sdword,y0:sdword,x1:sdword,y1:sdword,h:sdword,ground:dword,roof:dword
+    local xLen:dword,yLen:dword
+    mov eax,x1
+    sub eax,x0
+    mov xLen,eax
+    mov eax,y1
+    sub eax,y0
+    mov yLen,eax
+    invoke Quad,x0,y0,0,xLen,0,0,0,yLen,0,ground
+    neg yLen
+    invoke Quad,x0,y1,h,xLen,0,0,0,yLen,0,roof
+    ret
+Deck endp
+
+TileWall proc x0:sdword,y0:sdword,x1:sdword,y1:sdword,h:sdword
+    brick x0,y0,0,x1,y1,224,T_TILE,SOLID or CASTS
+    brick x0,y0,224,x1,y1,h,T_PLASTER,CASTS
+    ret
+TileWall endp
+
+CeilingLight proc px:sdword,py:sdword,pz:sdword
+    invoke Mount,px,py,pz
+    brick -80,-12,0,80,12,6,T_BLACK
+    brick -75,-9,-4,75,-4,0,T_LAMP
+    brick -75,4,-4,75,9,0,T_LAMP
+    lamp 0,0,-12,629,141,203,206,38
+    call Unmount
+    ret
+CeilingLight endp
+
+AlarmBell proc px:sdword,py:sdword,pz:sdword
+    invoke Mount,px,py,pz
+    pipe 0,0,8,0,0,11,11,T_BLACK
+    brick -6,-5,-8,6,5,8,T_EMBER
+    lamp 0,0,-10,357,416,46,16,30
+    call Unmount
+    ret
+AlarmBell endp
+
+; One closed profile in XZ. Every third section is chalk white.
+.data
+buoyArc db -9,30, 9,30, 23,23, 30,9, 30,-9, 23,-23
+        db 9,-30, -9,-30, -23,-23, -30,-9, -30,9, -23,23, -9,30
+.code
+Lifebuoy proc uses ebx esi edi,px:sdword,py:sdword,pz:sdword
+    local x0:sdword,z0:sdword
+    invoke Mount,px,py,pz
+    xor ebx,ebx
+    xor esi,esi
+    .repeat
+        mov edi,T_RED
+        .if !esi
+            mov edi,T_WHITE
+            mov esi,3
+        .endif
+        movsx eax,buoyArc[ebx]
+        mov x0,eax
+        movsx eax,buoyArc[ebx+1]
+        mov z0,eax
+        add ebx,2
+        movsx eax,buoyArc[ebx]
+        movsx edx,buoyArc[ebx+1]
+        pipe x0,0,z0,eax,0,edx,6,edi
+        dec esi
+    .until ebx == 24
+    call Unmount
+    ret
+Lifebuoy endp
+
+Seat proc uses ebx,px:sdword,py:sdword
+    invoke Mount,px,py,0
+    brick 0,0,0,212,54,48,-1,SOLID
+    brick 16,3,0,23,51,43,T_RUST,CASTS
+    brick 188,3,0,195,51,43,T_RUST,CASTS
+    xor ebx,ebx
+    .repeat
+        lea eax,[ebx+16]
+        brick 0,ebx,43,212,eax,48,T_WOOD,CASTS
+        add ebx,19
+    .until ebx > 38
+    call Unmount
+    ret
+Seat endp
+
+SteelBeam proc px:sdword,py:sdword,span:sdword,pz:sdword
+    invoke Mount,px,py,pz
+    brick 0,-17,0,span,17,6,T_RUST,CASTS
+    brick 0,-4,6,span,4,48,T_PIPE,CASTS
+    brick 0,-17,48,span,17,54,T_RUST
+    call Unmount
+    ret
+SteelBeam endp
+
+Wire proc px:sdword,py:sdword,pz:sdword,span:sdword
+    local bend:sdword
+    invoke Mount,px,py,pz
+    mov eax,span
+    shr eax,1
+    neg eax
+    mov bend,eax
+    neg span
+    pipe 0,0,0,-6,2,bend,1,T_INK,5
+    pipe -6,2,bend,-3,0,span,1,T_INK,5
+    call Unmount
+    ret
+Wire endp

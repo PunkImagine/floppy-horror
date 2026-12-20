@@ -1,6 +1,6 @@
 ; Main basin. The black water hides the lower part of the diving tower.
 .code
-Hall proc
+Hall proc uses ebx esi edi
     ; One continuous deck, with exactly aligned seams around the water.
     invoke Quad,-900,840,0,1800,0,0,0,456,0,T_FLOOR
     invoke Quad,-900,2584,0,1800,0,0,0,456,0,T_FLOOR
@@ -32,55 +32,61 @@ Hall proc
     wall 900,840,940,974,688
     wall 900,1174,940,2680,688
     wall 900,2880,940,3040,688
-    doorY = 974
-    repeat 2
-        brick -940,doorY,246,-900,doorY+200,688,T_CONCRETE,2
-        brick 900,doorY,246,940,doorY+200,688,T_CONCRETE,2
-        slab -940,doorY,-900,doorY+200,246
-        slab 900,doorY,940,doorY+200,246
-        brick -900,doorY-20,256,-892,doorY+220,302,T_BLACK
-        brick 892,doorY-20,256,900,doorY+220,302,T_BLACK
-        plate -891,doorY-14,262,0,212,35,T_SIGNS,0,68
-        plate 891,doorY+191,262,0,-192,35,T_SIGNS,0,102
-        lamp -821,doorY+88,227,447,253,189,84
-        lamp 817,doorY+88,242,410,62,208,238
-        doorY = 2680
-    endm
+    mov ebx,974
+    .repeat
+        invoke Mount,0,ebx,0
+        brick -940,0,246,-900,200,688,T_CONCRETE,2
+        brick 900,0,246,940,200,688,T_CONCRETE,2
+        slab -940,0,-900,200,246
+        slab 900,0,940,200,246
+        brick -900,-20,256,-892,220,302,T_BLACK
+        brick 892,-20,256,900,220,302,T_BLACK
+        plate -891,-14,262,0,212,35,T_SIGNS,0,68
+        plate 891,191,262,0,-192,35,T_SIGNS,0,102
+        lamp -821,88,227,447,253,189,84
+        lamp 817,88,242,410,62,208,238
+        add ebx,1706
+    .until ebx > 2680
+    call Unmount
     ; Pump room entrances on either side of the tower.
     wall -900,3040,-760,3080,688
     wall -560,3040,560,3080,688
     wall 760,3040,900,3080,688
-    gateX = -760
-    repeat 2
-        slab gateX,3040,gateX+200,3080,246
-        brick gateX,3040,246,gateX+200,3080,688,T_CONCRETE,2
-        brick gateX,3031,249,gateX+200,3040,298,T_ENAMEL
-        plate gateX+12,3030,256,176,0,36,T_SIGNS,0,136
-        lamp gateX+94,2960,253,410,214,164,92
-        gateX = 560
-    endm
+    mov ebx,-760
+    .repeat
+        invoke Mount,ebx,0,0
+        slab 0,3040,200,3080,246
+        brick 0,3040,246,200,3080,688,T_CONCRETE,2
+        brick 0,3031,249,200,3040,298,T_ENAMEL
+        plate 12,3030,256,176,0,36,T_SIGNS,0,136
+        lamp 94,2960,253,410,214,164,92
+        add ebx,1320
+    .until sdword ptr ebx > 560
+    call Unmount
     ; Roof trusses, columns and blocks of textured clerestory glass.
-    bayY = 1210
-    repeat 5
-        girder -900,bayY,1800,634
-        brick -898,bayY-36,0,-806,bayY+36,633,T_CONCRETE,3
-        brick 806,bayY-36,0,898,bayY+36,633,T_CONCRETE,3
-        brick -899,bayY-38,0,-803,bayY+38,184,T_AQUA
-        brick 803,bayY-38,0,899,bayY+38,184,T_AQUA
-        if bayY LT 2600
-            brick -899,bayY+44,320,-886,bayY+313,612,T_PANE
-            brick 886,bayY+44,320,899,bayY+313,612,T_PANE
-            brick -890,bayY+40,303,-868,bayY+316,320,T_STEEL
-            brick 868,bayY+40,303,890,bayY+316,320,T_STEEL
-            brick -886,bayY+176,320,-875,bayY+184,616,T_BLACK
-            brick 875,bayY+176,320,886,bayY+184,616,T_BLACK
-            brick -886,bayY+42,468,-874,bayY+314,481,T_BLACK
-            brick 874,bayY+42,468,886,bayY+314,481,T_BLACK
-            lamp -719,bayY+179,470,610,47,114,153
-            lamp 771,bayY+179,452,542,39,99,124
-        endif
-        bayY = bayY+356
-    endm
+    mov ebx,1210
+    .repeat
+        girder -900,ebx,1800,634
+        invoke Mount,0,ebx,0
+        brick -898,-36,0,-806,36,633,T_CONCRETE,3
+        brick 806,-36,0,898,36,633,T_CONCRETE,3
+        brick -899,-38,0,-803,38,184,T_AQUA
+        brick 803,-38,0,899,38,184,T_AQUA
+        .if ebx < 2600
+            brick -899,44,320,-886,313,612,T_PANE
+            brick 886,44,320,899,313,612,T_PANE
+            brick -890,40,303,-868,316,320,T_STEEL
+            brick 868,40,303,890,316,320,T_STEEL
+            brick -886,176,320,-875,184,616,T_BLACK
+            brick 875,176,320,886,184,616,T_BLACK
+            brick -886,42,468,-874,314,481,T_BLACK
+            brick 874,42,468,886,314,481,T_BLACK
+            lamp -719,179,470,610,47,114,153
+            lamp 771,179,452,542,39,99,124
+        .endif
+        add ebx,356
+    .until ebx > 2634
+    call Unmount
     ; Lamps suspended over the fog.
     pipe -575,840,549,-575,3040,549,8,T_PIPE
     pipe 575,840,549,575,3040,549,8,T_RUST
@@ -93,33 +99,47 @@ Hall proc
     lightBar 31,1232,392
     lamp 0,1241,108,628,110,142,126
     ; Starting blocks, hand rails, and a single remaining string of floats.
-    blockX = -394
-    repeat 4
-        brick blockX-20,1195,0,blockX+20,1253,48,T_CONCRETE,3
-        brick blockX-34,1191,48,blockX+34,1262,58,T_PAINT,2
-        brick blockX-34,1191,58,blockX+34,1262,62,T_RED
-        plate blockX-16,1194,16,32,0,21,T_MARKS,((blockX+394)/262)*32,0
-        blockX = blockX+262
-    endm
+    mov ebx,-394
+    xor esi,esi
+    .repeat
+        invoke Mount,ebx,0,0
+        brick -20,1195,0,20,1253,48,T_CONCRETE,3
+        brick -34,1191,48,34,1262,58,T_PAINT,2
+        brick -34,1191,58,34,1262,62,T_RED
+        plate -16,1194,16,32,0,21,T_MARKS,esi,0
+        add ebx,262
+        add esi,32
+    .until esi >= 128
+    call Unmount
     pipe 0,1296,3,0,2584,3,2,T_GAUZE,5
-    floatY = 1325
-    repeat 25
-        pipe 0,floatY,2,0,floatY+28,2,6,T_RED,6
-        pipe 0,floatY+28,2,0,floatY+45,2,5,T_WHITE,6
-        floatY = floatY+50
-    endm
-    ladderX = -521
-    repeat 2
-        barY = 1690
-        repeat 2
-            pipe ladderX,barY,5,ladderX,barY,72,3,T_STEEL
-            pipe ladderX,barY,72,ladderX+(ladderX/(-521))*25,barY,92,3,T_STEEL
-            pipe ladderX+(ladderX/(-521))*25,barY,92,ladderX+(ladderX/(-521))*52,barY,84,3,T_STEEL
-            pipe ladderX+(ladderX/(-521))*52,barY,84,ladderX+(ladderX/(-521))*52,barY,0,3,T_STEEL
-            barY = barY+67
-        endm
-        ladderX = 521
-    endm
+    mov ebx,1325
+    .repeat
+        lea eax,[ebx+28]
+        pipe 0,ebx,2,0,eax,2,6,T_RED,6
+        lea eax,[ebx+28]
+        lea edx,[ebx+45]
+        pipe 0,eax,2,0,edx,2,5,T_WHITE,6
+        add ebx,50
+    .until ebx >= 2575
+    mov ebx,-521
+    mov edi,25
+    mov esi,52
+    .repeat
+        mov eax,1690
+        .repeat
+            invoke Mount,ebx,eax,0
+            pipe 0,0,5,0,0,72,3,T_STEEL
+            pipe 0,0,72,edi,0,92,3,T_STEEL
+            pipe edi,0,92,esi,0,84,3,T_STEEL
+            pipe esi,0,84,esi,0,0,3,T_STEEL
+            mov eax,buildOrigin[4]
+            add eax,67
+        .until eax > 1757
+        neg edi
+        neg esi
+        add ebx,1042
+    .until sdword ptr ebx > 521
+    call Unmount
     ; Diving tower. The ladder ends three metres above the water.
     brick -100,2639,0,100,2793,32,T_AQUA,3
     brick -79,2677,32,79,2763,525,T_CONCRETE,3
@@ -137,11 +157,11 @@ Hall proc
     pipe 101,2144,615,101,2710,615,4,T_STEEL
     pipe -33,2781,281,-33,2781,593,4,T_STEEL
     pipe 33,2781,281,33,2781,593,4,T_STEEL
-    rungZ = 299
-    repeat 10
-        pipe -33,2781,rungZ,33,2781,rungZ,3,T_STEEL,6
-        rungZ = rungZ+31
-    endm
+    mov ebx,299
+    .repeat
+        pipe -33,2781,ebx,33,2781,ebx,3,T_STEEL,6
+        add ebx,31
+    .until ebx > 578
     brick -58,2670,86,58,2677,133,T_ENAMEL
     plate -44,2669,92,88,0,34,T_SIGNS,109,204
     alarm 0,2431,263

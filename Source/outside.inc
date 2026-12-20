@@ -8,7 +8,7 @@ streetTilt real4 0.114
 streetDrop dd ?
 .code
 
-Street proc
+Street proc uses ebx
     invoke Quad,-2100,-5150,0,4200,0,0,0,2060,0,T_POOL
     brick -2100,-3100,0,2100,-3060,1260,T_BLACK
     brick -1330,-3753,0,1810,-3540,713,T_CONCRETE,2
@@ -23,20 +23,27 @@ Street proc
     brick -96,-3779,412,96,-3771,416,T_FLUOR
     lamp 0,-3888,388,402,161,219,207
     ; Transom windows and wet iron facade.
-    stripX = -1135
-    repeat 11
-        brick stripX,-3759,457,stripX+183,-3753,645,T_PANE
-        brick stripX+85,-3768,455,stripX+96,-3758,648,T_BLACK
-        brick stripX,-3771,551,stripX+183,-3758,562,T_INK
-        stripX = stripX+207
-    endm
-    postX = -768
-    repeat 9
-        brick postX,-3779,45,postX+175,-3765,285,T_PANE
-        brick postX-15,-3784,45,postX,-3762,298,T_ENAMEL
-        brick postX,-3786,201,postX+174,-3779,214,T_BLACK
-        postX = postX+192
-    endm
+    mov ebx,-1135
+    .repeat
+        lea eax,[ebx+183]
+        brick ebx,-3759,457,eax,-3753,645,T_PANE
+        lea eax,[ebx+85]
+        lea edx,[ebx+96]
+        brick eax,-3768,455,edx,-3758,648,T_BLACK
+        lea eax,[ebx+183]
+        brick ebx,-3771,551,eax,-3758,562,T_INK
+        add ebx,207
+    .until sdword ptr ebx >= 1142
+    mov ebx,-768
+    .repeat
+        lea eax,[ebx+175]
+        brick ebx,-3779,45,eax,-3765,285,T_PANE
+        lea eax,[ebx-15]
+        brick eax,-3784,45,ebx,-3762,298,T_ENAMEL
+        lea eax,[ebx+174]
+        brick ebx,-3786,201,eax,-3779,214,T_BLACK
+        add ebx,192
+    .until sdword ptr ebx > 768
     brick -376,-3917,0,376,-3770,15,T_CONCRETE,2
     brick -337,-3884,15,337,-3770,30,T_CONCRETE,2
     brick -306,-3848,30,306,-3770,45,T_CONCRETE,2
@@ -61,18 +68,19 @@ Street proc
     invoke Tube,183,-4143,366,183,-4143,354,24,1,12,T_LAMP
     lamp 183,-4143,348,701,325,246,155,64
     ; Empty safety rail, street lane markings.
-    railX = -735
-    repeat 6
-        pipe railX,-4150,0,railX,-4150,94,5,T_STEEL
-        railX = railX+120
-    endm
+    mov ebx,-735
+    .repeat
+        pipe ebx,-4150,0,ebx,-4150,94,5,T_STEEL
+        add ebx,120
+    .until sdword ptr ebx > -135
     pipe -735,-4150,94,-135,-4150,94,5,T_STEEL
     pipe -735,-4150,52,-135,-4150,52,3,T_STEEL
-    lineX = -1460
-    repeat 14
-        brick lineX,-4420,1,lineX+141,-4410,2,T_PAINT
-        lineX = lineX+220
-    endm
+    mov ebx,-1460
+    .repeat
+        lea eax,[ebx+141]
+        brick ebx,-4420,1,eax,-4410,2,T_PAINT
+        add ebx,220
+    .until sdword ptr ebx > 1400
     brick -1540,-4270,0,1470,-4252,3,T_GRATE
     ret
 Street endp
