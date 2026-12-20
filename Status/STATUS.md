@@ -1,9 +1,9 @@
 # Floppy Horror · Auftrag 1B · Ausbau
 
-**Auftrag 1B · E3 im Bau.** Bis zum Bewegungsbad spielbar. 530.944 Bytes, 513.536 ohne Prüfer. E1 kurz im Vollbild gemessen. Eingaben ausstehend.
+**Auftrag 1B · E3 im Bau.** Fünf Abschnitte bis einschließlich Maschinenhaus. 668.160 Bytes, 649.728 ohne Prüfer. E1 kurz im Vollbild gemessen. Eingaben ausstehend.
 
 1. Beim nächsten freien Bildschirm E1 am bytegleichen Neubau `Build/20261218-182953-081103` und E2 in `Build/20261218-185420-734006` prüfen. Anwesenheitsabfrage unmittelbar vor dem Start, bei `frei` an `python -B Tests/live.py full E1 Build/20261218-182953-081103` bzw. `full E2 Build/20261218-185420-734006` übergeben. Die 26 Vorproben je Stand gelangen.
-2. E3 nach `AUSBAU.md`. Als Nächstes das Maschinenhaus, dann Wasser, Rettung und Rückkehr. Kürzesten brauchbaren Weg separat prüfen.
+2. E3 nach `AUSBAU.md`. Als Nächstes Wasserlicht und Stege, dann Rettung und Rückkehr. Kürzesten brauchbaren Weg separat prüfen.
 3. Am fertigen Stand vollständige Bildzeitreihe im aktiven Vollbild, alle Inhalte nachweisen, E4 und Schlussbilanz.
 
 Auftrag 1 ist abgeschlossen (Commit `b802985`, Marke `v1-95kb`). Seine Tabellen und Schlussbilanz stehen in `Status\AUFTRAG_1_BILANZ.md`.
@@ -42,3 +42,4 @@ Auftrag 1 ist abgeschlossen (Commit `b802985`, Marke `v1-95kb`). Seine Tabellen 
 | Gesamtspiel, Größe, Dauer, Vollbild | Zwischenstand. | NICHT GEPRÜFT |
 | Oberflächen | 220422-756660. In `bath-hatch.bmp` 175.230 sichtbare Emaillepixel und in `chart-room.bmp` 169.404 Pixel Akustikverkleidung. Hörner im Nahbild geprüft. Der Zähler verwendet im HUD-freien Ausschnitt den vordersten Treffer aus der Tiefenprüfung. | ERFÜLLT |
 | Bewegungsbad | `-finish` 222024-346360, 27.106 Schritte, `-journey` 222041-393047, 28.454. Kein Wandkontakt. 42.842 Wegpunkte. `ward-close.bmp`, `exposure.bmp` und `mirror.bmp` angesehen, Ton bei 374, 389,7 und 399,5 s gehört. Drei verschiedene Aufnahmen und alle Tonprüfsummen erreicht. 26 Vorproben. Gegenproben ohne Licht, Blick weg, oben und direkt bei B abgewiesen, nach 300 Takten Festhalten im Dunkeln gefasst (222054-505456). | ERFÜLLT |
+| Maschinenhaus | `-test` 20261220-072206-869389, `-finish` 072210-825483 und `-journey` 072233-817337. 41.985 Wegpunkte, 33.440 und 34.788 Schritte ohne Wandkontakte. Schaltplan, Sicherung, Kessel, Torgang und Verfolger angesehen, Motor mit Klopfen ab 486,3 s gehört. 26 Vorproben. 072301-758410 prüft 19.591 Flächen, gesperrtes Gitter, zwei Sicherungen, Rückgabe, Niederlage und beide Neustartarten. Beim ersten Versuch ohne Pfiff nach 29.611 Spielschritten gefasst. | ERFÜLLT |

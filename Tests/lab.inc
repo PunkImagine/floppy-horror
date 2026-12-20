@@ -22,6 +22,20 @@ TrialLoop proc uses ebx
         invoke ReadFile,trialIn,offset command,16,offset trialSize,0
         .break .if !eax || trialSize != 16
         mov ebx,command
+        .if ebx == -1
+            ; Read-only export of the exact static faces before lighting.
+            xor ebx,ebx
+            .repeat
+                mov edx,snapshots[ebx*4]
+                imul eax,dword ptr [edx],F_SIZE
+                add eax,20
+                invoke OutputBytes,trialOut,edx,eax
+                inc ebx
+            .until ebx == LEVELS
+            mov command,0
+            invoke OutputBytes,trialOut,offset command,4
+            .continue
+        .endif
         mov eax,command[4]
         mov actions,eax
         mov eax,command[8]

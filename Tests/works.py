@@ -117,6 +117,11 @@ def inspect(work):
     ward=[z for z in zones if z[0]==3]
     check(ward[-1][8]==31 and ward[-1][2]==15,"Fehlender Therapieraum")
     shutters([(z[3],z[13],z[2]) for a,z in zip(ward,ward[1:]) if z[2]>1 and z[2]!=a[2]])
+    engine=[z for z in zones if z[0]==4]
+    check(list(dict.fromkeys(z[2] for z in engine))==[0,1,3,5,13,21] and engine[-1][8]==63,
+          "Sicherungen oder Ausgang fehlen")
+    check(any(abs(m[4])<30 and 2100<m[5]<2510 and z[2]&4 for m,z in zip(motion,zones) if z[0]==4),
+          "Motor hält die Verbindung geschlossen")
     check(zones[-2][6]==(1<<len(sheets))-1 and zones[-2][10]==(1<<len(tracks))-1,
           "Unvollständige Quellen im Spiel")
     print(f"{len(sheets)} Abzüge pixelgenau, {len(tracks)} vollständige Klangfolgen mit korrekter Prüfsumme")

@@ -247,3 +247,36 @@ def radiograph():
         r.strike(4.81+.043*i,533+46*i,GLASS,.18*(.84**i),.24,-.05,1.4)
     r.hall([9.5,15,4.5],[1.3,1.5,1.6],[2,4.6,2.1],.76,.41)
     return r.finish()
+
+def dynamo():
+    """The clutch chatters, drops into gear and accelerates. Something
+    knocks on the far side of the ventilation duct in groups of three."""
+    r=Room(6.76,783)
+    for i in range(7):
+        r.strike(.02+.032*i,398-29*i,BRASS,.19+.027*i,.41,-.034,1.8)
+    r.strike(.262,82,STEEL,.94,1.6,-.032,1.28)
+    r.strike(.294,226,GLASS,.37,.71,-.037,.98)
+    t=r.t
+    rotor=27.8*(1-np.exp(-1.22*np.maximum(0,t-.24)))
+    rotor*=1-.076*np.exp(-((t-2.27)*6)**2)
+    rotor*=1+.017*np.sin(t*7.1)
+    phase=2*pi*np.cumsum(rotor)/RATE
+    air=r.air(t,237,4800)
+    motor=.25*np.sin(phase*3)+.21*np.cos(phase*6+.24)+.067*np.cos(phase*15)
+    motor+=.22*air+.059*np.cos(phase*31+.21*np.sin(phase))
+    motor*=.85+.11*np.sin(phase)+.36*np.sin(phase*.5)
+    r.mix+=motor*smooth(t,.23,.74,6.52,2.77)
+    # Gear teeth lift the rolling grille.
+    clicks=np.where(np.diff(np.floor(phase/(5*pi)))>.5)[0]
+    for i,start in enumerate(clicks):
+        if start/RATE>2.41:
+            break
+        r.strike(start/RATE,319-13*(i%4),BRASS,.21,.23,-.27,1.21)
+    r.mix+=.32*r.air(t,35,630)*smooth(t,1.9,.26,2.79,.31)
+    r.strike(2.536,72,STEEL,.81,2.08,.007,.41)
+    r.strike(2.675,51,BRASS,.56,1.96,.008,.42)
+    for i,dt in enumerate((3.47,3.8,4.14,4.83,5.08,5.29)):
+        r.strike(dt,158+i*3,(1,1.74,2.5,4.37,5.12),.46+.085*(i%3),.65,.03,1.18)
+        r.strike(dt+.021,68,STEEL,.4,.92,-.17,.46)
+    r.hall([16.4,22,6], [9,7,1.5],[6.3,17.4,3.4],.72,.35)
+    return r.finish()

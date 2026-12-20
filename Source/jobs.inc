@@ -1,5 +1,6 @@
 ; Workstations are targets in the room, not buttons in the interface.
 ; Each row contains x, y, reach in cm, and a legend index.
+GateState proto :dword
 .data
 archiveJobs dd -1530,2350,259,0, 588,4310,214,1, 1250,4310,214,1, 1912,4310,214,1, -1610,4430,220,2
 receiverJobs dd -1610,990,249,0, -1775,4282,269,1, 1703,218,269,2, 180,4282,269,3, -406,3150,220,4
@@ -72,6 +73,14 @@ EnterFloor proc idx:dword
         mov numJobs,5
         mov legendWords,offset wardLegend
         mov legendSize,5
+    .elseif area == 4
+        mov jobTable,offset electricJobs
+        mov numJobs,6
+        mov legendWords,offset mainsLegend
+        mov legendSize,6
+        mov refuges,offset electricHides
+        mov hideCount,3
+        invoke GateState,0
     .endif
     ret
 EnterFloor endp
@@ -217,6 +226,7 @@ done:
 ListenLine endp
 
 include shutter.inc
+include electric.inc
 
 Jobs proc
     inc areaTime
@@ -226,6 +236,11 @@ Jobs proc
     .endif
     .if area == 3
         call Spotlight
+    .elseif area == 4 && leverTime
+        dec leverTime
+        .if !leverTime
+            invoke GateState,1
+        .endif
     .endif
     .if scareTicks
         dec scareTicks
@@ -247,6 +262,8 @@ Jobs proc
             call ListenLine
         .elseif area == 3
             call ExposePlate
+        .elseif area == 4
+            call SwitchCabinet
         .endif
     .endif
     ret
@@ -285,6 +302,8 @@ WorkMesh proc uses ebx esi edi
             add esi,16
             inc ebx
         .until ebx > 3
+    .elseif area == 4
+        call CircuitMesh
     .endif
     ret
 WorkMesh endp

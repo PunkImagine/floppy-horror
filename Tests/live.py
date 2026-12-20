@@ -127,7 +127,7 @@ def self_test():
 
 
 class Game:
-    last_area = 3
+    last_area = 4
 
     def __init__(self):
         self.work = PROJECT/"Build"/datetime.now().strftime("%Y%m%d-%H%M%S-%f")
@@ -485,6 +485,47 @@ class Game:
         self.along((1330,585),(1340,1770),(623,1770),(630,2670),(510,3150))
         self.aim(0)
         self.send("e")
+        self.wait(lambda s:s.area==4,"Maschinenhaus")
+        self.send()
+        self.mark("Maschinenhaus")
+
+    def machine(self):
+        self.tap("tab")
+        self.walk(0,674)
+        self.aim(0)
+        self.send("e")
+        self.wait(lambda s:s.page==4,"Lastverteilung")
+        self.for_ticks(47)
+        self.send()
+        self.along((-1580,590),(-1600,1720))
+        self.aim(0)
+        self.tap("e")
+        check(self.s.jobs==3 and self.s.hunt,"Rote Sicherung")
+        self.tap("f")
+        self.along((-1588,615),(1510,615),(1530,1275))
+        self.aim(0)
+        self.tap("e")
+        check(self.s.jobs==5,"Motor")
+        self.mark("Motor an")
+        self.along((1236,1275),(1236,2180))
+        self.tap("space")
+        check(self.s.stun,"Der Pfiff hat die Wache verfehlt")
+        self.along((530,2230,"shift"),(473,2450,"shift"))
+        self.hide(2,180)
+        self.along((479,2280),(-523,2280),(-1260,2230),(-1228,3060),(-1443,3060),
+                   (-1443,3510),(-1640,4150))
+        self.aim(0)
+        self.tap("e")
+        check(self.s.jobs==13,"Weiße Sicherung")
+        self.along((-1610,3805),(-1290,3745),(1290,3745),(1510,4150))
+        self.aim(0)
+        self.tap("e")
+        check(self.s.jobs==21,"Pumpe")
+        self.mark("Stromkreis geschlossen")
+        self.along((1220,3730),(1220,2280),(-482,2280),(-480,3280))
+        self.tap("f")
+        self.aim(0)
+        self.send("e")
         self.depart()
 
     def depart(self):
@@ -539,6 +580,8 @@ class Game:
                 self.relay()
             if self.last_area>=3:
                 self.ward()
+            if self.last_area>=4:
+                self.machine()
             self.ending()
         if mode!="route":
             self.lose()

@@ -44,9 +44,14 @@ relayIntro db "DIE LEITUNG ZUM BECKEN IST UNTERBROCHEN.",0
 findChart db "DER SCHALTPLAN H",91,"NGT LINKS VOM EINGANG.",0
 .code
 
+include powerhud.inc
+
 WorkLabel proc uses ebx esi
     mov esi,offset office
-    .if area == 3
+    .if area == 4
+        call PowerLabel
+        jmp drawLabel
+    .elseif area == 3
         call WardLabel
         jmp drawLabel
     .elseif area == 2
@@ -82,7 +87,12 @@ WorkHintLine proc uses ebx
         call CoverHint
         ret
     .endif
-    .if area == 3
+    .if area == 4
+        call PowerHint
+        test ebx,ebx
+        jnz drawHint
+        ret
+    .elseif area == 3
         call WardHint
         test ebx,ebx
         jnz drawHint

@@ -212,3 +212,32 @@ def silver():
     value+=broken*(.39+.08*craze-.06*flow)
     return finish(h,value,broken,17,("06090e","132329","2d454c","627b7b","c7ddcd"),
                   ("241719","55362c","908570","d6c6a9","ffe3bb"))
+
+def ferric():
+    # Water blisters under a flaking engine casing with one welded seam
+    # and a circular inspection plate. Pitting propagates towards the seam.
+    rng=np.random.default_rng(5150)
+    grit=noise(rng,.49)
+    stain=noise(rng,5,12)
+    red=noise(rng,27,34)
+    drip=noise(rng,2.4,48)
+    seal=np.hypot(X-128,Y-128)
+    rivets=np.full_like(X,255)
+    for phi in np.arange(10)*TAU/10:
+        rivets=np.minimum(rivets,np.hypot(X-128-92*np.cos(phi),Y-128-92*np.sin(phi)))
+    joint=np.minimum(abs(seal-107),abs((Y+128)%256-128))
+    weld=sat(1.37-abs(joint-3)*.51)
+    source=.68*red+.53*drip+.56*stain+.54*grit-2.29+.87*weld+1.24*sat(8-rivets)
+    water=.3+.1*stain+.17*drip+.3*sat(15-rivets)+.05*grit
+    pit,salt=oxide(rng,source,water,152)
+    orange=sat(6*(pit-.51)+.38*grit)
+    film=noise(rng,2,1.3)
+    bolt=sat(6-rivets)
+    slit=sat(1.7-abs((X+Y+2)%8-4))*bolt
+    height=(.031*grit+.07*stain+.14*red-.48*orange+.27*orange*film
+            +1.4*sat(109-seal)+2.32*bolt-.43*slit+.83*weld+.21*weld*np.cos(X*.42))
+    scale=.56+.056*stain+.052*film+.075*grit+.075*red-.11*salt
+    enamel=.45+.036*film+.023*drip+.09*bolt-.17*slit+.04*red-.21*sat(3-joint)
+    return finish(height,enamel*(1-orange)+scale*orange,orange,15,
+                  ("0a0c11","1f282e","524844","ad9d7f","efce93"),
+                  ("21100d","5b2115","af4717","e68128","f9c470"))

@@ -54,6 +54,7 @@ include archive.inc
 include plant.inc
 include receiver.inc
 include therapy.inc
+include dynamo.inc
 include motion.inc
 
 segmentMark Sound

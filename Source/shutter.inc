@@ -116,7 +116,7 @@ ExposePlate proc
     .endif
     .if station == 4
         .if jobFlags == 15
-            call ComeHome
+            invoke EnterFloor,4
         .else
             mov doorSound,2
         .endif

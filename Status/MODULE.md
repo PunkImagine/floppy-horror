@@ -89,3 +89,8 @@
 - `wardhud.inc` – Lageplan und Hinweise zur Belichtung.
 - `Content/exposure.py` – gezeichnete Durchleuchtung mit Markierung der drei Blitze.
 - `Tests/attempts.py` – Versuche mit geänderten Tasten und Blickrichtungen in der Spiellogik.
+- `dynamo.inc` – Kessel, Verkabelung, Fassungen und Patrouille im Maschinenhaus.
+- `electric.inc` – Sicherungen, Stromkreise, Gitter mit zwei Wegnetzen und rotierende Antriebe.
+- `powerhud.inc` – Beschriftung der Lastverteilung und Hinweise zu den beiden Sicherungen.
+- `Content/circuit.py` – der Schaltplan der Pumpenanlage.
+- `Tests/mesh.py` – Eckpunkte und Kanten aller gebauten Raumflächen vor der Lichtberechnung.

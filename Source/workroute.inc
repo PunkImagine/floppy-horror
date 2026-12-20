@@ -38,6 +38,20 @@ wardEastName db "east.bmp",0
 patientCName db "patient-c.bmp",0
 annexeName db "annexe.bmp",0
 patientNearName db "ward-close.bmp",0
+engineName db "engine.bmp",0
+motorPlanName db "engine-map.bmp",0
+circuitName db "circuit.bmp",0
+fuseName db "fuse.bmp",0
+takeFuseName db "carrier.bmp",0
+powerName db "motor.bmp",0
+winderName db "charge.bmp",0
+cageName db "cage.bmp",0
+corridorName db "corridor.bmp",0
+boilerName db "boiler.bmp",0
+westLockerName db "west-locker.bmp",0
+whiteName db "white.bmp",0
+pumpName db "pump.bmp",0
+shaftName db "shaft.bmp",0
 align 4
 serviceRoute label dword
     stepInput 1,16,0,0,officeName
@@ -162,6 +176,55 @@ serviceRoute label dword
     stepInput 135,1,-108
     stepInput 1,0,-1318,0,patientNearName
     stepInput 1,0,-1252
+    stepInput 1,16,0,0,engineName
+    stepInput 1,256,0,0,motorPlanName
+    stepInput 141,1
+    stepInput 1,0
+    stepInput 1,16,0,0,circuitName
+    stepInput 433,1,-691
+    stepInput 309,1,683,0,fuseName
+    stepInput 1,0,8
+    stepInput 1,16,0,0,takeFuseName
+    stepInput 1,2048
+    stepInput 302,1,1332
+    stepInput 848,1,-663
+    stepInput 182,1,-655
+    stepInput 1,0,-14
+    stepInput 1,16,0,0,powerName
+    stepInput 81,1,-670
+    stepInput 262,1,671
+    stepInput 1,0,227,0,winderName
+    stepInput 1,1024
+    stepInput 121,33,-897
+    stepInput 39,33,563
+    stepInput 1,4096
+    stepInput 180,0,0,0,cageName
+    stepInput 1,4096
+    stepInput 47,1,-1246
+    stepInput 1,0,684,0,corridorName
+    stepInput 274,1
+    stepInput 203,1,-30
+    stepInput 1,2048,360,0,boilerName
+    stepInput 228,1,355,0,westLockerName
+    stepInput 59,1,-687
+    stepInput 123,1,670
+    stepInput 184,1,-127
+    stepInput 1,0,127,0,whiteName
+    stepInput 1,0
+    stepInput 1,16
+    stepInput 1,2048
+    stepInput 95,1,1300
+    stepInput 89,1,-552
+    stepInput 707,1,-80
+    stepInput 126,1,-455
+    stepInput 1,0,-213
+    stepInput 1,16,0,0,pumpName
+    stepInput 140,1,-1080
+    stepInput 397,1,-257
+    stepInput 467,1,668
+    stepInput 274,1,671
+    stepInput 1,2048,-2,0,shaftName
+    stepInput 1,0
     stepInput 73,16,0,0,escapeName
     stepInput 1,128,0,0,resetName
     dd 0

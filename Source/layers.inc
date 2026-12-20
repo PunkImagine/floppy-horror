@@ -68,6 +68,9 @@ BuildLevels proc uses esi edi ebx
             call MakeReceiver
         .elseif ebx == 3
             call MakeTherapy
+        .elseif ebx == 4
+            call MakeEngine
+            call BakeClosed
         .endif
 ifdef ROUTE_LAB
         mov eax,numFaces
@@ -87,6 +90,9 @@ endif
         savePart boxes,numBoxes,B_SIZE
         savePart lamps,numLights,L_SIZE
         savePart lightAtlas,endLux,4
+        .if ebx == 4
+            mov gateOpen,edi
+        .endif
         mov esi,offset grid
         mov ecx,CELLS/4
         lea eax,[edi+ecx*4]

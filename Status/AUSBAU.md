@@ -9,16 +9,16 @@ Geschätzt sind die Bytes der zweiten Linkfassung ohne Prüfer. Die Auslieferung
 | Inhalt | Nutzen und Ort im Spiel | Ziel in Bytes | Gebaut |
 |---|---|---:|---|
 | Bestehendes Spiel | Bad, Hallen, drei Verfolgungswege, Verstecke, Menüs und Ton der Fassung E1 | 92.672 | 92.672 |
-| Grundrisse und Einrichtung | Begehbare Räume unter dem Becken mit eigenen Sichtachsen, Durchgängen, Maschinen und Verstecken | 62.000 | 19.909 |
-| Spiel, Figuren und Erzählung | Entwicklung im Rotlicht, Ruf und Antwort, Wache, Stromführung, Rettung und Schlusswahl mit unterschiedlichen Konsequenzen | 40.600 | 10.704 |
-| Darstellung und Mischung | Vergrößerbare Fundstücke, Wasserlicht, Entfernung und Stereoortung der neuen Geräusche | 14.000 | 1.995 |
-| Gezeichnete Fundstücke | Acht lesbare Motive in den Räumen. Im Detail sind Nummern, falsche Einträge, Symbole und Wege zu erkennen. Je 384 × 256 Bildpunkte mit eigener Farbpalette | 276.000 | 74.048 |
-| Akustische Ereignisse | Acht ortsbezogene Klangfolgen mit eigenen Resonanzen, Geräuschverläufen und Stimmen aus synthetischen Formanten. Die Unterscheidung ist Teil der Orientierung und der Aufgaben | 545.600 | 208.332 |
-| Oberflächen | Acht unterschiedliche Nahansichten an den tatsächlich benutzten Orten. Reliefs von emailliertem Metall, gelochter Akustikverkleidung, Mosaik, Gummibahn, Verbandstoff, Rost, Sinter und blinden Spiegeln | 262.200 | 105.876 |
+| Grundrisse und Einrichtung | Begehbare Räume unter dem Becken mit eigenen Sichtachsen, Durchgängen, Maschinen und Verstecken | 62.000 | 23.994 |
+| Spiel, Figuren und Erzählung | Entwicklung im Rotlicht, Ruf und Antwort, Wache, Stromführung, Rettung und Schlusswahl mit unterschiedlichen Konsequenzen | 40.600 | 13.856 |
+| Darstellung und Mischung | Vergrößerbare Fundstücke, Wasserlicht, Entfernung und Stereoortung der neuen Geräusche | 14.000 | 2.103 |
+| Gezeichnete Fundstücke | Acht lesbare Motive in den Räumen. Im Detail sind Nummern, falsche Einträge, Symbole und Wege zu erkennen. Je 384 × 256 Bildpunkte mit eigener Farbpalette | 276.000 | 97.338 |
+| Akustische Ereignisse | Acht ortsbezogene Klangfolgen mit eigenen Resonanzen, Geräuschverläufen und Stimmen aus synthetischen Formanten. Die Unterscheidung ist Teil der Orientierung und der Aufgaben | 545.600 | 289.456 |
+| Oberflächen | Acht unterschiedliche Nahansichten an den tatsächlich benutzten Orten. Reliefs von emailliertem Metall, gelochter Akustikverkleidung, Mosaik, Gummibahn, Verbandstoff, Rost, Sinter und blinden Spiegeln | 262.200 | 130.309 |
 | Licht unter dem Becken | Vier berechnete Lichtfelder an Wasser, Glas und Gittern machen den wechselnden Weg und den Schatten des Verfolgers lesbar | 105.400 | geplant |
-| **Summe Spiel** | **Ohne Prüfroutinen und ihre Daten** | **1.398.472** | **513.536** |
+| **Summe Spiel** | **Ohne Prüfroutinen und ihre Daten** | **1.398.472** | **649.728** |
 
-Der erste vollständige Abschnitt kostet 102.400 Bytes, der zweite weitere 108.032 und das Bewegungsbad 155.648. Die erste Zeichnung kommt mit weniger Platz aus als geschätzt. Dadurch ist mehr Platz für die Räume und etwa 45 Sekunden ausgearbeitete Ereignisklänge möglich. „Gebaut“ zeigt den Zuwachs gegenüber E1 einschließlich der Differenz bei Ausrichtung und PE-Struktur im Posten Spiel. Auflösung, Abtastrate und Kodierung werden am Original und an einer Version mit halbem Platz verglichen. Startzeitfähige Arbeit bleibt in Assembly. Die Quellen der vorausberechneten Inhalte gehören in dieses Projekt. Es gibt keine Aufnahmen, Fotos, Schriften oder Samples von außen.
+Der erste vollständige Abschnitt kostet 102.400 Bytes, der zweite weitere 108.032 das Bewegungsbad 155.648 und das Maschinenhaus 136.192. Die erste Zeichnung kommt mit weniger Platz aus als geschätzt. Dadurch ist mehr Platz für die Räume und etwa 45 Sekunden ausgearbeitete Ereignisklänge möglich. „Gebaut“ zeigt den Zuwachs gegenüber E1 einschließlich der Differenz bei Ausrichtung und PE-Struktur im Posten Spiel. Auflösung, Abtastrate und Kodierung werden am Original und an einer Version mit halbem Platz verglichen. Startzeitfähige Arbeit bleibt in Assembly. Die Quellen der vorausberechneten Inhalte gehören in dieses Projekt. Es gibt keine Aufnahmen, Fotos, Schriften oder Samples von außen.
 
 ## Weg durch das Bad
 

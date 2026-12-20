@@ -5,6 +5,8 @@ signalBoards db "RUFANLAGE",0,"SCHALTFOLGE",0,"HORN WEST",0,"HORN OST",0
              db "HORN NORD",0,"BEWEGUNGSBAD",0,"< WEST",0,"OST >",0
 wardBoards db "LICHTTHERAPIE",0,"PATIENTIN 17",0,"A   DIREKT",0,"B   SPIEGEL",0
            db "C   DIREKT",0,"MASCHINENHAUS",0,"NICHT BLINZELN",0,"ZU STELLE C >",0
+powerBoards db "LASTVERTEILUNG",0,"ROT   WEST",0,"MOTOR   OST",0,"WEISS  NORDWEST",0
+            db "PUMPE  NORDOST",0,"UNTER DEM TURM",0,"NUR EINE TRAGEN",0,"SIE KLOPFT NOCH",0
 .code
 
 MakeBoards proc uses esi ebx edi

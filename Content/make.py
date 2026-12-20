@@ -13,9 +13,9 @@ import numpy as np
 from codec import encode_print,decode_print,encode_sound,decode_sound,self_test
 from printshop import ROOT,OUT
 
-PRINTS=("negative","switchboard","exposure")
-SOUNDS=("claim","ringer","radiograph")
-SKINS=("vitreous","baffle","mosaic","silver")
+PRINTS=("negative","switchboard","exposure","circuit")
+SOUNDS=("claim","ringer","radiograph","dynamo")
+SKINS=("vitreous","baffle","mosaic","silver","ferric")
 
 
 def write_wave(dest,data,rate=24000):

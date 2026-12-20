@@ -2,8 +2,9 @@
 from datetime import datetime
 import hashlib
 from math import pi
-from lab import Walk, ROOT, E, F, controls
+from lab import Walk, ROOT, E, F, ENTER, R, controls
 from measure import check, must_fail
+from mesh import inventory
 
 
 def until(w,name):
@@ -42,8 +43,52 @@ def ward(note):
                 w.step(1,E)
                 result.append(w.s.jobs)
             note(mode,old,w.s)
+            if mode=="caught":
+                age=w.s.time
+                w.step(1,ENTER)
+                check((w.s.area,w.s.state,w.s.time,w.s.hunt,w.s.mask,w.s.jobs,w.s.lamp)==(3,1,age,0,7,0,1),
+                      "Etappenstart fehlerhaft")
+                note("retry",w.s)
+                w.line(0,674)
+                w.step(1,E)
+                w.step(620)
+                check(w.s.state==3,"Wiederholte Niederlage fehlt")
+                w.step(1,R)
+                note("restart",w.s)
+                check((w.s.area,w.s.state,w.s.mask,w.s.time)==(0,1,0,0),"Neustart blieb in Station")
     photo(result)
     print("Belichtungen, Gegenproben und Niederlage",result)
+
+
+def machine(note):
+    with Walk(False) as w:
+        until(w,"circuitName")
+        w.follow([(-1228,616),(-1228,2254),(0,2254)])
+        note("grille",w.s)
+        check(-110<w.s.x<=-104 and w.s.bumps and w.s.state==1,"Gitter ohne Strom offen")
+    with Walk(False) as w:
+        until(w,"takeFuseName")
+        w.step(1)
+        w.step(1,E)
+        note("return red",w.s)
+        check(w.s.jobs==1 and w.s.hunt,"Zurücklegen oder Wache fehlt")
+    with Walk(False) as w:
+        until(w,"winderName")
+        w.follow([(530,2230),(473,2450)])
+        w.step(130)
+        note("chase",w.s)
+        check(w.s.state==3,"Spind ohne Pfiff erreicht")
+    with Walk(False) as w:
+        until(w,"takeFuseName")
+        w.step(1,F)
+        w.follow([(-1234,1720),(-1234,3000),(-1443,3000),(-1443,3510),(-1640,4150)])
+        w.step(1,0,w.face(0))
+        note("second rack",w.s)
+        check(w.s.station==3 and w.s.state==1,"Weißes Fach verfehlt")
+        w.step(1,E)
+        check(w.s.jobs==3,"Zwei Sicherungen getragen")
+        note("one hand",w.s)
+    print("Gitter, Tragegrenze, Rückgabe und Fluchtversuch geprüft")
 
 
 def main():
@@ -52,11 +97,13 @@ def main():
     folder=ROOT/"Build"/datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     folder.mkdir()
     print("Versuchsreihe",folder.name)
+    inventory(folder)
     with (folder/"attempts.txt").open("x",encoding="utf-8",newline="\n") as log:
         def note(*args):
             print(*args,file=log,flush=True)
         note(hashlib.sha256((ROOT/"Build/lab.exe").read_bytes()).hexdigest())
         ward(note)
+        machine(note)
 
 
 if __name__=="__main__":

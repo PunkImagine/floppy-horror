@@ -3,6 +3,7 @@ startLabel db "STADTBAD OST   /   03:15",0
 startHint db "DREI VENTILE. EIN AUSGANG.",0
 arrowMark db ">",0
 restartAction db "NEUER VERSUCH",0
+retryRoom db "ABSCHNITT NEU",0
 againAction db "NOCH EINMAL",0
 drownedText db "ERTRUNKEN",0
 wonText db "DRAUSSEN",0
@@ -155,7 +156,11 @@ EndCard proc
             invoke PrintText,offset lostLine,62,286,2,2,3,cream
             invoke PrintText,offset lostAdvice,62,321,1,2,3,muted
         .endif
-        invoke MenuTab,0,offset restartAction,393
+        .if area
+            invoke MenuTab,0,offset retryRoom,393
+        .else
+            invoke MenuTab,0,offset restartAction,393
+        .endif
     .else
         invoke DimScene,116,02090ah
         call TitleWash

@@ -65,6 +65,10 @@ PatrolGoal proc
     mov ecx,patrolID
     .if area == 2
         movq xmm0,qword ptr receiverPatrol[ecx*8]
+        jmp plantPatrol
+    .elseif area == 4
+        movq xmm0,qword ptr electricPatrol[ecx*8]
+    plantPatrol:
         cvtdq2ps xmm0,xmm0
         movq qword ptr hunterGoal,xmm0
         jmp picked

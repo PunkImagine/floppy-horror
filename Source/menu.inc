@@ -4,7 +4,7 @@ menuStart db "SPIELEN",0
 menuHelp db "STEUERUNG",0
 menuExit db "BEENDEN",0
 menuKeys db "WASD / PFEILE   AUSWAHL     ENTER   OK     ESC   ENDE",0
-menuAgain db "WASD / PFEILE   AUSWAHL     ENTER   OK     R   NEUSTART     ESC   ENDE",0
+menuAgain db "WASD / PFEILE   AUSWAHL     ENTER   OK     R   VON VORN     ESC   ENDE",0
 menuBack db "ENTER    ZUR",93,"CK",0
 guideHeading db "HAUSORDNUNG   /   STEUERUNG",0
 guideKeys db "WASD / PFEILE",0,"MAUS",0,"SHIFT",0,"STRG",0,"E / LINKSKLICK",0,"F",0,"Q",0,"LEERTASTE",0,"TAB",0,"F11",0,"ESC",0

@@ -110,7 +110,18 @@ MenuInput proc
             .if gameState != TITLE_SCREEN
                 inc restartCount
             .endif
-            call BeginPlay
+            .if gameState == DROWNED && area
+                ; Preserve elapsed time and the cleared wings. A replay of
+                ; the same wing begins with fresh hazards and lamp power.
+                mov torch,1
+                mov lossReason,0
+                mov gameState,IN_BATHS
+                mov tapeEnd,0
+                mov valveNoise,0
+                invoke EnterFloor,area
+            .else
+                call BeginPlay
+            .endif
         .endif
     .endif
     ret
