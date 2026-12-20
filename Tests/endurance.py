@@ -133,7 +133,7 @@ def self_test():
 def audit(work, flag, path, game):
     walls = list(rectangles((work/"walls.bin").read_bytes()))
     rooms = levels((work/"floors.bin").read_bytes())
-    check(len(rooms)==5 and rooms[0][0]==walls,"Grundrisse fehlen")
+    check(len(rooms)==6 and rooms[0][0]==walls,"Grundrisse fehlen")
     bins = [index_boxes(b) for b,_ in rooms]
     zones = (work/"zones.bin").read_bytes()
     counts = TOTALS.unpack((work/"totals.bin").read_bytes())

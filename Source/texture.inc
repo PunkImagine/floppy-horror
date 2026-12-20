@@ -283,6 +283,7 @@ MakeTextures proc uses edi esi
     call MakeSigns
     call MakeTrail
     call MakePrints
+    call LoadIrradiance
     call MakeBoards
     xor esi,esi
     .repeat

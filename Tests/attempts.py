@@ -91,6 +91,23 @@ def machine(note):
     print("Gitter, Tragegrenze, Rückgabe und Fluchtversuch geprüft")
 
 
+def water(note):
+    for delay,expect in [(0,1),(110,1),(225,3)]:
+        with Walk(False) as w:
+            until(w,"freshName")
+            w.step(delay)
+            w.step(142,33)
+            w.step(97)
+            note("water",delay,w.s)
+            check(w.s.state==expect and not w.s.bumps,"Falsches Schwallfenster")
+            if expect==3:
+                w.step(1,ENTER)
+                check((w.s.area,w.s.state,w.s.y,w.s.jobs)==(5,1,160,0),"Kein neuer Einstieg am Steg")
+            else:
+                check(w.s.jobs==3 and w.s.y>1297,"Steg fehlt nach Niedrigwasser")
+    print("Erster und letzter blauer Start gelingen, bei Rot ertrunken")
+
+
 def main():
     photo((3,1,1,1,7,3,3))
     must_fail(photo,(3,1,1,1,7,7,3))
@@ -104,6 +121,7 @@ def main():
         note(hashlib.sha256((ROOT/"Build/lab.exe").read_bytes()).hexdigest())
         ward(note)
         machine(note)
+        water(note)
 
 
 if __name__=="__main__":

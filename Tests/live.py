@@ -3,7 +3,7 @@
 Run only after the presence check has released the workstation. The executable
 is launched with no arguments. A single foreign input or focus loss cancels
 the run. Only the newly launched game may ask for foreground at startup.
-No enumeration, repositioning or game input with window messages.
+No enumeration, cursor moves to other windows or gameplay via window messages.
 """
 from collections import namedtuple
 import ctypes as c
@@ -36,6 +36,9 @@ counter = api(K,"QueryPerformanceCounter",I,P)
 millis = api(K,"GetTickCount",D)
 foreground = api(U,"GetForegroundWindow",P)
 request_focus = api(U,"SetForegroundWindow",I,P)
+show_normal = api(U,"ShowWindowAsync",I,P,I)
+show_above = api(U,"SetWindowPos",I,P,P,I,I,I,I,D)
+get_focus = api(U,"GetGUIThreadInfo",I,D,P)
 visible = api(U,"IsWindowVisible",I,P)
 iconic = api(U,"IsIconic",I,P)
 owner = api(U,"GetWindowThreadProcessId",D,P,P)
@@ -43,6 +46,17 @@ window_class = api(U,"GetClassNameW",I,P,P,I)
 last_input = api(U,"GetLastInputInfo",I,P)
 send = api(U,"SendInput",D,D,P,I)
 post = api(U,"PostMessageW",I,P,D,P,P)
+
+
+class Point(c.Structure):
+    _fields_ = [("x",I),("y",I)]
+
+
+cursor = api(U,"GetCursorPos",I,P)
+hit = api(U,"WindowFromPoint",P,Point)
+client = api(U,"GetClientRect",I,P,P)
+to_screen = api(U,"ClientToScreen",I,P,P)
+physical = api(U,"SetProcessDPIAware",I)
 
 
 class Key(c.Structure):
@@ -97,6 +111,17 @@ def guarded(ours,active,user,allowed):
     check(ours and active and user in allowed,"Eingriff oder Fokusverlust, Eingabeprüfung abgebrochen")
 
 
+def clear_client(wnd,origin,size,at,window_at):
+    # Never move the pointer to acquire focus. Check both the current hit
+    # and a grid across the whole game before a single title-bar-free click.
+    if not (wnd and size.x>32 and size.y>32 and
+            0<=at.x-origin.x<size.x and 0<=at.y-origin.y<size.y):
+        return False
+    return all(window_at(Point(origin.x+x,origin.y+y))==wnd
+               for x in (4,size.x//2,size.x-5)
+               for y in (4,size.y//2,size.y-5)) and window_at(at)==wnd
+
+
 def fps(frames,hz):
     intervals = [(b.stamp-a.stamp)*1e3/hz for a,b in zip(frames,frames[1:])]
     check(intervals and min(intervals)>0 and all(b.serial==a.serial+1 for a,b in zip(frames,frames[1:])),
@@ -113,6 +138,12 @@ def fps(frames,hz):
 
 
 def self_test():
+    region=(7,Point(10,20),Point(80,60))
+    check(clear_client(*region,Point(12,21),lambda pt:7),"Eigener Treffer nicht anerkannt")
+    check(not clear_client(*region,Point(12,21),lambda pt:0 if pt.x==50 else 7)
+          and not clear_client(*region,Point(9,20),lambda pt:7)
+          and not clear_client(*region,Point(12,21),lambda pt:8 if pt.x==12 else 7),
+          "Verdeckter Titel würde angeklickt")
     guarded(True,True,55,{55})
     for args in [(False,True,55,{55}), (True,False,55,{55}), (True,True,56,{55})]:
         must_fail(lambda case:guarded(*case),args)
@@ -127,7 +158,7 @@ def self_test():
 
 
 class Game:
-    last_area = 4
+    last_area = 5
 
     def __init__(self):
         self.work = PROJECT/"Build"/datetime.now().strftime("%Y%m%d-%H%M%S-%f")
@@ -157,6 +188,46 @@ class Game:
     def active(self):
         return bool(foreground()==self.wnd and visible(self.wnd) and not iconic(self.wnd))
 
+    def window_info(self):
+        # Only the owned game thread. No information about other windows.
+        if not self.owned():
+            return
+        thread_id=owner(self.wnd,None)
+        size=8+6*c.sizeof(P)+16
+        status=(D*(size//4))()
+        status[0]=size
+        current=foreground()
+        self.log("Vordergrund vorhanden",bool(current),"eigen",self.wnd==current,
+                 "minimiert",iconic(self.wnd),"sichtbar",visible(self.wnd))
+        if thread_id and get_focus(thread_id,c.byref(status)):
+            handles=c.cast(c.byref(status,8),c.POINTER(P))
+            self.log("Spielthread aktiv",handles[0]==self.wnd,"Fokus",handles[1]==self.wnd)
+            return (handles[0]==handles[1]==self.wnd and not any(handles[i] for i in (2,3,4)))
+
+    def title_focus(self,n):
+        if not (self.window_info() and visible(self.wnd) and not iconic(self.wnd) and 0<n<256):
+            return
+        at,origin=Point(),Point()
+        box=(Point*2)()
+        if not (cursor(c.byref(at)) and client(self.wnd,box) and to_screen(self.wnd,c.byref(origin))):
+            self.log("Titel nicht erreichbar")
+            return
+        size=box[1]
+        frame=Frame(*ROW.unpack(c.string_at(self.ptr+64+(n-1)*ROW.size,ROW.size)))
+        center=Point(origin.x+size.x//2,origin.y+size.y//2)
+        self.log("Titel sichtbar und frei",clear_client(self.wnd,origin,size,center,hit),
+                 "Maus über dem Spiel",hit(at)==self.wnd,"Titel aktiv",frame.active)
+        if frame.state or not frame.active or not clear_client(self.wnd,origin,size,at,hit):
+            return
+        t=millis()
+        pair=(Input*2)(packet("click",True,t),packet("click",False,t))
+        if (self.owned() and not self.active() and cursor(c.byref(at))
+                and clear_client(self.wnd,origin,size,at,hit) and last()==self.recent):
+            check(send(2,pair,c.sizeof(Input))==2,"Fokusklick abgewiesen")
+            self.expected={self.recent,t}
+            self.recent=t
+            print(clock()-self.start,n,0,0,"title-focus",file=self.sent,flush=True)
+
     def guard(self):
         current = last()
         guarded(self.owned(),self.active(),current,self.expected)
@@ -168,16 +239,29 @@ class Game:
         # program and supplies its decision on stdin. No project-external paths.
         status = sys.stdin.readline().strip()
         check(status.startswith("frei "),"Rechner nicht freigegeben")
+        physical()
         self.recent = last()
         self.expected = {self.recent}
+        # Request an ordinary initial ShowWindow state even when the caller
+        # of this helper runs without a visible console.
+        startup = subprocess.STARTUPINFO()
+        startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+        startup.wShowWindow = 1
         self.start = clock()
-        self.proc = subprocess.Popen([EXE],cwd=self.work)
+        self.proc = subprocess.Popen([EXE],cwd=self.work,startupinfo=startup)
         name = f"Local\\FloppyHorror.{self.proc.pid:08X}".encode("ascii")
         t0 = time.perf_counter()
-        asked = False
+        asked = probed = False
         n = 0
         while self.proc.poll() is None and time.perf_counter()-t0<6:
-            check(last()==self.recent,"Eingriff beim Start")
+            current=last()
+            if current not in self.expected:
+                self.log("Beim Eingriff nach ms",round(1000*(time.perf_counter()-t0)),
+                         "Protokoll",bool(self.ptr),"Einträge",n,
+                         "eigenes Fenster",self.owned(),"aktiv",self.active() if self.owned() else False)
+                raise ValueError("Eingriff beim Start")
+            if current==self.recent:
+                self.expected={current}
             if not self.file:
                 self.file = open_view(4,False,name)
                 if self.file:
@@ -185,18 +269,30 @@ class Game:
                     check(self.ptr,"Keine Lesesicht")
             if self.ptr:
                 n,self.wnd,self.hz,_ = HEADER.unpack(c.string_at(self.ptr,HEADER.size))
-                if (not asked and self.owned() and visible(self.wnd) and not iconic(self.wnd)
+                if (not asked and self.owned() and visible(self.wnd)
                         and not self.active() and time.perf_counter()-t0>.5 and last()==self.recent):
                     asked = True
-                    self.log("Spiel bittet um Vordergrund",request_focus(self.wnd))
+                    self.window_info()
+                    if iconic(self.wnd):
+                        show_normal(self.wnd,1)
+                    if last()==self.recent and self.owned() and foreground():
+                        self.log("Spiel bittet um Vordergrund",request_focus(self.wnd))
+                        if not self.active() and last()==self.recent and self.owned():
+                            self.log("Titel einblenden",show_above(self.wnd,-1,0,0,0,0,0x4053))
+                if asked and not probed and n and self.owned() and not self.active() and time.perf_counter()-t0>.9:
+                    probed=True
+                    self.title_focus(n)
                 if n and self.owned() and self.active():
                     self.guard()
+                    if asked:
+                        show_above(self.wnd,-2,0,0,0,0,0x4013)
                     self.read()
                     self.log("Erstes Titelbild nach ms",round(1000*(self.frames[0].stamp-self.start)/self.hz,3),
                              "Hz des Zählers",self.hz)
                     check(self.s.state==0 and self.s.active,"Kein bedienbarer Titel")
                     return
             time.sleep(.002)
+        self.window_info()
         self.log("Prozessende",self.proc.poll(),"Protokoll",bool(self.ptr),"Einträge",n,
                  "eigenes Fenster",self.owned(),"sichtbar",visible(self.wnd) if self.owned() else False,
                  "aktiv",self.active() if self.owned() else False)
@@ -526,6 +622,31 @@ class Game:
         self.tap("f")
         self.aim(0)
         self.send("e")
+        self.wait(lambda s:s.area==5,"Schwallbecken")
+        self.send()
+        self.mark("Schwallbecken")
+
+    def tanks(self):
+        start=self.s.time
+        self.tap("tab")
+        self.walk(0,575)
+        self.aim(0)
+        self.send("e")
+        self.wait(lambda s:s.page==5,"Warnkarte")
+        self.for_ticks(43)
+        self.send()
+        self.tap("f")
+        for idx,(x,y) in enumerate([(-1560,785),(1360,1635),(-1190,2485),(1410,3335)]):
+            self.walk(x,y-179)
+            self.aim(0,-.235)
+            self.wait(lambda s:(s.time-start)%348<76,"Niedrigwasser",6.4)
+            self.walk(x,y+653,"shift")
+            check(self.s.jobs==(4<<idx)-1,"Steg verfehlt")
+            self.mark("Steg "+str(idx+1))
+        self.tap("f")
+        self.along((-1470,4023),(-1470,4190))
+        self.aim(0)
+        self.send("e")
         self.depart()
 
     def depart(self):
@@ -582,6 +703,8 @@ class Game:
                 self.ward()
             if self.last_area>=4:
                 self.machine()
+            if self.last_area>=5:
+                self.tanks()
             self.ending()
         if mode!="route":
             self.lose()

@@ -64,6 +64,9 @@ DrawPass endp
 
 DrawFrame proc
     call LightSetting
+    .if area == 5
+        call WaterLight
+    .endif
     .if gameState == ESCAPED || (gameState == IN_BATHS && hiddenIn)
         movaps xmm0,player
         movaps savedWalker,xmm0

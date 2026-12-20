@@ -31,6 +31,10 @@ GLOW equ 2
 TWOSIDE equ 4
 LIVE equ 8
 BENT equ 16
+SURGE equ 32
+FIELD_COUNT equ 4
+FIELD_FRAMES equ 12
+FIELD_PIXELS equ 128*128
 F_DELTA equ 116
 ; Collision and shadow boxes
 SOLID equ 1
@@ -159,8 +163,8 @@ T_CLOCK equ 35
 T_STEPS equ 36
 T_VALVE equ 37
 T_PRINT equ 38
-PRINT_COUNT equ 4
-LEVELS equ 5
+PRINT_COUNT equ 5
+LEVELS equ 6
 T_DIRECTORY equ T_PRINT+PRINT_COUNT
 T_SKIN equ T_DIRECTORY+LEVELS-1
 T_VITREOUS equ T_SKIN
@@ -168,7 +172,9 @@ T_BAFFLE equ T_SKIN+1
 T_MOSAIC equ T_SKIN+2
 T_SILVER equ T_SKIN+3
 T_FERRIC equ T_SKIN+4
-SKIN_COUNT equ 5
+T_MATTING equ T_SKIN+5
+T_SINTER equ T_SKIN+6
+SKIN_COUNT equ 7
 T_OTHER equ T_SKIN+SKIN_COUNT
 if T_OTHER GT NTEX
     .err
@@ -218,6 +224,10 @@ hornTone dd ?
 heldGaze dd ?
 photoFlash dd ?
 shutter dd ?
+waveAge dd ?
+waterBand dd ?
+underTime dd ?
+tideSignal dd ?
 running dd ?
 choice dd ?
 helpPage dd ?

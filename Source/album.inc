@@ -3,7 +3,7 @@
 .data?
 align 16
 sheetPixels dd PLATE_SIZE*PRINT_COUNT dup(?)
-printIndex db PLATE_SIZE dup(?)
+printIndex db FIELD_FRAMES*FIELD_PIXELS dup(?)
 .code
 
 ReadPrint proc uses esi edi ebx,pSource:dword,pDest:dword,rowWidth:dword,pixelCount:dword

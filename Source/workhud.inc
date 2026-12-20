@@ -48,7 +48,10 @@ include powerhud.inc
 
 WorkLabel proc uses ebx esi
     mov esi,offset office
-    .if area == 4
+    .if area == 5
+        call TideLabel
+        jmp drawLabel
+    .elseif area == 4
         call PowerLabel
         jmp drawLabel
     .elseif area == 3
@@ -87,7 +90,12 @@ WorkHintLine proc uses ebx
         call CoverHint
         ret
     .endif
-    .if area == 4
+    .if area == 5
+        call TideHint
+        test ebx,ebx
+        jnz drawHint
+        ret
+    .elseif area == 4
         call PowerHint
         test ebx,ebx
         jnz drawHint

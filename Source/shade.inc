@@ -190,6 +190,26 @@ emissive:
     pmullw xmm0,xmmword ptr distanceGain[eax]
     psrlw xmm0,7
     paddw xmm0,xmmword ptr distanceFog[eax]
+    test dword ptr [esi+F_FLAGS],SURGE
+    jz noFlux
+    mov eax,tu
+    mov ecx,tv
+    shr eax,6
+    shr ecx,6
+    and eax,127
+    and ecx,127
+    shl ecx,7
+    add eax,ecx
+    mov edx,[esi+F_FLAGS]
+    and edx,30000h
+    movd xmm1,currentLight[edx+eax*4]
+    punpcklbw xmm1,xmm7
+    mov eax,depth
+    shl eax,4
+    pmullw xmm1,xmmword ptr distanceGain[eax]
+    psrlw xmm1,8
+    paddw xmm0,xmm1
+noFlux:
     cmp reflected,0
     jne packPixel
     .if dword ptr [esi+F_M] == T_SILVER

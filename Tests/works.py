@@ -9,6 +9,7 @@ from endurance import ZONE, POSE
 sys.path.insert(0,str(PROJECT/"Content"))
 from codec import decode_print, decode_sound
 from make import PRINTS, SOUNDS, SKINS
+from refraction import FIELDS,SIDE,PHASES
 
 
 def records(path):
@@ -56,12 +57,21 @@ def coverage(counts):
           "Eine Oberfläche ist auf keinem Bild deutlich sichtbar")
 
 
+def light_maps(work):
+    raw=(work/"waves.bin").read_bytes()
+    pixels=np.frombuffer(raw,np.uint8).reshape(len(FIELDS),PHASES*SIDE,SIDE,4)
+    for i,block in enumerate(records(PROJECT/"Build/fields.inc")):
+        ix,pal=decode_print(block,SIDE,PHASES*SIDE)
+        check(np.array_equal(pal[ix],pixels[i,:,:,2::-1]),"Lichtfeld falsch gelesen")
+    print(f"{pixels.size//4} Lichtwerte auf allen Phasen rückgelesen")
+
+
 def exposures(work):
     raw=(work/"visible.bin").read_bytes()
-    item=struct.Struct("<2I32s"+str(len(SKINS))+"I")
+    item=struct.Struct("<2I32s"+str(len(SKINS)+len(FIELDS))+"I")
     shots=list(item.iter_unpack(raw))
     coverage([row[3:] for row in shots])
-    for i,skin in enumerate(SKINS,3):
+    for i,skin in enumerate(SKINS+FIELDS,3):
         best=max(shots,key=lambda r:r[i])
         name=best[2].split(b"\0")[0].decode("ascii")
         check((work/name).is_file(),"Unbekannte Aufnahme")
@@ -122,6 +132,11 @@ def inspect(work):
           "Sicherungen oder Ausgang fehlen")
     check(any(abs(m[4])<30 and 2100<m[5]<2510 and z[2]&4 for m,z in zip(motion,zones) if z[0]==4),
           "Motor hält die Verbindung geschlossen")
+    tide=[z for z in zones if z[0]==5]
+    check(tide[-1][2]==31 and tide[-1][8]==63,"Ein Steg fehlt")
+    check(all(z[1]%348<224 for z,m in zip(zones,motion) if z[0]==5
+              and any(y<round(m[5])<y+512 for y in (785,1635,2485,3335))),
+          "Prüfweg läuft bei Hochwasser im Becken")
     check(zones[-2][6]==(1<<len(sheets))-1 and zones[-2][10]==(1<<len(tracks))-1,
           "Unvollständige Quellen im Spiel")
     print(f"{len(sheets)} Abzüge pixelgenau, {len(tracks)} vollständige Klangfolgen mit korrekter Prüfsumme")

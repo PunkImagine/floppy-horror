@@ -55,7 +55,7 @@ SwitchCabinet proc uses ebx
     .endif
     .if station == 5
         .if jobFlags == 21
-            call ComeHome
+            invoke EnterFloor,5
         .else
             mov doorSound,2
         .endif

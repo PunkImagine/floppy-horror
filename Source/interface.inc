@@ -81,6 +81,7 @@ DimScene endp
 
 include menu.inc
 include wardhud.inc
+include tidehud.inc
 include slats.inc
 
 TitleCard proc
@@ -143,6 +144,9 @@ EndCard proc
         .elseif lossReason == 2
             invoke PrintText,offset footFall,62,286,2,2,3,cream
             invoke PrintText,offset tipRun,62,321,1,2,3,muted
+        .elseif lossReason == 6
+            invoke PrintText,offset waveWords,62,286,2,2,3,cream
+            invoke PrintText,offset waveTip,62,321,1,2,3,muted
         .elseif lossReason == 5
             invoke PrintText,offset wardDeath,62,286,2,2,3,cream
             invoke PrintText,offset wardTip,62,321,1,2,3,muted

@@ -52,6 +52,25 @@ westLockerName db "west-locker.bmp",0
 whiteName db "white.bmp",0
 pumpName db "pump.bmp",0
 shaftName db "shaft.bmp",0
+reservoirName db "reservoir.bmp",0
+waterMapName db "water-map.bmp",0
+tideBoardName db "tide-board.bmp",0
+tideName db "tide.bmp",0
+breakerName db "breaker.bmp",0
+freshName db "fresh.bmp",0
+gripName db "grip.bmp",0
+inlet0Name db "inlet0.bmp",0
+wash0Name db "wash0.bmp",0
+ford0Name db "ford0.bmp",0
+inlet1Name db "inlet1.bmp",0
+wash1Name db "wash1.bmp",0
+ford1Name db "ford1.bmp",0
+inlet2Name db "inlet2.bmp",0
+wash2Name db "wash2.bmp",0
+ford2Name db "ford2.bmp",0
+inlet3Name db "inlet3.bmp",0
+wash3Name db "wash3.bmp",0
+ford3Name db "ford3.bmp",0
 align 4
 serviceRoute label dword
     stepInput 1,16,0,0,officeName
@@ -225,6 +244,43 @@ serviceRoute label dword
     stepInput 274,1,671
     stepInput 1,2048,-2,0,shaftName
     stepInput 1,0
+    stepInput 1,16,0,0,reservoirName
+    stepInput 1,256,0,0,waterMapName
+    stepInput 114,1,0,0,tideBoardName
+    stepInput 1,0
+    stepInput 1,16,0,0,tideName
+    stepInput 1,2048
+    stepInput 427,1,-660
+    stepInput 1,0,660,-115,inlet0Name
+    stepInput 88,0,0,0,breakerName
+    stepInput 62,0,0,0,freshName
+    stepInput 62,33,-2,0,wash0Name
+    stepInput 1,0,2,115
+    stepInput 80,33,0,0,ford0Name
+    stepInput 800,1,666
+    stepInput 1,0,-666,-115,inlet1Name
+    stepInput 1,0,0,-169,gripName
+    stepInput 1,0,0,169
+    stepInput 98,0
+    stepInput 63,33,0,0,wash1Name
+    stepInput 1,0,0,115
+    stepInput 80,33,0,0,ford1Name
+    stepInput 699,1,-666
+    stepInput 1,0,666,-115,inlet2Name
+    stepInput 200,0
+    stepInput 63,33,2,0,wash2Name
+    stepInput 1,0,-2,115
+    stepInput 79,33,0,0,ford2Name
+    stepInput 712,1,665
+    stepInput 1,0,-665,-115,inlet3Name
+    stepInput 188,0
+    stepInput 62,33,1,0,wash3Name
+    stepInput 1,0,-1,115
+    stepInput 80,33,0,0,ford3Name
+    stepInput 1,2048
+    stepInput 789,1,-663
+    stepInput 45,1,662
+    stepInput 1,0,1
     stepInput 73,16,0,0,escapeName
     stepInput 1,128,0,0,resetName
     dd 0

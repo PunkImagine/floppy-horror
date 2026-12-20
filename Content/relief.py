@@ -241,3 +241,61 @@ def ferric():
     return finish(height,enamel*(1-orange)+scale*orange,orange,15,
                   ("0a0c11","1f282e","524844","ad9d7f","efce93"),
                   ("21100d","5b2115","af4717","e68128","f9c470"))
+
+def matting():
+    # Split, riveted rubber with diagonal foot grips and safety paint.
+    rng=np.random.default_rng(6254)
+    tide=noise(rng,5,39)
+    dust=noise(rng,.95)
+    tar=noise(rng,27)
+    salt=noise(rng,4)
+    x=X+.27*salt+.21*dust
+    y=Y+.35*tar
+    dx=abs((x+16)%32-16)
+    dy=abs((y+16+16*(x%64>32))%32-16)
+    gap=np.minimum(abs((x+128)%256-128),abs((y+128)%256-128))
+    d=np.hypot(abs((x+128)%256-128)-9,abs((y+128)%256-128)-9)
+    tread=sat((10-dx*.81-dy)*.73)*sat(gap-4)
+    seam=sat(2.6-gap)
+    craze=sat(.97-7.9*abs(tar-.11*tide))*sat(1.6*salt+.79)
+    bloom,powder=oxide(rng,1.12*salt+.27*dust+seam-2.46,.06+.48*tide,82)
+    brass=sat(5.71-d)
+    pigment=sat(3.2*(10-abs((X-Y+7)%64-32)))*sat(2.5*(tread-.3))
+    pigment*=sat(1.7-.58*tide-.26*dust-.16*salt-bloom-1.6*craze)
+    height=(1.03*tread-.11*powder+.06*dust+.19*salt-.36*craze-1.59*seam
+            +1.25*brass-.49*sat(2-d))
+    colour=.31+.23*tread+.033*tar+.034*dust+.06*tide+.19*bloom+.41*brass
+    return finish(height,colour-.17*seam,np.maximum(brass,pigment),20,
+                  ("03070b","131c1c","314143","86989c","c9d4c7"),
+                  ("391b19","936627","dab04c","ffeb97"))
+
+def sinter():
+    # The overflow lip. Lime creeps over a glazed blue base and hardens
+    # into curtains of scallops. The flow is circular in both directions.
+    rng=np.random.default_rng(411)
+    grit=noise(rng,.82)
+    vein=noise(rng,5.1,21)
+    air=noise(rng,4.7,3)
+    blue=noise(rng,48)
+    stain=noise(rng,3,33)
+    rim=.47*blue+.24*vein+.3*air+.04*grit
+    water=sat(.27+.25*stain+.16*blue)
+    height=np.zeros_like(water)
+    hard=np.zeros_like(water)
+    for k in range(165):
+        up=np.roll(water,1,axis=0)
+        flow=(up*.51+.27*np.roll(up,1,axis=1)+.22*np.roll(up,-1,axis=1))
+        deposit=np.maximum(flow-.106,0)*sat(.49+rim+.51*height-.86*hard)
+        height+=deposit*.017
+        hard=.978*hard+.022*deposit
+        drift=np.roll(height,1,axis=1)+np.roll(height,-1,axis=1)-2*height
+        water=sat(water*.38+flow*.589+.032*sat(.28+.26*stain)+.044*drift)
+    ripple=np.sin(113*height+rim*3.1)
+    lip=np.maximum(.02,height-.36)
+    wash=sat(8*(height-.37)+.23*grit+.29*air)
+    h=height*3.5+.08*grit+.15*rim+lip*.48*ripple+.05*vein
+    enamel=.45+.036*air+.07*vein+.04*grit+.041*stain
+    white=.69+.09*blue+.05*vein+.08*ripple-.12*hard+.076*grit
+    return finish(h,enamel*(1-wash)+white*wash,wash,16,
+                  ("040e15","183241","1c6b7b","50abb2","b9d1c9"),
+                  ("251b14","82765c","b7a485","d3c7a6","fff6d0"))

@@ -159,6 +159,18 @@ StorySounds proc
             call Whistle
             mov whistleSound,0
         .endif
+        .if area == 5
+            .if waveAge == 111 || waveAge == 149
+                invoke Strike,537,478,4800,-7,483,15,SINE,0
+                invoke Strike,1103,954,3126,11,522,6,SINE,0
+            .elseif waveAge == 220
+                invoke Strike,86,44,9960,0,2340,107,SINE,0
+                invoke Strike,0,0,17570,16,1956,290,HISS,827
+                invoke Strike,0,0,16541,-29,1635,204,HISS,163
+            .elseif waveAge == 1
+                invoke Strike,916,740,3860,13,580,11,SINE,0
+            .endif
+        .endif
         .if shutter
             mov shutter,0
             invoke Strike,214,80,25411,0,461,2,HISS,733

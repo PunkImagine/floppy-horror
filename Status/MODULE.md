@@ -94,3 +94,9 @@
 - `powerhud.inc` – Beschriftung der Lastverteilung und Hinweise zu den beiden Sicherungen.
 - `Content/circuit.py` – der Schaltplan der Pumpenanlage.
 - `Tests/mesh.py` – Eckpunkte und Kanten aller gebauten Raumflächen vor der Lichtberechnung.
+- `tanks.inc` – Pumpenbecken, Leitungen, Ringe und vier versetzte Durchgänge.
+- `tide.inc` – Pegel, Einlasszeiten, Überflutung, Wasserflächen und Griff aus dem Wasser.
+- `tidehud.inc` – Pegelanzeige, Ampel und Lageplan der Stege.
+- `refraction.inc` – Entschlüsselung und zeitliche Interpolation der Lichtfelder.
+- `Content/refraction.py` – gebrochene Strahlen, abschattende Gitter, Schatten und Glas.
+- `Content/tide.py` – Warnkarte der Pumpensteuerung.

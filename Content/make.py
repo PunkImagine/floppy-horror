@@ -12,10 +12,11 @@ import zlib
 import numpy as np
 from codec import encode_print,decode_print,encode_sound,decode_sound,self_test
 from printshop import ROOT,OUT
+from refraction import FIELDS,caustic,PHASES,SIDE
 
-PRINTS=("negative","switchboard","exposure","circuit")
-SOUNDS=("claim","ringer","radiograph","dynamo")
-SKINS=("vitreous","baffle","mosaic","silver","ferric")
+PRINTS=("negative","switchboard","exposure","circuit","tide")
+SOUNDS=("claim","ringer","radiograph","dynamo","intake")
+SKINS=("vitreous","baffle","mosaic","silver","ferric","matting","sinter")
 
 
 def write_wave(dest,data,rate=24000):
@@ -51,6 +52,17 @@ def skin(name,folder):
     if not np.array_equal(colors[indices],pal[ix]):
         raise ValueError("Oberfläche weicht nach dem Rücklesen ab")
     png(folder/"proof.png",pal[ix])
+    return data
+
+
+def light(name,folder):
+    values,palette=caustic(name)
+    data=encode_print(values,palette)
+    ix,pal=decode_print(data,SIDE,PHASES*SIDE)
+    if not np.array_equal(palette[values],pal[ix]):
+        raise ValueError("Lichtfeld weicht nach dem Rücklesen ab")
+    atlas=pal[ix].reshape(4,3,SIDE,SIDE,3).transpose(0,2,1,3,4)
+    png(folder/"proof.png",atlas.reshape(4*SIDE,3*SIDE,3))
     return data
 
 
@@ -111,6 +123,8 @@ def main():
     prints=[item(p,draw,("Content/printshop.py","Source/type.inc",f"Content/{p}.py")) for p in PRINTS]
     cues=[item(p,sound,("Content/resonance.py",)) for p in SOUNDS]
     skins=[item(p,skin,("Content/relief.py","Content/printshop.py")) for p in SKINS]
+    fields=[item(p,light,("Content/refraction.py","Content/printshop.py")) for p in FIELDS]
+    print("Wasserlicht",emit("fields.inc",fields))
     print("Oberflächen",emit("skins.inc",skins))
     print("Bilddaten",emit("prints.inc",prints),"Klangdaten",emit("trackdata.inc",cues))
 

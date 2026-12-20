@@ -32,9 +32,15 @@ segmentMark Skins
 skinSource label byte
 include skins.inc
 skinLimit label byte
+segmentMark Fields
+.data
+fieldSource label byte
+include fields.inc
+fieldLimit label byte
 segmentMark Image
 include type.inc
 include album.inc
+include refraction.inc
 include decals.inc
 include boards.inc
 include texture.inc
@@ -55,6 +61,7 @@ include plant.inc
 include receiver.inc
 include therapy.inc
 include dynamo.inc
+include tanks.inc
 include motion.inc
 
 segmentMark Sound

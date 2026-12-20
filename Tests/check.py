@@ -163,6 +163,7 @@ def verify_run(work, flag):
         names += "listen north-bell listener operator bath-hatch".split()
         names += "ward ward-map patient exposure stand-a patient-a reflection mirror east patient-c annexe ward-close".split()
         names += "engine engine-map circuit fuse carrier motor charge cage corridor boiler west-locker white pump shaft".split()
+        names += "reservoir water-map tide-board tide breaker fresh grip inlet0 wash0 ford0 inlet1 wash1 ford1 inlet2 wash2 ford2 inlet3 wash3 ford3".split()
         names += ["visitor","hand","throat"]
         names += ["title","exit","won","reset"]+[f"{s}-{v}" for v in "abc" for s in ("valve","spin","open")]
     if flag=="-loss":
@@ -230,6 +231,8 @@ def verify_run(work, flag):
     endurance.audit(work, flag, path, game)
     if flag in ("-test", "-corner", "-marathon"):
         floor.inspect(work)
+    if flag=="-test":
+        works.light_maps(work)
     rate,*times = struct.unpack(f"<{n+1}I",(work/"timing.bin").read_bytes())
     check(0 < sum(times) <= us and min(times)>0, "Ungültige Bildzeiten")
     if continuous:
@@ -265,7 +268,7 @@ def main():
     floor.self_test()
     works.self_test()
     raw, parts = measure()
-    print("Druck / Klänge / Oberflächen / Bild / Welt / Ton / Gegner / Aufgaben / Fenster / Prüfbereich / Einstieg / Rest", *parts.values())
+    print("Druck / Klänge / Oberflächen / Wasserlicht / Bild / Welt / Ton / Gegner / Aufgaben / Fenster / Prüfbereich / Einstieg / Rest", *parts.values())
     print(f"PE32  {len(raw):,} / {LIMIT:,} B  {hashlib.sha256(raw).hexdigest()[:16]}",flush=True)
     flags = sys.argv[1:] or ["-test"]
     if flags == ["--all"]:

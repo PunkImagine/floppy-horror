@@ -5,6 +5,7 @@ poseName db "motion.bin",0
 boxName db "walls.bin",0
 gridName db "grid.bin",0
 resultsName db "totals.bin",0
+fluxFileName db "waves.bin",0
 skinFileName db "visible.bin",0
 zoneName db "zones.bin",0
 floorName db "floors.bin",0
@@ -113,6 +114,7 @@ skinHandle dd ?
 skinStamp dd 2 dup(?)
 skinFrame db 32 dup(?)
 skinCount dd SKIN_COUNT dup(?)
+fieldCount dd FIELD_COUNT dup(?)
 eventRecord dd 16 dup(?)
 poseRecord dd 16 dup(?)
 faults dd ?
@@ -161,6 +163,12 @@ BeginAudit proc uses ebx esi edi
     call CompareStatic
     je Fatal
     xor byte ptr faces[F_SIZE+F_U+6],1
+    .if mode == 't'
+        invoke OpenOutput,addr fluxFileName
+        mov ebx,eax
+        invoke OutputBytes,ebx,offset fluxFrames,sizeof fluxFrames
+        invoke CloseHandle,ebx
+    .endif
     invoke OpenOutput,addr gridName
     mov ebx,eax
     invoke OutputBytes,ebx,offset grid,CELLS
@@ -215,7 +223,7 @@ VisibleSurfaces proc uses esi edi ebx,pName:dword
     mov skinStamp[4],eax
     mov edi,offset skinFrame
     xor eax,eax
-    mov ecx,8+SKIN_COUNT
+    mov ecx,8+SKIN_COUNT+FIELD_COUNT
     rep stosd
     mov edi,offset skinFrame
     mov esi,pName
@@ -233,6 +241,12 @@ countRays:
         cmp dword ptr zBuffer[ebx*4],0
         jle hiddenFace
         mov edi,faceIds[ebx*4]
+        mov eax,[edi+F_FLAGS]
+        .if eax & SURGE
+            shr eax,16
+            and eax,3
+            inc fieldCount[eax*4]
+        .endif
         mov eax,[edi+F_M]
         sub eax,T_SKIN
         cmp eax,SKIN_COUNT
@@ -241,7 +255,7 @@ countRays:
     hiddenFace:
         inc ebx
     .until ebx >= SWIDTH*417
-    invoke OutputBytes,skinHandle,offset skinStamp,40+SKIN_COUNT*4
+    invoke OutputBytes,skinHandle,offset skinStamp,40+SKIN_COUNT*4+FIELD_COUNT*4
     ret
 VisibleSurfaces endp
 

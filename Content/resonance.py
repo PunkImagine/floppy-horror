@@ -280,3 +280,33 @@ def dynamo():
         r.strike(dt+.021,68,STEEL,.4,.92,-.17,.46)
     r.hall([16.4,22,6], [9,7,1.5],[6.3,17.4,3.4],.72,.35)
     return r.finish()
+
+def intake():
+    """Backwash under the boards. Trapped bubbles slide up, an interrupted
+    cry passes through a dry pipe and a surge shuts the pressure trap."""
+    r=Room(7.23,5417)
+    t=r.t
+    for start,peak,gain in ((.04,1.43,.62),(2.18,2.7,.34),(4.34,5.07,.75)):
+        floor=r.air(t,41,553)
+        spray=r.air(t,370,7500)
+        breath=1+.64*r.air(t,2,47)
+        env=smooth(t,start,(peak-start)*.92,peak+1.6,1.58)
+        r.mix+=gain*env*breath*(floor+.74*spray)
+        r.strike(peak,63,STEEL,.72,1.7,-.052,.58)
+        r.strike(peak+.023,133,BRASS,.28,.84,-.062,.45)
+        for k in range(188):
+            when=r.rng.uniform(start,peak+1.7)
+            f=95*2**r.rng.uniform(.1,5.7)
+            u=seconds(r.rng.uniform(.045,.126))
+            bubble=np.sin(2*pi*u*f*(1+u*r.rng.uniform(.09,3.8)))
+            burst=np.exp((-47-.056*f)*u)*(1-np.exp(-1700*u))
+            r.put(when,bubble*burst*gain*r.rng.uniform(.016,.14))
+    for k in range(3):
+        base=(164,198,147)[k]
+        r.strike(.19+k*.29,base,(1,1.32,2.8,3.57,5.8),.25,.78,.024,.52)
+    whisper=r.vocal(1.75,[197,259,232,189,292,388,259],[N,I,E,I,A,A,A,U,N],.42,2.1)
+    r.put(2.85,.58*whisper*smooth(seconds(1.75),0,.22,1.75,.21))
+    r.strike(5.83,134,BRASS,.49,1.23,-.063,.74)
+    r.strike(5.94,58,STEEL,.77,1.72,.025,.39)
+    r.hall([9.52,18.3,5.1],[2.5,3.2,1.63],[7,8,.29],.74,.34)
+    return r.finish()
