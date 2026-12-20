@@ -9,7 +9,7 @@ from collections import namedtuple
 import ctypes as c
 from datetime import datetime
 import hashlib
-from math import atan2, hypot, pi
+from math import atan2, cos, hypot, pi, sin
 import struct
 import subprocess
 import sys
@@ -158,7 +158,7 @@ def self_test():
 
 
 class Game:
-    last_area = 7
+    last_area = 8
 
     def __init__(self):
         self.work = PROJECT/"Build"/datetime.now().strftime("%Y%m%d-%H%M%S-%f")
@@ -230,7 +230,12 @@ class Game:
 
     def guard(self):
         current = last()
-        guarded(self.owned(),self.active(),current,self.expected)
+        owned=self.owned()
+        focused=owned and self.active()
+        if not owned or not focused or current not in self.expected:
+            self.log("Abbruchgrund", "eigenes Fenster",owned,"Vordergrund",focused,
+                     "letzte Eingabe vom Prüfer",current in self.expected)
+        guarded(owned,focused,current,self.expected)
         if current==self.recent:
             self.expected={current}
 
@@ -337,9 +342,17 @@ class Game:
         self.guard()
         check(send(len(events),batch,c.sizeof(Input))==len(events),"Windows hat Eingaben abgewiesen")
         self.expected={self.recent,now}
-        self.recent=now
+        self.recent = now
         self.held=pressed
         print(clock()-self.start,self.s.serial,dx,dy,"+".join(keys) or "-",file=self.sent,flush=True)
+        # Observe delivery before submitting the next batch in the same frame.
+        # A foreign stamp or a focus loss still terminates immediately.
+        sent_at=time.perf_counter()
+        while len(self.expected)>1:
+            self.guard()
+            if len(self.expected)>1:
+                check(time.perf_counter()-sent_at<.3,"Keine Eingabebestätigung von Windows")
+                time.sleep(.0005)
 
     def tap(self,key):
         self.send(key)
@@ -719,6 +732,37 @@ class Game:
         self.tap("f")
         self.aim(0)
         self.send("e")
+        self.wait(lambda s:s.area==8,"Kasse")
+        self.send()
+        self.mark("Kasse")
+
+    def clock_face(self,m):
+        a=m*pi/30
+        dx=82*sin(a)-self.s.x
+        dy=2088-self.s.y
+        self.aim(atan2(dx,dy),atan2(10+82*cos(a),hypot(dx,dy)))
+        self.tap("e")
+
+    def till(self,side):
+        self.tap("tab")
+        self.walk(0,660)
+        self.aim(0)
+        self.send("e")
+        self.wait(lambda s:s.page==8,"Letzte Karte")
+        self.for_ticks(43)
+        self.send()
+        self.along((-581,647),(-581,1394),(0,1648),(0,1900))
+        self.aim(0)
+        self.for_ticks(6)
+        self.clock_face(17)
+        check(self.s.jobs==3,"Uhr falsch gestellt")
+        self.mark("Stechuhr auf 03:17")
+        self.along((side*1470,1830),(side*1470,2491),(side*662,2491),
+                   (side*662,3142),(side*1580,3142),(side*1620,4160))
+        self.aim(0)
+        self.wait(lambda s:s.station==(2 if side<0 else 3),"Drehkreuz")
+        self.mark("Ich gehe" if side<0 else "Sie geht")
+        self.send("e")
         self.depart()
 
     def depart(self):
@@ -781,6 +825,8 @@ class Game:
                 self.rescue()
             if self.last_area>=7:
                 self.records()
+            if self.last_area>=8:
+                self.till(1 if mode=="full" else -1)
             self.ending()
         if mode!="route":
             self.lose()

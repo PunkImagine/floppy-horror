@@ -389,3 +389,42 @@ def impression():
     r.strike(6.73,108,STEEL,.57,.84,-.017,.83)
     r.hall(np.array([7.4,19.1,3.8]),[3.5,2.9,1.31],[2.67,7.99,.64],.72,.23)
     return r.finish()
+
+def curfew():
+    """Twin cases behind the cashier. Three strokes, a freewheeling
+    escapement and a coin which lands on its edge inside the steel gate."""
+    r=Room(7.64,317)
+    t=r.t
+    bell=(1,1.506,2.127,2.808,3.985,4.432,5.603,6.809,8.118,10.22)
+    for k,start in enumerate((.015,1.218,2.42)):
+        r.strike(start,231.7,bell,.60+.08*k,3.9,-.00059,.44)
+        r.strike(start+.006,230.1,bell,.43,3.6,.00051,.12)
+        r.strike(start+.010,82.1,STEEL,.34,.45,-.04,1.17)
+        v=seconds(.66)
+        r.put(start,.23*r.air(v,2420,8900)*np.exp(-15*v))
+    # Driven teeth catch one at a time until the counterweight drops.
+    s=.61
+    for k in range(32):
+        r.strike(s,420+153*(k%2),STEEL,.14+.042*(k%2),.097,-.08,1.51)
+        s+=.253/(1+k*.115)
+    r.strike(4.29,67,BRASS,.58,1.9,-.033,.81)
+    r.strike(4.55,144,STEEL,.35,.97,.014,.77)
+    for k in range(14):
+        s=4.96+.93*(1-.69**k)
+        r.strike(s,1713-k*12,GLASS,.37*.85**k,.41,-.035,.10)
+    r.mix+=.095*r.air(t,850,5900)*smooth(t,2.07,1.49,7.44,1.33)
+    # Distant locker-room call descends from a child's music box into
+    # the pitch of the worn whistle around the attendant's neck.
+    for k,(s,f) in enumerate(((3.79,932),(4.62,698),(5.15,622),(5.72,466))):
+        v=seconds(1.46)
+        tone=2*pi*f*(v+.00039*np.sin(v*29)-.0037*v*v)
+        call=(np.sin(tone)+.25*np.sin(tone*2.013)+.08*np.sin(tone*3.026))
+        shape=smooth(v,.015,.25,1.42,.84)
+        r.put(s,.17*call*shape*(.72+.28*np.cos(21.3*v)))
+        r.strike(s+.117,f*.25,GLASS,.23+.03*k,2.1,-.002,.073)
+    v=seconds(1.72)
+    r.put(5.77,.51*r.vocal(1.72,(116,130,148,133,95,84),(I,E,N,U,N),.65,.71)
+          *smooth(v,0,.32,1.72,.43))
+    r.strike(7.09,71,STEEL,.43,.65,-.08,1.86)
+    r.hall(np.array([14.9,18.3,6.2]),[6.1,6.9,1.42],[8.58,10,2.38],.74,.34)
+    return r.finish()

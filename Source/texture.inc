@@ -285,6 +285,7 @@ MakeTextures proc uses edi esi
     call MakePrints
     call LoadIrradiance
     call MakeBoards
+    call MakeDial
     xor esi,esi
     .repeat
         imul edi,esi,PAGEBYTES

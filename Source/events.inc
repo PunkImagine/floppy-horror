@@ -209,11 +209,19 @@ StorySounds proc
     .elseif gameState == ESCAPED
         .if exitChime
             mov exitChime,0
+            .if nightShift
+                invoke Strike,90,31,15800,5,3200,32,SCRAPE,417
+                invoke Strike,418,174,9000,21,2201,103,PULSE,0
+                invoke Strike,0,0,18664,58,1970,24,HISS,191
+                ret
+            .endif
             invoke Strike,0,0,27160,-16,924,5,HISS,279
             invoke Strike,238,107,4411,26,915,1,SINE,0
             invoke Strike,136,135,3395,-19,6031,319,SINE,0
             invoke Strike,204,205,2563,41,6655,651,SINE,0
             invoke Strike,269,270,2386,16,8383,973,SINE,0
+        .elseif sceneTicks == 66 && nightShift
+            call Whistle
         .elseif sceneTicks == 157
             invoke Strike,1758,1973,1401,-68,1922,110,SINE,0
             invoke Strike,1790,1939,1088,51,2120,120,SINE,0

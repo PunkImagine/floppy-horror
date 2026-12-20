@@ -43,6 +43,7 @@ include album.inc
 include refraction.inc
 include decals.inc
 include boards.inc
+include dial.inc
 include texture.inc
 include camera.inc
 include project.inc
@@ -64,6 +65,7 @@ include dynamo.inc
 include tanks.inc
 include rescue.inc
 include records.inc
+include ticket.inc
 include motion.inc
 
 segmentMark Sound

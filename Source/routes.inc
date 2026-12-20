@@ -493,6 +493,13 @@ ReadEntry proc
         movzx eax,word ptr [ecx+2]
         mov actions,eax
         movsx eax,word ptr [ecx+4]
+        ; The same final queue can be walked on either side. Mirror only
+        ; mouse deltas; the player still needs to reach and face the gate.
+        .if ecx >= offset sideWalk && ecx < offset sideWalkEnd
+            .if mode == 'j' || mode == 'r' || (mode == 'm' && (winCount & 1))
+                neg eax
+            .endif
+        .endif
         mov lookDX,eax
         movsx eax,word ptr [ecx+6]
         mov lookDY,eax

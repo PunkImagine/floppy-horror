@@ -24,6 +24,7 @@ BeginPlay proc
     call ResetFloor
     mov visited,1
     mov artSeen,0
+    mov nightShift,0
     mov mistakes,0
     call NewNight
     mov tapePos,0
@@ -299,6 +300,9 @@ ComposeWorld proc uses esi
             invoke Handwheel,esi
             inc esi
         .until esi >= 3
+    .endif
+    .if gameState == ESCAPED && nightShift
+        call NextWatch
     .endif
     call DrawAttendant
     call VisionMesh

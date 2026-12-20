@@ -9,8 +9,11 @@ drownedText db "ERTRUNKEN",0
 wonText db "DRAUSSEN",0
 lostLine db "ER HAT DEINE SCHRITTE GEH",92,"RT.",0
 lostAdvice db "SCHLEICHE MIT STRG. BRICH DEN SICHTKONTAKT.",0
-victoryLine db "DER DRUCK IST WEG. DIE T",93,"R GIBT NACH.",0
-afterLine db "DRINNEN PFEIFT JEMAND ZUM ANSCHWIMMEN.",0
+victoryLine db "DU GEHST. SIE BLEIBT AUF BAHN 17.",0
+afterLine db "IN DEINER TASCHE LIEGT WIEDER IHRE MARKE.",0
+shiftCaption db "ABL",92,"SUNG",0
+shiftLine db "SIE GEHT. DU TR",91,"GST JETZT DIE PFEIFE.",0
+shiftAfter db "UM 03:17 KOMMT DEIN ERSTER HILFERUF. BAHN 17.",0
 metalEars db "ER H",92,"RT DURCH DIE WAND.",0
 tipEars db "LICHT AUS. MIT STRG SCHLEICHEN, MIT DER PFEIFE WEGLOCKEN.",0
 labelValves db "VENTILE",0
@@ -168,9 +171,15 @@ EndCard proc
     .else
         invoke DimScene,116,02090ah
         call TitleWash
-        invoke PrintText,offset wonText,59,172,10,12,10,cream
-        invoke PrintText,offset victoryLine,62,286,2,2,3,cream
-        invoke PrintText,offset afterLine,62,321,1,2,3,muted
+        .if nightShift
+            invoke PrintText,offset shiftCaption,59,172,10,12,10,vermilion
+            invoke PrintText,offset shiftLine,62,286,2,2,3,cream
+            invoke PrintText,offset shiftAfter,62,321,1,2,3,muted
+        .else
+            invoke PrintText,offset wonText,59,172,10,12,10,cream
+            invoke PrintText,offset victoryLine,62,286,2,2,3,cream
+            invoke PrintText,offset afterLine,62,321,1,2,3,muted
+        .endif
         invoke MenuTab,0,offset againAction,393
     .endif
     invoke PrintText,offset startLabel,61,72,2,2,4,muted

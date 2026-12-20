@@ -108,3 +108,8 @@
 - `imprint.inc` – Wache auf die Matte locken, stempeln und den Durchschlag sichern.
 - `filehud.inc` – Lageplan und Hinweise zum Durchschlag.
 - `Content/ledger.py` – gefälschte Räumungsakte und Fingerabdruck.
+- `Content/punch.py` – Zweigeteilte letzte Eintrittskarte und Lochung beider Ausgänge.
+- `Source/ticket.inc` – Kassenhalle, Warteschlangen, Drehkreuze und die zwei Schalter.
+- `Source/dial.inc` – Zur Laufzeit gezeichnetes Zifferblatt.
+- `Source/closing.inc` – Treffer auf dem Zifferblatt, Einwurf und Entscheidung.
+- `Source/cashhud.inc` – Zielhilfe, Minutenanzeige und Anweisungen zur Uhr.

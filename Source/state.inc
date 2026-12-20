@@ -163,8 +163,8 @@ T_CLOCK equ 35
 T_STEPS equ 36
 T_VALVE equ 37
 T_PRINT equ 38
-PRINT_COUNT equ 7
-LEVELS equ 8
+PRINT_COUNT equ 8
+LEVELS equ 9
 T_DIRECTORY equ T_PRINT+PRINT_COUNT
 T_SKIN equ T_DIRECTORY+LEVELS-1
 T_VITREOUS equ T_SKIN
@@ -176,7 +176,8 @@ T_MATTING equ T_SKIN+5
 T_SINTER equ T_SKIN+6
 T_DRESSING equ T_SKIN+7
 SKIN_COUNT equ 8
-T_OTHER equ T_SKIN+SKIN_COUNT
+T_DIAL equ T_SKIN+SKIN_COUNT
+T_OTHER equ T_DIAL+1
 if T_OTHER GT NTEX
     .err
 endif
@@ -212,6 +213,10 @@ jobFlags dd ?
 station sdword ?
 inspection dd ?
 workHint dd ?
+minute dd ?
+onClock dd ?
+nightShift dd ?
+lastGlimpse dd ?
 workDelay dd ?
 mistakes dd ?
 visited dd ?

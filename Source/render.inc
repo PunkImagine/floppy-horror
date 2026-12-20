@@ -109,7 +109,9 @@ DrawFrame proc
     call FilmGrain
     .if gameState == ESCAPED || (gameState == IN_BATHS && hiddenIn)
         .if gameState == ESCAPED
-            call StreetRain
+            .if !nightShift
+                call StreetRain
+            .endif
         .endif
         movaps xmm0,savedWalker
         movaps player,xmm0

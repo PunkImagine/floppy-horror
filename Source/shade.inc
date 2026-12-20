@@ -83,7 +83,7 @@ pixelLoop:
     mov tu,ebx
     mov tv,ecx
     mov edx,[esi+F_M]
-    .if edx >= T_SKIN && edx != T_SILVER
+    .if edx >= T_SKIN && edx < T_DIAL && edx != T_SILVER
         ; Double before discarding the fraction so that odd texels survive.
         ; Light maps remain in world centimetres.
         add ebx,ebx

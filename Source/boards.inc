@@ -13,6 +13,8 @@ laneBoards db "BAHN   17",0,"WURFLEINE",0,"SEILWINDE",0,"HIER WERFEN",0
            db "PROTOKOLL",0,"< VERBANDRAUM",0,"ZUR WINDE >",0,"HIERHER ZIEHEN",0
 fileBoards db "R",91,"UMUNG",0,"PRESSE",0,"HIER PFEIFEN",0,"KOPIE   OST",0
            db "KASSE",0,"< ZUR AKTE",0,"NUR PERSONAL",0,"ABDRUCK FEHLT",0
+cashBoards db "LETZTE AUSGABE",0,"STECHUHR",0,"ICH GEHE",0,"SIE GEHT",0
+           db "< ICH",0,"SIE >",0,"HILFERUF 03:17",0,"EINE MARKE",0
 laneToken db "17",0
 .code
 

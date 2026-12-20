@@ -103,6 +103,17 @@ fileHideName db "file-hide.bmp",0
 trayEastName db "tray-east.bmp",0
 evidenceName db "evidence.bmp",0
 corridorWestName db "corridor-west.bmp",0
+cashHallName db "cash-hall.bmp",0
+tillMapName db "till-map.bmp",0
+lastGuestName db "last-guest.bmp",0
+punchName db "punch.bmp",0
+dialFaceName db "dial-face.bmp",0
+dialName db "dial.bmp",0
+clockName db "clock.bmp",0
+divideName db "divide.bmp",0
+queueName db "queue.bmp",0
+checkpointName db "checkpoint.bmp",0
+coinName db "coin.bmp",0
 align 4
 serviceRoute label dword
     stepInput 1,16,0,0,officeName
@@ -407,6 +418,30 @@ serviceRoute label dword
     stepInput 243,33,-29
     stepInput 1,2048
     stepInput 1,0,695
+    stepInput 1,16,0,0,cashHallName
+    stepInput 1,256,0,0,tillMapName
+    stepInput 137,1,0,0,lastGuestName
+    stepInput 1,0
+    stepInput 1,16,0,0,punchName
+    stepInput 159,1,-678
+    stepInput 205,1,678
+    stepInput 173,1,494
+    stepInput 69,1,-492
+    stepInput 1,0,-2,0,dialFaceName
+    stepInput 1,0,170,-15,dialName
+    stepInput 1,16,0,0,clockName
+    stepInput 1,0,-170,15
+sideWalk label dword
+    stepInput 403,1,-688
+    stepInput 1,0,688,0,divideName
+    stepInput 181,1
+    stepInput 221,1,669
+    stepInput 178,1,-669,0,queueName
+    stepInput 251,1,-668,0,checkpointName
+    stepInput 279,1,651
+    stepInput 1,0,17,0,coinName
+    stepInput 1,0
+sideWalkEnd label dword
     stepInput 73,16,0,0,escapeName
     stepInput 1,128,0,0,resetName
     dd 0

@@ -59,6 +59,7 @@ def test(seed,delay,init):
         r.tanks()
         r.rescue()
         r.records()
+        r.till(1 if seed%2==0 else -1)
         check(r.s.state==4 and not r.s.faults,"Keine Flucht in der Vorprobe")
         return r.s.time
 

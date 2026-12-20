@@ -25,6 +25,9 @@ ResetFloor proc
     mov underTime,0
     mov towLength,0
     mov floatClock,0
+    mov minute,15
+    mov onClock,0
+    mov lastGlimpse,0
     mov heldGaze,0
     mov photoFlash,0
     mov shutter,0
@@ -105,6 +108,11 @@ EnterFloor proc idx:dword
         mov legendSize,5
         mov refuges,offset fileHides
         mov hideCount,3
+    .elseif area == 8
+        mov jobTable,offset cashJobs
+        mov numJobs,4
+        mov legendWords,offset cashLegend
+        mov legendSize,4
     .endif
     ret
 EnterFloor endp
@@ -254,6 +262,7 @@ include electric.inc
 include tide.inc
 include lifeline.inc
 include imprint.inc
+include closing.inc
 
 Jobs proc
     inc areaTime
@@ -269,6 +278,8 @@ Jobs proc
         call TowLine
     .elseif area == 7
         call MatSensor
+    .elseif area == 8
+        call ClockSight
     .elseif area == 4 && leverTime
         dec leverTime
         .if !leverTime
@@ -303,6 +314,8 @@ Jobs proc
             call CastOff
         .elseif area == 7
             call FileCopy
+        .elseif area == 8
+            call PayOut
         .endif
     .endif
     ret
@@ -349,6 +362,8 @@ WorkMesh proc uses ebx esi edi
         call RescueMesh
     .elseif area == 7
         call ImprintMesh
+    .elseif area == 8
+        call TicketMesh
     .endif
     ret
 WorkMesh endp

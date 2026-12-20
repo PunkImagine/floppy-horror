@@ -78,6 +78,18 @@ Street proc
 Street endp
 
 StreetCamera proc
+    .if nightShift
+        loadi xmm0,-237
+        movss player,xmm0
+        loadi xmm0,1007
+        movss player[4],xmm0
+        mov yaw,0
+        mov pitch,0
+        mov bob,0
+        mov eyeShift,0
+        call UpdateYaw
+        ret
+    .endif
     loadi xmm0,-229
     movss player,xmm0
     loadi xmm0,-4760

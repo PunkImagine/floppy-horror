@@ -98,7 +98,7 @@ def self_test():
     must_fail(lambda bad:heard([7,42],bad),[7,43])
 
 
-def inspect(work):
+def inspect(work,relief=False):
     zones=list(ZONE.iter_unpack((work/"zones.bin").read_bytes()))
     motion=list(POSE.iter_unpack((work/"motion.bin").read_bytes()))
     sheets,tracks=source()
@@ -151,6 +151,10 @@ def inspect(work):
           and foot[5]<2138 and any(m[2]&1024 and z[0]==7 and z[3]==2
                                   for z,m in zip(zones[:press],motion)),
           "Presse ohne Pfiff, ohne Wache oder vom falschen Körper ausgelöst")
+    cash=[z for z in zones if z[0]==8]
+    gate=3 if relief else 2
+    check(list(dict.fromkeys(z[2] for z in cash))==[0,1,3] and cash[-1][3]==gate
+          and cash[-1][8]==(3|1<<gate) and cash[-1][9]==0,"Fehler am Zifferblatt oder falsche Wahl")
     check(zones[-2][6]==(1<<len(sheets))-1 and zones[-2][10]==(1<<len(tracks))-1,
           "Unvollständige Quellen im Spiel")
     print(f"{len(sheets)} Abzüge pixelgenau, {len(tracks)} vollständige Klangfolgen mit korrekter Prüfsumme")

@@ -52,7 +52,7 @@ FileCopy proc
             mov valveNoise,38
             mov workDelay,196
         .elseif station == 4 && jobFlags == 15
-            call ComeHome
+            invoke EnterFloor,8
         .else
             mov doorSound,2
         .endif
