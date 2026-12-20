@@ -1,7 +1,7 @@
 """Paired attempts against the assembly game. Only keys, mouse deltas and time."""
 from datetime import datetime
 import hashlib
-from math import pi
+from math import pi, sin, cos, atan2, hypot
 from lab import Walk, ROOT, E, F, ENTER, R, controls
 from measure import check, must_fail
 from mesh import inventory
@@ -165,6 +165,57 @@ def files(note):
     print("Presse, stilles Warten, Zugriff, Wiederholung und Flucht mit Lampe geprüft")
 
 
+def minute(w,m,radius=82):
+    a=m*pi/30
+    dx=radius*sin(a)-w.s.x
+    dy=2088-w.s.y
+    pitch=atan2(10+radius*cos(a),hypot(dx,dy))
+    return w.step(1,0,w.face(atan2(dx,dy)),round((pitch-w.s.pitch)/.00235))
+
+
+def till(note):
+    with Walk(False) as w:
+        until(w,"punchName")
+        s=minute(w,17)
+        check((s.jobs,s.minute,s.aimed)==(1,15,0),"Fernbedienung der Uhr")
+    with Walk(False) as w:
+        until(w,"dialFaceName")
+        w.step(18)
+        for radius in (12,140):
+            s=minute(w,17,radius)
+            check(s.station==1 and not s.aimed,"Uhr jenseits des Zifferblatts")
+            check(w.step(1,E).jobs==1,"Uhr ohne Treffer gestellt")
+        for m in range(60):
+            s=minute(w,m)
+            note("minute",m,s.minute,s.aimed,s.station)
+            check(s.aimed and s.minute==m and s.station==1,"Minutenzeiger außerhalb der Markierung")
+        m=minute(w,15)
+        s=w.step(1,E)
+        note("forged time",s)
+        check(s.jobs==1 and s.mistakes==m.mistakes+1,"Falscher Eintrag öffnet das Drehkreuz")
+        minute(w,17)
+        s=w.step(1,E)
+        note("last call",s)
+        check(s.jobs==3 and s.minute==17,"Letzter Ruf abgewiesen")
+    for direction in (1,-1):
+        with Walk(False) as w:
+            turn=0
+            for t,keys,dx,dy,name in controls("finishRoute"):
+                if name=="escapeName":
+                    s=w.step(1,keys)
+                    note("ending",direction,s)
+                    check(s.state==4 and s.ending==(direction<0),"Ausgänge vertauscht")
+                    break
+                w.step(t,keys,dx*direction if turn==2 else dx,dy)
+                if name=="clockName":
+                    turn=1
+                elif turn==1:
+                    turn=2
+            else:
+                raise ValueError("Ausgang fehlt")
+    print("Zifferblatt, 60 Minuten, Fehlversuch um 03:15, Korrektur und beide Drehkreuze geprüft")
+
+
 def main():
     photo((3,1,1,1,7,3,3))
     must_fail(photo,(3,1,1,1,7,7,3))
@@ -181,6 +232,7 @@ def main():
         water(note)
         rope(note)
         files(note)
+        till(note)
 
 
 if __name__=="__main__":

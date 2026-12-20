@@ -139,10 +139,14 @@ RunProbe proc
         call ReadEntry
         call StepGame
         call AuditStep
-        .if (mode == 'f' || mode == 'g' || mode == 'j' || mode == 'r') && !area && scareTicks == 19 && gameState == IN_BATHS
+        .if (mode == 'f' || mode == 'g' || mode == 'j' || mode == 'r') && (area == 0 || area == 8) && scareTicks == 19 && gameState == IN_BATHS
             call DrawFrame
-            mov eax,scareType
-            invoke DumpFrame,visionFiles[eax*4-4]
+            .if area == 8
+                invoke DumpFrame,offset lastScareName
+            .else
+                mov eax,scareType
+                invoke DumpFrame,visionFiles[eax*4-4]
+            .endif
         .endif
         .if tick <= 2
             call QueueSound

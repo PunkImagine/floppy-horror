@@ -7,7 +7,7 @@ trialIn dd ?
 trialOut dd ?
 trialSize dd ?
 command dd 4 dup(?)
-sampleRow dd 36 dup(?)
+sampleRow dd 40 dup(?)
 .code
 reportField macro idx,field
     mov eax,dword ptr field
@@ -83,6 +83,10 @@ TrialLoop proc uses ebx
         reportField 33,jobFlags
         reportField 34,station
         reportField 35,inspection
+        reportField 36,minute
+        reportField 37,onClock
+        reportField 38,mistakes
+        reportField 39,nightShift
         invoke OutputBytes,trialOut,offset sampleRow,sizeof sampleRow
     .until 0
     ret

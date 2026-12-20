@@ -9,8 +9,8 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 Fields = namedtuple("Fields", "x y gx gy yaw pitch time state energy lock hunt seen heard gap alert "
                    "stun cooldown valve mask crank hide witnessed door lamp bumps faults scare seconds "
-                   "chase touch choice help area jobs station page")
-FORMAT = struct.Struct("<6f30i")
+                   "chase touch choice help area jobs station page minute aimed mistakes ending")
+FORMAT = struct.Struct("<6f34i")
 E, SHIFT, ENTER, R, TAB, CTRL, SPACE, F, Q = (1 << i for i in range(4, 13))
 
 

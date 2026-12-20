@@ -1,6 +1,6 @@
 # Floppy Horror · Auftrag 1B · Ausbau
 
-**Auftrag 1B · E3 im Bau.** Alle neun Abschnitte und beide Ausgänge sind spielbar. 1.431.552 Bytes, 1.410.048 ohne Prüfer. E1 mit echten Eingaben bestanden. E2 kurz im Vollbild gemessen, Bedienprüfung folgt.
+**Auftrag 1B · E3 im Bau.** Beide Enden, sechs Erscheinungen und die Kassenfenster geprüft. 1.432.064 Bytes, 1.411.072 ohne Prüfer. E1 mit echten Eingaben bestanden. E2 kurz im Vollbild gemessen, Bedienprüfung folgt.
 
 1. Bei `frei` den bytegleichen Neubau von E2 prüfen. Anwesenheitsausgabe unmittelbar an `python -B Tests/live.py full E2 Build/20261218-185420-734006` übergeben. Die 26 Vorproben gelangen.
 2. Die Schlusswahl nachschärfen, den Code auf unnötige Wiederholungen prüfen und einen schnellen fehlerfreien Weg messen.
@@ -48,3 +48,4 @@ Auftrag 1 ist abgeschlossen (Commit `b802985`, Marke `v1-95kb`). Seine Tabellen 
 | Bahn 17 | `-test` 075643-514388 mit 38.311 Wegpunkten, `-finish` 075739-483200 mit 44.505 Schritten ohne Wandkontakt, `-journey` 075509-317188 vor der Überarbeitung von Leine und Marke. `curtain.bmp`, `rope.bmp`, `flight.bmp`, `swimmer.bmp` und `bracelet.bmp` angesehen, Windengeräusch und Laute ab 710,8 s, Schreck ab 719,9 s gehört. 26 Vorproben. 075714-336528 mit 22.781 Flächen, Loslassen bei drei Fehlern und zweitem Wurf. | ERFÜLLT |
 | Räumungsprotokoll | `-test` 130013-848811 mit 42.058 Wegpunkten. `-finish` 130019-410737 mit 48.406 Schritten ohne Wandkontakt, `-journey` 125832-689124 mit 49.754 vor dem letzten Aufdruck. `ledger.bmp`, `lure.bmp`, `footprint.bmp`, `tray-east.bmp` und Flucht angesehen, Druck, Rollen und Stimmen ab 773,6 s und 777,55 s gehört. 26 Vorproben. 130055-466354 mit 25.508 Flächen und Gegenproben auf der Matte, ohne Pfiff, mit Licht und nach Wiederholung. | ERFÜLLT |
 | Kasse und Wahl | `-test` 130921-028482, 44.468 erreichbare Wegpunkte. `-finish` 130926-890611 und `-journey` 131003-047937 in 50.673 und 52.021 Takten, ohne Wandkontakt, alle acht Blätter und acht Klänge geprüft. Beide Schlussbilder, Uhr und Marke angesehen, die drei Schläge und beide Übergänge gehört. 26 Vorproben mit simulierten Eingabeverzögerungen. | ERFÜLLT |
+| Letzte Schalter | `-finish` 131911-525748, `-journey` 131948-495654 und `-ghost` 132024-898965. Beide Schaukästen und Haken 17 angesehen, `final-grip.bmp` und Ton bei 830,6 s geprüft. Gleicher Weg, letzte Erscheinung bei (−663, 2505) und (−1469, 2404). 131945-487035 mit 28.885 Flächen, allen 60 Minuten, Fehlversuch 03:15, Korrektur und beiden Ausgängen. | ERFÜLLT |

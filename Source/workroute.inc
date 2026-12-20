@@ -112,6 +112,7 @@ dialName db "dial.bmp",0
 clockName db "clock.bmp",0
 divideName db "divide.bmp",0
 queueName db "queue.bmp",0
+lastScareName db "final-grip.bmp",0
 checkpointName db "checkpoint.bmp",0
 coinName db "coin.bmp",0
 align 4

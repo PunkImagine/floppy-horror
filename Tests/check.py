@@ -137,10 +137,14 @@ def check_cover(rows, events, flag):
 
 
 def spooks(events,zones=None):
-    attacks = [(i,e[7]) for i,e in enumerate(events) if e[8]==42 and (not zones or not zones[i][0])]
-    check(sorted(kind for i,kind in attacks)==[1,2,3], "Drei verschiedene Erscheinungen fehlen")
+    attacks = [(i,e[7]) for i,e in enumerate(events) if e[8]==42]
+    check(sorted(kind for i,kind in attacks[:3])==[1,2,3], "Drei verschiedene Erscheinungen fehlen")
+    if zones:
+        check([zones[i][0] for i,kind in attacks]==[0,0,0,1,6,8]
+              and attacks[3][1]==2 and attacks[4][1] in (1,2) and attacks[5][1] in (2,3),
+              "Erscheinung im neuen Abschnitt fehlt")
     for i,kind in attacks:
-        check(all((r[7],r[8])==(kind,42-j) for j,r in enumerate(events[i:i+42])),
+        check(i+42<=len(events) and all((r[7],r[8])==(kind,42-j) for j,r in enumerate(events[i:i+42])),
               "Fehlerhafter Verlauf einer Erscheinung")
     return attacks
 
@@ -153,7 +157,7 @@ def variation(a,b):
                 [(kind,*(round(x) for x in motion[i][4:6])) for i,kind in spooks(events,list(endurance.ZONE.iter_unpack((work/"zones.bin").read_bytes())))])
     poses, start = samples(a)
     other, again = samples(b)
-    check(poses==other and start!=again and set(start).isdisjoint(again),
+    check(poses==other and set(start[:3]).isdisjoint(again[:3]) and start[-1][1:]!=again[-1][1:],
           "Geänderter Weg oder dieselben Schreckmomente")
     print("Gleicher Weg, veränderte Erscheinungen",start,again)
 
@@ -187,7 +191,7 @@ def verify_run(work, flag):
         names += "reservoir water-map tide-board tide breaker fresh grip inlet0 wash0 ford0 inlet1 wash1 ford1 inlet2 wash2 ford2 inlet3 wash3 ford3".split()
         names += "rescue rescue-map sling-notice tow curtain rope shelf drum tied lane cast flight pull hauled swimmer bracelet empty-ring".split()
         names += "records records-map notice-case ledger press placed red-mat lure advance imprint footprint file-hide tray-east evidence corridor-west".split()
-        names += "cash-hall till-map last-guest punch dial-face dial clock divide queue checkpoint coin".split()
+        names += "cash-hall till-map last-guest punch dial-face dial clock divide final-grip queue checkpoint coin".split()
         names += ["visitor","hand","throat"]
         names += ["title","exit","won","reset"]+[f"{s}-{v}" for v in "abc" for s in ("valve","spin","open")]
     if flag=="-loss":

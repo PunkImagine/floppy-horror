@@ -278,8 +278,6 @@ Jobs proc
         call TowLine
     .elseif area == 7
         call MatSensor
-    .elseif area == 8
-        call ClockSight
     .elseif area == 4 && leverTime
         dec leverTime
         .if !leverTime
@@ -296,6 +294,9 @@ Jobs proc
         mov station,-1
     .else
         call ReachStation
+    .endif
+    .if area == 8
+        call ClockSight
     .endif
     .if station != -1 && !(actions & MAP_KEY)
         mov ecx,station

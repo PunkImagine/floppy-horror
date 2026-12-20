@@ -24,12 +24,12 @@ ClockSight proc
                 add eax,2
                 mov scareType,eax
                 mov frightVoice,eax
-                mov scareTicks,43
+                mov scareTicks,42
             .endif
         .endif
         ret
     .endif
-    .if !jobFlags || (actions & MAP_KEY)
+    .if !jobFlags || station != 1 || (actions & MAP_KEY)
         ret
     .endif
     movss xmm0,cosYaw
