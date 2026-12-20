@@ -19,13 +19,19 @@ tapeGain real4 4 dup(?)
 PlayTrack proc uses esi,idx:dword,pan:sdword
     mov esi,offset trackSource
     mov ecx,idx
-    .while ecx
-        add esi,[esi]
+    .repeat
+ifdef HALF_RATE
+        ; Only the comparison build has short (12 kHz) records.
+        movzx eax,word ptr [esi]
+        add esi,2
+else
+        mov eax,[esi]
         add esi,4
+endif
+        .break .if !ecx
+        add esi,eax
         dec ecx
-    .endw
-    mov eax,[esi]
-    add esi,4
+    .until 0
     mov tapePos,esi
     add eax,esi
     cmp eax,offset trackLimit
@@ -105,6 +111,20 @@ endif
         cmp ecx,eax
         cmova ecx,eax
         cvtsi2ss xmm0,ebx
+ifdef HALF_RATE
+        ; Insert three interpolated frames instead of one before the sample.
+        movaps xmm2,xmm4
+        addss xmm4,xmm0
+        mulss xmm4,half
+        addss xmm2,xmm4
+        mulss xmm2,half
+        unpcklps xmm2,xmm4
+        punpckldq xmm2,xmm2
+        mulps xmm2,xmm5
+        addps xmm2,[edi]
+        movaps [edi],xmm2
+        add edi,16
+endif
         addss xmm4,xmm0
         mulss xmm4,half
         unpcklps xmm4,xmm0

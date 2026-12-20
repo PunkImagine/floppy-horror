@@ -259,7 +259,9 @@ class Game:
         focused=owned and self.active()
         if not owned or not focused or current not in self.expected:
             self.log("Abbruchgrund", "eigenes Fenster",owned,"Vordergrund",focused,
-                     "letzte Eingabe vom Prüfer",current in self.expected)
+                     "letzte Eingabe vom Prüfer",current in self.expected,
+                     "Abstand zur Sendemarke in ms",c.c_int32(current-self.recent).value,
+                     "seit dem Versand in ms",c.c_int32(millis()-self.recent).value)
         guarded(owned,focused,current,self.expected)
         if current==self.recent:
             self.expected={current}
@@ -358,14 +360,20 @@ class Game:
 
     def send(self,*keys,dx=0,dy=0):
         self.guard()
-        now = millis()
         pressed = set(keys)
+        if self.held==pressed and not (dx or dy):
+            return
+        # A release and a following turn must have distinct input times.
+        # Otherwise a stale stamp can count as a delivery acknowledgement.
+        now=millis()
+        while now==self.recent:
+            self.guard()
+            time.sleep(.0005)
+            now=millis()
         events = [packet(k,False,now) for k in sorted(self.held-pressed)]
         if dx or dy:
             events.append(Input(0,Packet(mouse=Mouse(dx,-dy,0,1,now,TAG))))
         events += [packet(k,True,now) for k in keys if k not in self.held]
-        if not events:
-            return
         batch = (Input*len(events))(*events)
         self.guard()
         check(send(len(events),batch,c.sizeof(Input))==len(events),"Windows hat Eingaben abgewiesen")
@@ -412,24 +420,27 @@ class Game:
             self.send(dx=dx,dy=dy)
             self.wait(lambda s:self.angle(yaw,pitch)==(0,0),"Blickrichtung")
 
-    def walk(self,x,y,mode=""):
+    def walk(self,x,y,mode="",*,keep=False):
         start = self.s
         dx,dy = x-start.x,y-start.y
         dist = hypot(dx,dy)
         rate = {"":3.65,"ctrl":1.8,"shift":5.85}[mode]
         if dist<rate*.5:
+            if not keep:
+                self.send()
             return
         mx,my = self.angle(atan2(dx,dy))
         self.send(*((mode,"w") if mode else ("w",)),dx=mx,dy=my)
         self.wait(lambda s: s.state!=1 or ((x-s.x)*dx+(y-s.y)*dy)<rate*.5*dist,
                   f"Gang nach {x},{y}",dist/min(rate,3.65)/60+2)
-        self.send()
+        if not keep:
+            self.send()
         check(self.s.state==1 and hypot(x-self.s.x,y-self.s.y)<28,
               f"Ziel verfehlt bei {x},{y}")
 
     def along(self,*waypoints):
-        for p in waypoints:
-            self.walk(*p)
+        for i,p in enumerate(waypoints):
+            self.walk(*p,keep=i+1<len(waypoints))
 
     def menu(self):
         for key,pick in (("up",2),("right",0),("a",2),("w",1),("s",2),("d",0),("down",1)):

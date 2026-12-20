@@ -115,3 +115,5 @@
 - `Source/cashhud.inc` – Zielhilfe, Minutenanzeige und Anweisungen zur Uhr.
 - `Content/watch.py` – Geteiltes Wachbild mit den beiden Zeitangaben und Passmarken für die vier Streifen.
 - `Tests/pacer.py` – Schneller Weg durch alle neun Bereiche, Gegenprobe aller Einzelbilder der Simulation und Zeitgrenze für die reine Bewegung.
+- `Tests/budget.py` · Vergleichsmotive im halben Speicher, Frequenz- und Bildvergleich und isolierte Prüfläufe.
+- `Tests/contrast.bat` · baut nur im Vergleichsordner die Prüffassung mit eingelesenen Gegenmotiven und 12-kHz-Spuren.
