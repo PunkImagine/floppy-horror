@@ -114,3 +114,4 @@
 - `Source/closing.inc` – Treffer auf dem Zifferblatt, Einwurf und Entscheidung.
 - `Source/cashhud.inc` – Zielhilfe, Minutenanzeige und Anweisungen zur Uhr.
 - `Content/watch.py` – Geteiltes Wachbild mit den beiden Zeitangaben und Passmarken für die vier Streifen.
+- `Tests/pacer.py` – Schneller Weg durch alle neun Bereiche, Gegenprobe aller Einzelbilder der Simulation und Zeitgrenze für die reine Bewegung.

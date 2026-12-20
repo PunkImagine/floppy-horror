@@ -1,9 +1,9 @@
 # Floppy Horror · Auftrag 1B · Ausbau
 
-**Auftrag 1B · E3 im Bau.** Alle neun Abschnitte mit Wachbild, neun Abzügen und neun Klangfolgen. 1.442.816 Bytes, 1.421.312 ohne Prüfer. E1 mit echten Eingaben bestanden. E2 kurz im Vollbild gemessen, Bedienprüfung folgt.
+**Auftrag 1B · E3 im Bau.** Fehlerfreier Schnellweg in 8:58,03 bestätigt. 1.442.816 Bytes, 1.421.312 ohne Prüfer. E1 mit echten Eingaben bestanden. E2 kurz im Vollbild gemessen, Bedienprüfung folgt.
 
 1. Bei `frei` den bytegleichen Neubau von E2 prüfen. Anwesenheitsausgabe unmittelbar an `python -B Tests/live.py full E2 Build/20261218-185420-734006` übergeben. Die 26 Vorproben gelangen.
-2. Den schnellen fehlerfreien Weg und die Grenzen der Spieldauer prüfen. Beiträge zum Bild und Platzbedarf mit halber Größe belegen.
+2. Die Beiträge zum Bild und den Platzbedarf bei halber Größe belegen, alle neuen Verstecke und Räume nachweisen.
 3. Am fertigen Stand vollständige Bildzeitreihe im aktiven Vollbild, alle Inhalte nachweisen, E4 und Schlussbilanz.
 
 Auftrag 1 ist abgeschlossen (Commit `b802985`, Marke `v1-95kb`). Seine Tabellen und Schlussbilanz stehen in `Status\AUFTRAG_1_BILANZ.md`.
@@ -51,3 +51,4 @@ Auftrag 1 ist abgeschlossen (Commit `b802985`, Marke `v1-95kb`). Seine Tabellen 
 | Letzte Schalter | `-finish` 131911-525748, `-journey` 131948-495654 und `-ghost` 132024-898965. Beide Schaukästen und Haken 17 angesehen, `final-grip.bmp` und Ton bei 830,6 s geprüft. Gleicher Weg, letzte Erscheinung bei (−663, 2505) und (−1469, 2404). 131945-487035 mit 28.885 Flächen, allen 60 Minuten, Fehlversuch 03:15, Korrektur und beiden Ausgängen. | ERFÜLLT |
 | Wiederholungen | 131945-487035 gegen 132501-713835, alle 28.885 statischen Flächen bytegleich. `-finish` 131911-525748 gegen 132513-539943, 147 Dateien mit Bildern, Ton und Spielprotokollen bytegleich. `-test` 132402-632275 nach Umstellung der Räume. 41.472 Bytes weniger. | ERFÜLLT |
 | Wachbild | 133111-473366 prüft 43.986 Wegpunkte an der Kasse. 133117-436643 und 133152-697188 beide Ausgänge ohne Wandkontakt, neun Abzüge und neun Klangfolgen vollständig. `cut.bmp`, `watch.bmp`, `developed.bmp` und Ton ab 837,36 s geprüft. 133121-909832 belegt Abbruch, Fortsetzung, eine fehlende Raste, Sperre und Freigabe. 26 Vorproben mit Zeitversatz. | ERFÜLLT |
+| Mindestens acht Minuten mit Ortskenntnis | `Tests/pacer.py`, 20261220-211744-331625 und 211725-759776. Start mit Enter, B–A–C, Ende beim ersten erfolgreichen Einwurf. Alle 32.282 Takte in zwei unabhängigen Instanzen geprüft, 0 Kontakte und Fehler. 11.981 Sprint- und 18.847 weitere Gehtakte ergeben schon 8:33,8 in Bewegung. 612 Takte im Versteck und 842 übrige. `motion.inc` bytegleich mit `v1-95kb`, Schrittweiten 3,65 / 5,85 / 1,80 cm und Haltezeit 126 unverändert. | ERFÜLLT |

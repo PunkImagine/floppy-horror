@@ -25,6 +25,8 @@ if /I "%~1"=="--all" (
     if errorlevel 1 exit /b 1
     python -B Tests\attempts.py
     if errorlevel 1 exit /b 1
+    python -B Tests\pacer.py
+    if errorlevel 1 exit /b 1
 )
 exit /b 0
 
