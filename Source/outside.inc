@@ -5,7 +5,6 @@ rainTint dd 0e171ah
 streetLean real4 -0.164
 streetTilt real4 0.114
 .data?
-streetDrop dd ?
 .code
 
 Street proc uses ebx

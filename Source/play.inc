@@ -9,28 +9,27 @@ valveReach real4 165.0
 faceLimit real4 0.28
 fallRate real4 0.39
 .data?
-turnEvents dd ?
 startChime dd ?
 exitChime dd ?
 .code
 
 include jobs.inc
-segmentMark Host
+segmentMark Play
 
 BeginPlay proc
     .if area
         invoke LoadLevel,0
     .endif
     call ResetFloor
-    mov visited,1
-    mov artSeen,0
     mov nightShift,0
-    mov mistakes,0
     call NewNight
     mov tapePos,0
     mov tapeEnd,0
-    mov tapeMask,0
 ifndef GAME_ONLY
+    mov visited,1
+    mov artSeen,0
+    mov mistakes,0
+    mov tapeMask,0
     mov trackHeard,0
     mov trackHash,0
 endif
@@ -76,7 +75,7 @@ MenuInput proc
     .if gameState == TITLE_SCREEN
         inc ecx
     .elseif pressed & RESTART_KEY
-        inc restartCount
+        tally inc restartCount
         call BeginPlay
         ret
     .endif
@@ -109,7 +108,7 @@ MenuInput proc
             mov menuSound,1
         .else
             .if gameState != TITLE_SCREEN
-                inc restartCount
+                tally inc restartCount
             .endif
             .if gameState == DROWNED && area
                 ; Preserve elapsed time and the cleared wings. A replay of
@@ -179,7 +178,7 @@ Operate proc
     .if crank >= VALVE_TIME
         bts valveMask,ecx
         inc valveCount
-        inc turnEvents
+        tally inc turnEvents
         mov gateFlash,50
         mov crank,0
         mov operating,-1
@@ -244,7 +243,7 @@ UpdateWorld proc
         .if (pressed & WHISTLE_KEY) && !whistleDelay && !hiddenIn
             mov whistleSound,1
             mov whistleDelay,WHISTLE_WAIT
-            inc whistles
+            tally inc whistles
             mov valveNoise,96
             .if hunterState && hunterDistance < 1410
                 mov stunned,224

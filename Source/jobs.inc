@@ -37,7 +37,7 @@ ResetFloor proc
     mov inspection,0
     mov workHint,0
     mov workDelay,0
-    mov zoneBits,0
+    tally mov zoneBits,0
     mov hiddenIn,0
     mov coverDoor,0
     mov coverSeen,0
@@ -58,8 +58,10 @@ ResetFloor endp
 EnterFloor proc idx:dword
     invoke LoadLevel,idx
     call ResetFloor
+ifndef GAME_ONLY
     mov eax,area
     bts visited,eax
+endif
     xorps xmm0,xmm0
     movaps player,xmm0
     loadi xmm0,160
@@ -162,7 +164,7 @@ ComeHome proc
     call UpdateYaw
     mov gameState,ESCAPED
     mov exitChime,1
-    inc winCount
+    tally inc winCount
     ret
 ComeHome endp
 
@@ -173,7 +175,7 @@ Develop proc
                 mov menuSound,1
             .endif
             or jobFlags,1
-            or artSeen,1
+            tally or artSeen,1
             mov inspection,1
         .endif
     .elseif pressed & USE_KEY
@@ -194,7 +196,7 @@ Develop proc
                 mov scareType,2
                 mov frightVoice,2
             .else
-                inc mistakes
+                tally inc mistakes
                 mov workDelay,116
                 mov workHint,2
                 mov doorSound,2
@@ -209,7 +211,7 @@ ListenLine proc
     .if !station && (actions & USE_KEY)
         .if !(jobFlags & 1)
             or jobFlags,1
-            or artSeen,2
+            tally or artSeen,2
             invoke PlayTrack,1,12
         .endif
         mov inspection,2
@@ -246,14 +248,14 @@ ListenLine proc
             mov hunterState,2
             mov hunterAlert,220
             mov blackout,23
-            inc huntEvents
+            tally inc huntEvents
         .endif
         ret
     crossed:
         mov workDelay,128
         mov workHint,2
         mov hornTone,4
-        inc mistakes
+        tally inc mistakes
     .endif
 done:
     ret
@@ -301,8 +303,10 @@ Jobs proc
         call ClockSight
     .endif
     .if station != -1 && !(actions & MAP_KEY)
+ifndef GAME_ONLY
         mov ecx,station
         bts zoneBits,ecx
+endif
         .if area == 1
             call Develop
         .elseif area == 2

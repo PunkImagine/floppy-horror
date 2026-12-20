@@ -302,7 +302,7 @@ def main():
     floor.self_test()
     works.self_test()
     raw, parts = measure()
-    print("Druck / Klänge / Oberflächen / Wasserlicht / Bild / Welt / Ton / Gegner / Aufgaben / Fenster / Prüfbereich / Einstieg / Rest", *parts.values())
+    print("Linkbereiche in Bytes", " ".join(f"{k}={n}" for k,n in parts.items()))
     print(f"PE32  {len(raw):,} / {LIMIT:,} B  {hashlib.sha256(raw).hexdigest()[:16]}",flush=True)
     flags = sys.argv[1:] or ["-test"]
     if flags == ["--all"]:

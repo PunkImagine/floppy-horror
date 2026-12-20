@@ -11,7 +11,6 @@ haloDecay real4 13.0
 haloX dd ?
 haloY dd ?
 haloR dd ?
-haloZ real4 ?
 haloNorm real4 ?
 haloColor dd ?
 align 16
@@ -143,7 +142,6 @@ LightGlows proc uses esi ebx
         jb noGlow
         comiss xmm1,farCut
         ja noGlow
-        movss haloZ,xmm1
         movss xmm2,focal
         divss xmm2,xmm1
         splat xmm2

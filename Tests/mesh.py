@@ -17,6 +17,18 @@ def validate(faces):
           "Widerspruch zwischen Kanten und Abmessungen")
 
 
+def boards(level,raw):
+    if not level:
+        return
+    # Notice uses the underside of an up-facing texture row as its origin.
+    # Row seven begins at zero. Inspect generated faces, not the source labels.
+    slots=raw[raw[:,18]==46+level,23]
+    check(set(slots)==set(range(0,256,32)),f"Ungenutzte Beschilderung auf Etage {level}")
+    check(37+level in raw[:,18],f"Beleg fehlt auf Etage {level}")
+    if level==8:
+        check(46 in raw[:,18],"Wachbild fehlt")
+
+
 def inventory(folder):
     example=np.zeros((1,32),dtype="<f")
     example[0,[4,9,16,17]]=1
@@ -25,6 +37,13 @@ def inventory(folder):
         bad=example.copy()
         bad[0,i]=val
         must_fail(validate,bad)
+    signs=np.zeros((9,32),dtype="<u4")
+    signs[:8,18]=47
+    signs[:8,23]=np.arange(0,256,32)
+    signs[8,18]=38
+    boards(1,signs)
+    must_fail(lambda bad:boards(1,bad),signs[1:])
+    must_fail(lambda bad:boards(1,bad),signs[:-1])
     counts=[]
     with Walk(False) as w, (folder/"geometry.bin").open("xb") as out:
         w.p.stdin.write(struct.pack("<4i",-1,0,0,0))
@@ -41,6 +60,8 @@ def inventory(folder):
             check(len(data)==16+128*n,"Fehlende Flächen")
             faces=np.frombuffer(data,"<f",offset=16).reshape(n,32)
             validate(faces)
+            boards(len(counts),faces.view("<u4"))
             counts.append(n)
-    check(len(counts)>=9,"Fehlende Räume")
+    check(len(counts)==9,"Fehlende Räume")
+    print("64 Schildtexte und neun Belege platziert")
     print("Geprüfte Raumflächen",sum(counts),counts)

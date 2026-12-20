@@ -1,8 +1,6 @@
 ; Three pressure stations. The hinge axes and moving hand wheels use the same
 ; local-to-world transform as moving actors. Local forward is negative Y.
 .data
-align 16
-valveTone dd 0a6aaaaH,939393h,0badce1h,0
 valveTurn real4 0.051
 .data?
 align 16

@@ -16,8 +16,6 @@ logoH db 99,99,99,99,127,127,99,99,99
 logoR db 126,127,99,99,126,124,110,103,99
 lineTop dd offset logoF,offset logoL,offset logoO,offset logoP,offset logoP,offset logoY
 lineBase dd offset logoH,offset logoO,offset logoR,offset logoR,offset logoO,offset logoR
-.data?
-inkSeed dd ?
 .code
 
 ; All screen space paint is done here, never by Windows text APIs.

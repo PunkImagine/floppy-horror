@@ -43,7 +43,7 @@ SwitchCabinet proc uses ebx
         .if actions & USE_KEY
             .if !(jobFlags & 1)
                 mov menuSound,1
-                or artSeen,8
+                tally or artSeen,8
                 or jobFlags,1
             .endif
             mov inspection,4
@@ -95,7 +95,7 @@ SwitchCabinet proc uses ebx
         movaps xmm0,player
         movaps hunterGoal,xmm0
         mov hunterAlert,255
-        inc huntEvents
+        tally inc huntEvents
         mov blackout,31
         mov workHint,4
     .endif
@@ -131,7 +131,7 @@ incorrect:
     mov workHint,2
 warning:
     mov doorSound,2
-    inc mistakes
+    tally inc mistakes
     ret
 SwitchCabinet endp
 

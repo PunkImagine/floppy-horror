@@ -9,8 +9,6 @@ phaseStep real4 0.207
 bodyR real4 24.0
 contactSquared real4 3844.0
 .data?
-moves dd ?
-bumps dd ?
 .code
 ResetPlayer proc
     movups xmm0,xmmword ptr startPosition
@@ -166,7 +164,7 @@ MovePlayer proc uses ebx
         movaps player,xmm0
         jmp doY
     bumpedX:
-        inc bumps
+        tally inc bumps
     doY:
         movaps xmm0,player
         xorps xmm1,xmm1
@@ -178,7 +176,7 @@ MovePlayer proc uses ebx
         movaps player,xmm0
         jmp stepMoved
     bumpedY:
-        inc bumps
+        tally inc bumps
     stepMoved:
         subps xmm6,player
         mulps xmm6,xmm6
@@ -187,7 +185,7 @@ MovePlayer proc uses ebx
         addss xmm6,xmm1
         comiss xmm6,half
         jbe standStill
-        inc moves
+        tally inc moves
         mov isWalking,1
         fld walkPhase
         fadd stepRate

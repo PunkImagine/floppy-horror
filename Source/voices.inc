@@ -31,7 +31,6 @@ seven real4 7.0
 slewFactor real4 0.00015
 permille real4 0.001
 inv10 real4 0.1
-floorAmp real4 0.000001
 noiseKey dd 05a94663fh
 .data?
 align 16
@@ -39,7 +38,6 @@ sineTable real4 16384 dup(?)
 sawTable real4 16384 dup(?)
 voices db NUMVOICES*V_SIZE dup(?)
 mixBus real4 AUDIOFRAMES*2 dup(?)
-mixOverflow dd ?
 .code
 
 PrepareWaves proc uses ebx
@@ -114,7 +112,7 @@ Strike proc uses edi ebx,hz:sdword,hzEnd:sdword,level:sdword,pan:sdword,duration
         add edi,V_SIZE
         cmp edi,offset voices+NUMVOICES*V_SIZE
         jb available
-        inc mixOverflow
+        tally inc mixOverflow
         ret
     available:
     .endw

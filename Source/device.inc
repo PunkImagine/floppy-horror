@@ -8,7 +8,6 @@ dw 4,16,0
 device dd ?
 prepared dd ?
 slot dd ?
-dropped dd ?
 audioQueue db SLOTS*CHUNK dup(?)
 headers db SLOTS*32 dup(?)
 .code
@@ -63,7 +62,7 @@ QueueSound proc uses ebx esi edi
         .endif
         ret
     queueFull:
-        inc dropped
+        tally inc dropped
     .endif
     ret
 QueueSound endp

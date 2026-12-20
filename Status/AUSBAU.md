@@ -4,21 +4,25 @@ Der Druck ist abgelassen, das Drehkreuz bleibt zu. Auf der roten Walze steht noc
 
 ## Verteilung
 
-Geschätzt sind die Bytes der zweiten Linkfassung ohne Prüfer. Die Auslieferung bleibt einschließlich Prüfer unter 1.457.664 Bytes. Der Bau misst beide Dateien. Die Werte werden nach jedem fertigen Abschnitt nachgeführt.
+Alle geplanten Abschnitte sind gebaut. Die Schätzung von 1.398.472 Bytes aus E2 ist inzwischen durch die gemessenen Bereiche der zweiten Linkfassung ohne Prüfer ersetzt. Die Änderungen an der Dateistruktur werden separat ausgewiesen.
 
-| Inhalt | Nutzen und Ort im Spiel | Ziel in Bytes | Gebaut |
-|---|---|---:|---|
-| Bestehendes Spiel | Nach Zusammenfassung wiederholter Bauanweisungen. Bad, Hallen, drei Verfolgungswege, Verstecke, Menüs und Ton der Fassung E1 | 51.200 | 51.200 |
-| Grundrisse und Einrichtung | Begehbare Räume unter dem Becken mit eigenen Sichtachsen, Durchgängen, Maschinen und Verstecken | 48.000 | 41.808 |
-| Spiel, Figuren und Erzählung | Entwicklung im Rotlicht, Ruf und Antwort, Wache, Stromführung, Rettung und Schlusswahl mit unterschiedlichen Konsequenzen | 30.600 | 26.018 |
-| Darstellung und Mischung | Vergrößerbare Fundstücke, Wasserlicht, Entfernung und Stereoortung der neuen Geräusche | 5.400 | 3.834 |
-| Gezeichnete Fundstücke | Neun lesbare Motive einschließlich eines zerschnittenen Wachbilds in den Räumen. Im Detail sind Nummern, falsche Einträge, Symbole und Wege zu erkennen. Je 384 × 256 Bildpunkte mit eigener Farbpalette | 226.000 | 217.418 |
-| Akustische Ereignisse | Neun ortsbezogene Klangfolgen mit eigenen Resonanzen, Geräuschverläufen und Stimmen aus synthetischen Formanten. Die Unterscheidung ist Teil der Orientierung und der Aufgaben | 666.000 | 670.236 |
-| Oberflächen | Acht unterschiedliche Nahansichten an den tatsächlich benutzten Orten. Reliefs von emailliertem Metall, gelochter Akustikverkleidung, Mosaik, Gummibahn, Verbandstoff, Rost, Sinter und blinden Spiegeln | 208.621 | 208.621 |
-| Licht unter dem Becken | Vier berechnete Lichtfelder an Wasser, Glas und Gittern machen den wechselnden Weg und den Griff aus der Tiefe lesbar | 201.517 | 201.517 |
-| **Summe Spiel** | **Ohne Prüfroutinen und ihre Daten** | **1.437.338** | **1.420.652** |
+| Inhalt | Nutzen und Ort im Spiel | Gebaut in Bytes |
+|---|---|---:|
+| Grundrisse und Einrichtung | Das Bad und acht weitere Bereiche mit eigenen Sichtachsen, Durchgängen, Maschinen und Verstecken | 44.956 |
+| Spiel, Figuren und Erzählung | Verfolger, Ruf und Antwort, Wache, Stromführung, Rettung und die letzte Entscheidung | 25.422 |
+| Bildaufbau und Licht | Perspektive, Verdeckung, Materialerzeugung, Spiegel, Licht und Schatten auf den Raumflächen, gemeinsame Formkonstruktion | 14.667 |
+| Bedienung und Orientierung | Menüs, Plan, Aufgabenhinweise, Zustandsanzeigen und die Gründe für eine Niederlage | 15.327 |
+| Tonerzeugung und Mischung | Ortung, Pfiffe, Wasser, Atem, Schritte, Stimmen und Nachhall | 8.505 |
+| Start, Fenster und gemeinsame Funktionen | Direkt spielbar, mit Maus, Tastatur und Vollbild | 2.869 |
+| Gezeichnete Fundstücke | Neun lesbare Motive einschließlich eines zerschnittenen Wachbilds. Im Detail sind Nummern, falsche Einträge, Symbole und Wege zu erkennen. Je 384 × 256 Bildpunkte mit eigener Farbpalette | 217.418 |
+| Akustische Ereignisse | Neun ortsbezogene Klangfolgen mit eigenen Resonanzen, Geräuschverläufen und Stimmen aus synthetischen Formanten. Die Unterscheidung ist Teil der Orientierung und der Aufgaben | 670.236 |
+| Oberflächen | Reliefs aus Emaille, gelochter Akustikverkleidung, Mosaik, Gummibahn, Verbandstoff, Rost, Sinter und blinden Spiegeln | 208.621 |
+| Licht unter dem Becken | Vier berechnete Lichtfelder an Wasser, Glas und Gittern machen den wechselnden Weg und den Griff aus der Tiefe lesbar | 201.517 |
+| **Anweisungen und Inhalte** | **Ohne Prüfroutinen und Dateistruktur** | **1.409.538** |
+| Windows-Dateistruktur | Vom Linker erzeugte Imports, Adresskorrekturen, Kopf und Ausrichtung | 11.262 |
+| **Spiel** | **Ohne Prüfer** | **1.420.800** |
 
-Der erste vollständige Abschnitt kostet 102.400 Bytes, der zweite weitere 108.032, das Bewegungsbad 155.648, das Maschinenhaus 136.192, die Schwallbecken 368.640, Bahn 17 weitere 148.480, die Akte 119.808 und die Kasse 124.416. Das Wachbild mit Schiebern und Klang erweitert das Spiel nach der Umstellung auf Schleifen um 51.712 Bytes. Die erste Zeichnung kommt mit weniger Platz aus als geschätzt. Dadurch ist mehr Platz für die Räume und etwa 56 Sekunden ausgearbeitete Ereignisklänge möglich. Die 41.472 eingesparten Bytes sind hier pauschal beim Ausgangsspiel abgezogen. Die Linkkarte trennt die geänderten Bereiche für E4 genauer. „Gebaut“ enthält die Änderung der PE-Struktur im Posten Spiel. Auflösung, Abtastrate und Kodierung werden am Original und an einer Version mit halbem Platz verglichen. Startzeitfähige Arbeit bleibt in Assembly. Die Quellen der vorausberechneten Inhalte gehören in dieses Projekt. Es gibt keine Aufnahmen, Fotos, Schriften oder Samples von außen.
+Die fertige Datei belegt mit Prüfern 1.442.304 Bytes. Auf die 1,44-MB-Diskette passen danach noch 15.360 Bytes. Der erste vollständige Abschnitt kostete 102.400 Bytes, der zweite weitere 108.032. Die erste Zeichnung brauchte weniger Platz als geschätzt. Wiederholte Bauanweisungen in Schleifen und gemeinsame Figurenprofile sparten im Verlauf 41.472 Bytes. Das gab Raum für das Wachbild und für insgesamt rund 56 Sekunden eigens erzeugte Klangereignisse. Berechnungen, die in die Startzeit passen, bleiben in Assembly. Sämtliche Quellen liegen im Projekt. Es gibt keine Aufnahmen, Fotos, Schriften oder Samples von außen.
 
 ## Weg durch das Bad
 

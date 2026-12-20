@@ -35,7 +35,6 @@ coolLabel db "PFEIFE",0
 statusRun db "ATEM",0
 timeLabel db "ZEIT    00:00",0
 .data?
-endTint dd ?
 .code
 
 TextCenter proc uses esi,labelText:dword,lineY:dword,scaleX:dword,scaleY:dword,gap:dword,color:dword

@@ -6,15 +6,13 @@ vignetteScale real4 0.000371
 beamScale real4 0.00228
 beamEnergy real4 134.0
 align 16
-roomLight dw 8 dup(128)
 nightLight dw 78,67,61,0,78,67,61,0
 cutPower dw 32,25,24,0,32,25,24,0
 lampTint dw 107,124,128,0,107,124,128,0
-sceneGain dw 8 dup(128)
 .data?
 beamEnabled dd ?
-.data?
 align 16
+sceneGain dw 8 dup(?)
 distanceGain dw 4096*8 dup(?)
 distanceFog dw 4096*8 dup(?)
 distanceBeam dw 4096*8 dup(?)
@@ -24,7 +22,7 @@ reflectIndex dd NPIX dup(?)
 portraitIndex dd NPIX dup(?)
 .code
 LightSetting proc
-    movdqa xmm0,xmmword ptr roomLight
+    movdqa xmm0,xmmword ptr word128
     mov beamEnabled,1
     .if gameState == IN_BATHS
         movdqa xmm0,xmmword ptr nightLight

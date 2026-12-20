@@ -27,7 +27,7 @@ MatSensor endp
 FileCopy proc
     .if !station && (actions & USE_KEY)
         or jobFlags,1
-        or artSeen,64
+        tally or artSeen,64
         mov inspection,7
     .elseif station == 2 && jobFlags == 3 && (pressed & WHISTLE_KEY)
         ; This horn uses a long resonator to carry the sound down the stacks.
@@ -45,7 +45,7 @@ FileCopy proc
             mov hunterAlert,0
             call PatrolGoal
             mov blackout,16
-            inc huntEvents
+            tally inc huntEvents
         .elseif station == 3 && jobFlags == 7
             or jobFlags,8
             mov doorSound,1

@@ -4,10 +4,6 @@
 .model flat, stdcall
 option casemap:none
 
-include system.inc
-include math.inc
-include state.inc
-
 segmentMark macro tag
     .data
     public tag&Data
@@ -16,6 +12,12 @@ segmentMark macro tag
     public tag&Code
     tag&Code label byte
 endm
+
+segmentMark Framework
+include system.inc
+segmentMark Shared
+include math.inc
+include state.inc
 
 segmentMark Prints
 .data
@@ -37,7 +39,7 @@ segmentMark Fields
 fieldSource label byte
 include fields.inc
 fieldLimit label byte
-segmentMark Image
+segmentMark Artwork
 include type.inc
 include album.inc
 include refraction.inc
@@ -45,6 +47,7 @@ include decals.inc
 include boards.inc
 include dial.inc
 include texture.inc
+segmentMark Image
 include camera.inc
 include project.inc
 include raster.inc
@@ -52,10 +55,12 @@ include shade.inc
 include effects.inc
 include render.inc
 
-segmentMark World
+segmentMark Geometry
 include geometry.inc
 include tubes.inc
+segmentMark Light
 include bake.inc
+segmentMark World
 include baths.inc
 include archive.inc
 include plant.inc
@@ -66,6 +71,7 @@ include tanks.inc
 include rescue.inc
 include records.inc
 include ticket.inc
+segmentMark Movement
 include motion.inc
 
 segmentMark Sound
@@ -75,12 +81,15 @@ segmentMark Enemy
 include navigation.inc
 include hunt.inc
 include shelter.inc
+segmentMark Actors
 include attendant.inc
 include visions.inc
 segmentMark Journey
 include layers.inc
 include play.inc
+segmentMark Overlay
 include overlay.inc
+segmentMark Host
 include window.inc
 ifdef ROUTE_LAB
 include lab.inc

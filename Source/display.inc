@@ -4,19 +4,18 @@ WINSTYLE equ 00cf0000h
 POPSTYLE equ 80000000h
 .data
 className db "FHBathWindow",0
-windowClass dd 0023h,0,0,0,0,0,0,0,0,offset className
-monitorInfo dd 40,9 dup(0)
 rawMouse dw 1,2
 dd 0,0
 ifndef GAME_ONLY
 lastInput dd 8,0
 endif
 .data?
+windowClass dd 10 dup(?)
+monitorInfo dd 10 dup(?)
 hWnd dd ?
 hDC dd ?
 fullscreen dd ?
 active dd ?
-rawOn dd ?
 keyState dd ?
 taps dd ?
 pendingF11 dd ?
@@ -36,7 +35,6 @@ benchSurface dd ?
 oldSurface dd ?
 benchPtr dd ?
 firstInput dd ?
-interrupted dd ?
 .code
 
 MouseBounds proc
@@ -268,6 +266,9 @@ PumpMessages proc
 PumpMessages endp
 
 OpenDisplay proc uses ebx esi edi
+    mov windowClass,23h
+    mov windowClass[36],offset className
+    mov monitorInfo,40
     invoke GetModuleHandleA,0
     mov windowClass[16],eax
     mov windowClass[4],offset WindowProc
@@ -327,7 +328,6 @@ endif
         mov eax,hWnd
         mov dword ptr rawMouse[8],eax
         invoke RegisterRawInputDevices,addr rawMouse,1,12
-        mov rawOn,eax
         test eax,eax
         jz Fatal
 ifndef GAME_ONLY

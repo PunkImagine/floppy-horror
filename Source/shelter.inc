@@ -8,9 +8,6 @@ eyeHatchX dd -1724,-1724,-1772,-2240,-2240,2150,2130,-235,235,-250,250
 eyeHatchY dd 1460,2184,2368,1260,2704,2314,1240,3990,3990,3804,3804
 hatchYaw real4 3.14159265,3.14159265,0.0,1.57079633,1.57079633,3.14159265,0.0,0.0,0.0,3.14159265,3.14159265
 HATCHES equ ($-hatchYaw)/4
-.data?
-safeVisits dd ?
-witnessed dd ?
 .code
 
 FindCover proc uses ebx esi
@@ -80,12 +77,8 @@ Shelter proc
             ; Test the instant of entry, before switching off the torch.
             call SensePlayer
             .if hunterSeen
-                inc witnessed
                 mov coverSeen,1
             .endif
-        .endif
-        .if !coverSeen
-            inc safeVisits
         .endif
         mov eax,coverDoor
         mov hiddenIn,eax

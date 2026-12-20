@@ -86,3 +86,4 @@
 - E3 · Die statischen Bauteile werden vor dem Aufbau im Ganzzahlraum versetzt. So benutzen Spinde, Fenster, Ringe und Lampen je eine Routine. Auch Figuren und Abdruck benutzen Laufzeitschleifen. Der Platz kommt der Geschichte der Wache zugute.
 - E3 · Die Kasse zeigt die Rolle des Spielers erst nach dem Zusammensetzen. Halten von E schaltet die Bewegungstasten nur am Betrachter um. Loslassen gibt den Weg sofort frei, die Streifen bleiben liegen.
 - E3 · Der schnelle Weg benutzt andere Kurven, Ventilfolge B–A–C, knappe Aktionsradien, Spinde und Pfiffe. Eine zweite MASM-Instanz liest dieselben Eingaben Takt für Takt. Titel, Bildpausen, Tode und Schlussmenü zählen nicht.
+- Die Linkbereiche beginnen schon vor den Windows-Funktionen. Die zweite Fassung lässt auch die Zähler an den Spielstellen aus, damit der Mindestumfang ohne einzelne Messanweisungen nachweisbar ist. Für das Vollbild zählen zusätzlich alle gleitenden Sekunden ab einem präsentierten Bild.

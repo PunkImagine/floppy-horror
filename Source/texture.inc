@@ -6,7 +6,6 @@ albedo dd 0b3c9bch,879897h,0c7bf9eh,815038h,0f9fffdh,0b72417h,1b2428h,12343bh
        dd 77180bh,0bcfcffh,0ff481ch,73928bh,0c7c7bch,607875h,0e3ab46h,0e7ce73h
        dd 0ddd6bah,0bc8d79h,090f11h,0eee4d0h,4b0907h,0cdbda6h,0e4e6d9h,5d6366h
 .data?
-toneDelta dd ?
 patina dd ?
 pock dd ?
 leak dd ?

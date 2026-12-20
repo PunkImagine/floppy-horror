@@ -38,9 +38,8 @@ separated:
         .if underTime >= 38
             mov lossReason,6
             mov gameState,CAUGHT
-            inc lostCount
+            tally inc lostCount
             mov sceneTicks,0
-            mov attackHeat,125
         .endif
     .else
         mov underTime,0
@@ -51,7 +50,7 @@ FloodControl endp
 ReadTide proc
     .if !station && (actions & USE_KEY)
         or jobFlags,1
-        or artSeen,16
+        tally or artSeen,16
         mov inspection,5
     .elseif station == 5 && (pressed & USE_KEY)
         .if jobFlags >= 30

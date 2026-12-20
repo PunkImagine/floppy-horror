@@ -20,7 +20,6 @@ RegisterClassA proto :dword
 CreateWindowExA proto :dword,:dword,:dword,:dword,:dword,:dword,:dword,:dword,:dword,:dword,:dword,:dword
 AdjustWindowRect proto :dword,:dword,:dword
 DefWindowProcA proto :dword,:dword,:dword,:dword
-PostQuitMessage proto :dword
 DestroyWindow proto :dword
 ShowWindow proto :dword,:dword
 GetDC proto :dword

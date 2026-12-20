@@ -131,7 +131,7 @@ MakeReceiver proc uses ebx
     invoke LightBox,-1610,993,T_PRINT+1,T_CALL,1
     invoke Notice,-612,1098,264,1,T_CALL,0
     brick -875,1100,254,-367,1180,462,T_ENAMEL,2
-    invoke Notice,-96,1098,159,1,T_CALL,1
+    invoke Notice,-96,1098,159,1,T_CALL,6
     plate -349,1098,97,110,0,110,T_CLOCK,0,0
     brick -2100,230,0,-2001,810,217,T_BAFFLE,3
     pipe -2051,476,215,-2051,476,461,18,T_PIPE

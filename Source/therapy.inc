@@ -133,6 +133,7 @@ MakeTherapy proc uses ebx
     invoke Partition,-1030,882,1020,940
     invoke Partition,-1030,3461,1020,3530
     invoke LightBox,0,880,T_PRINT+2,T_THERAPY,1
+    invoke Notice,0,878,331,1,T_THERAPY,0
     invoke Notice,-661,879,153,1,T_THERAPY,2
     invoke Notice,636,879,153,1,T_THERAPY,4
     plate 818,879,101,100,0,142,T_POSTER,0,0

@@ -80,7 +80,7 @@ ClockSight endp
 ; A/D select, W/S translate the chosen strip by one perforation.
 AlignPortrait proc
     mov inspection,9
-    or artSeen,256
+    tally or artSeen,256
     .if !(jobFlags & 4)
         .if pressed & 4
             dec stripChoice
@@ -109,7 +109,7 @@ AlignPortrait endp
 PayOut proc
     .if !station && (actions & USE_KEY)
         or jobFlags,1
-        or artSeen,128
+        tally or artSeen,128
         mov inspection,8
     .elseif station == 4 && (jobFlags & 2) && (actions & USE_KEY)
         call AlignPortrait
@@ -126,7 +126,7 @@ PayOut proc
                 add eax,2320
                 mov lastGlimpse,eax
             .else
-                inc mistakes
+                tally inc mistakes
                 mov workHint,2
                 mov workDelay,180
                 mov doorSound,2

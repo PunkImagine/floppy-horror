@@ -4,11 +4,8 @@ align 16
 zero real4 0.0
 one real4 1.0
 half real4 0.5
-two real4 2.0
-minusOne real4 -1.0
 degrees real4 0.01745329252
 radian real4 6.283185307
-ticksPerSec real4 60.0
 align 16
 ones4 real4 4 dup(1.0)
 half4 real4 4 dup(0.5)

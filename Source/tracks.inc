@@ -8,8 +8,6 @@ tapePos dd ?
 tapeEnd dd ?
 tapeStep dd ?
 tapeSample sdword ?
-tapeStart dd ?
-tapeMask dd ?
 ifndef GAME_ONLY
 trackHash dd ?
 trackIndex dd ?
@@ -35,11 +33,9 @@ PlayTrack proc uses esi,idx:dword,pan:sdword
     mov tapeEnd,eax
     mov tapeStep,64
     mov tapeSample,0
-    mov eax,tick
-    mov tapeStart,eax
+ifndef GAME_ONLY
     mov eax,idx
     bts tapeMask,eax
-ifndef GAME_ONLY
     mov trackHash,0
     mov trackIndex,eax
 endif

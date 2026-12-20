@@ -6,7 +6,6 @@ rayEpsilon real4 4 dup(0.00001)
 bounce real4 14.0,12.0,10.0,0.0
 align 16
 nudge real4 4 dup(0.85)
-luxStep real4 4 dup(8.0)
 softCos real4 0.13
 lightFall real4 0.0000095
 maxRay real4 0.998

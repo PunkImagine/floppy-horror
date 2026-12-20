@@ -42,7 +42,7 @@ slipped:
     and jobFlags,7
     mov towLength,0
     mov floatClock,0
-    inc mistakes
+    tally inc mistakes
     mov workDelay,142
     mov workHint,2
     mov doorSound,2
@@ -52,7 +52,7 @@ TowLine endp
 CastOff proc
     .if !station && (actions & USE_KEY)
         or jobFlags,1
-        or artSeen,32
+        tally or artSeen,32
         mov inspection,6
     .elseif pressed & USE_KEY
         .if station == 1 && jobFlags == 1

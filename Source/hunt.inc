@@ -18,11 +18,8 @@ faceOffset real4 29.0
 armLength real4 62.01
 .data?
 stallFrames dd ?
-hunterNoise dd ?
 hearing dd ?
 vision dd ?
-lastDetect dd ?
-maxPursuit dd ?
 .code
 
 ResetHunter proc
@@ -42,10 +39,8 @@ ResetHunter proc
     mov hunterSpeed,eax
     mov patrolID,eax
     mov agitation,eax
-    mov attackHeat,eax
     mov stallFrames,eax
     mov valveNoise,eax
-    mov hunterNoise,eax
     mov hunterNext,eax
     mov hunterDistance,4000
     ret
@@ -102,7 +97,7 @@ WakeHunter proc
     movaps xmm0,player
     movaps hunterGoal,xmm0
     mov blackout,34
-    inc huntEvents
+    tally inc huntEvents
     ret
 WakeHunter endp
 
@@ -207,13 +202,13 @@ notSeen:
     .if hunterSeen || hunterHeard
         movaps xmm0,player
         movaps hunterGoal,xmm0
+ifndef GAME_ONLY
         .if hunterState != 2
             inc huntEvents
         .endif
+endif
         mov hunterState,2
         mov hunterAlert,164
-        mov eax,playTicks
-        mov lastDetect,eax
     .elseif hunterAlert
         dec hunterAlert
         .if !hunterAlert
@@ -304,7 +299,7 @@ checkWall:
     mulss xmm1,strideRad
     addss xmm1,hunterPhase
     movss hunterPhase,xmm1
-    inc huntSteps
+    tally inc huntSteps
     mov stallFrames,0
     ret
 reached:
@@ -315,7 +310,7 @@ reached:
     .endif
     ret
 blockedStep:
-    inc huntFailures
+    tally inc huntFailures
 lostPath:
     inc stallFrames
     .if stallFrames > 35
@@ -408,7 +403,6 @@ dangerBound:
             mov hiddenIn,0
             mov gameState,CAUGHT
             mov sceneTicks,0
-            mov attackHeat,125
             fld real4 ptr hunter
             fsub real4 ptr player
             fld real4 ptr hunter[4]
@@ -423,7 +417,7 @@ dangerBound:
             movq qword ptr hunterDir,xmm0
             call DistanceToPlayer
             call WatchCaptor
-            inc lostCount
+            tally inc lostCount
         .endif
     .else
         mov hunterTouch,0

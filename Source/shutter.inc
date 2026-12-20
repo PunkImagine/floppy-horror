@@ -97,7 +97,7 @@ ExposePlate proc
     .if !station && (actions & USE_KEY)
         .if !jobFlags
             mov jobFlags,1
-            or artSeen,4
+            tally or artSeen,4
             invoke PlayTrack,2,-9
             loadi xmm0,728
             movss hunter,xmm0
@@ -106,7 +106,7 @@ ExposePlate proc
             movaps xmm0,player
             movaps hunterGoal,xmm0
             mov hunterState,2
-            inc huntEvents
+            tally inc huntEvents
         .endif
         mov inspection,3
         ret
@@ -141,7 +141,7 @@ ExposePlate proc
         mov menuSound,1
         mov workDelay,74
         mov workHint,2
-        inc mistakes
+        tally inc mistakes
     .endif
 done:
     ret

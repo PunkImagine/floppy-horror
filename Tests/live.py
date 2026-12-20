@@ -137,6 +137,27 @@ def fps(frames,hz):
     return per_second, (ordered[n//2], ordered[(95*n-1)//100], max(ordered))
 
 
+def rolling_min(frames,hz):
+    # A sliding window loses an image only when its left edge passes a
+    # presentation. Check all of those edges as well as the fixed buckets.
+    least=len(frames)
+    last=0
+    for i,f in enumerate(frames):
+        to=f.stamp+hz
+        if to>frames[-1].stamp:
+            break
+        while last+1<len(frames) and frames[last+1].stamp<=to:
+            last+=1
+        least=min(least,last-i)
+    check(least<len(frames),"Keine volle Sekunde")
+    return least
+
+
+def smooth(per_second,times,least):
+    check(min(per_second)>=60 and least>=60,"Sekunde unter 60 Bildern")
+    check(times[1]<=16.7,"P95 über 16,7 ms")
+
+
 def self_test():
     region=(7,Point(10,20),Point(80,60))
     check(clear_client(*region,Point(12,21),lambda pt:7),"Eigener Treffer nicht anerkannt")
@@ -153,6 +174,10 @@ def self_test():
     must_fail(lambda data:fps(data,1000),sample[:90]+sample[91:])
     slow = [r._replace(serial=i,stamp=i*20) for i in range(101)]
     check(fps(slow,1000)==([50,50],(20,20,20)),"Langsame Sekunde übersehen")
+    check(rolling_min(sample,1000)==100 and rolling_min(slow,1000)==50,"Gleitende Sekunde")
+    smooth(*fps(sample,1000),100)
+    for case in [([59,75],(10,12,100),59),([80,92],(10,16.71,30),70),([70],(9,12,90),59)]:
+        must_fail(lambda bad:smooth(*bad),case)
     check(packet("left",False,3).packet.key.flags==3 and packet("click",True,5).packet.mouse.flags==2,
           "Tastenzuordnung")
 
@@ -295,6 +320,9 @@ class Game:
                     self.log("Erstes Titelbild nach ms",round(1000*(self.frames[0].stamp-self.start)/self.hz,3),
                              "Hz des Zählers",self.hz)
                     check(self.s.state==0 and self.s.active,"Kein bedienbarer Titel")
+                    delay=(clock()-self.start)/self.hz
+                    self.log("Bedienbar nach ms",round(delay*1000,3))
+                    check(delay<=5,"Titel zu spät")
                     return
             time.sleep(.002)
         self.window_info()
@@ -429,7 +457,12 @@ class Game:
         now = clock()
         self.send("enter")
         self.wait(lambda s:s.state==1 and s.full,"Spielbeginn")
-        self.log("Erstes Spielbild nach ms",round(1000*(self.s.stamp-now)/self.hz,3))
+        first=next(f for f in reversed(self.frames) if f.state!=1)
+        initial=self.frames[first.serial]
+        delay=(initial.stamp-now)/self.hz
+        self.log("Erstes Spielbild nach ms",round(1000*delay,3))
+        check(0<=delay<=3,"Spielbeginn außerhalb des Zeitfensters")
+        self.first_play=initial.serial
         self.send()
         self.for_ticks(3)
 
@@ -794,12 +827,14 @@ class Game:
         check(self.s.mask==0 and self.s.lamp,"Unvollständiger Neustart")
         self.mark("Neustart über Schlussmenü")
 
-    def lose(self):
+    def lose(self,restart=True):
         self.along((38,1078),(-665,1078),(-665,2760))
         self.wait(lambda s:s.state==3,"Niederlage",30)
         self.mark("Niederlage")
         self.tap("down")
         check(self.s.choice==1,"Keine Auswahl nach Niederlage")
+        if not restart:
+            return
         self.tap("up")
         self.tap("r")
         check(self.s.state==1 and self.s.time<20,"R startet nicht neu")
@@ -811,16 +846,32 @@ class Game:
         per_second, times = fps(frames,self.hz)
         self.log("Vollbild",first,last,len(per_second),"Sekunden, Minimum",min(per_second),
                  "Median/P95/Max ms",*(round(x,3) for x in times))
+        least=rolling_min(frames,self.hz)
+        self.log("Minimum in gleitenden Sekunden",least)
+        if hasattr(frames[0],"area"):
+            for level in sorted({f.area for f in frames}):
+                intervals=sorted(1000*(b.stamp-a.stamp)/self.hz
+                                 for a,b in zip(frames,frames[1:]) if b.area==level)
+                n=len(intervals)
+                if n:
+                    self.log("Etage",level,n,"Bilder, Median/P95/Max ms",
+                             *(round(intervals[k],3) for k in (n//2,(95*n-1)//100,-1)))
         self.log("Unter 60",[(i,n) for i,n in enumerate(per_second) if n<60])
         self.log("Audiopuffer verloren, Stimmen erschöpft",frames[-1].dropped,frames[-1].overflow)
         check(not frames[-1].dropped and not frames[-1].overflow,"Tonaussetzer")
+        smooth(per_second,times,least)
         return per_second,times
 
     def exercise(self,mode):
         self.launch()
         self.menu()
+        if mode=="quit":
+            self.tap("up")
+            check(self.s.choice==2,"Beenden fehlt im Titel")
+            self.exit_key("enter")
+            return
         self.play()
-        first = self.s.serial
+        first = self.first_play
         if mode!="route":
             self.basic_controls()
         if mode!="smoke":
@@ -843,9 +894,12 @@ class Game:
                 self.till(1 if mode=="full" else -1)
             self.ending()
         if mode!="route":
-            self.lose()
+            self.lose(mode!="smoke")
         self.finish_measurement(first,self.s.serial)
-        self.exit_key("esc")
+        if mode=="smoke":
+            self.exit_key("enter")
+        else:
+            self.exit_key("esc")
 
     def stop(self):
         if self.proc and self.owned():
@@ -890,7 +944,7 @@ if __name__=="__main__":
                 Frame=namedtuple("Frame",Frame._fields[:38]+("serial",))
                 SIZE=64+256*ROW.size
                 self_test()
-        check(len(sys.argv) in (2,4) and sys.argv[1] in ("full","smoke","route"),"Prüfart fehlt")
+        check(len(sys.argv) in (2,4) and sys.argv[1] in ("full","smoke","route","quit"),"Prüfart fehlt")
         game=Game()
         try:
             print(game.work.name,flush=True)

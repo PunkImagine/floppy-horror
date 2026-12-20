@@ -2,12 +2,7 @@
 ; and gliding partials, sharing the same stereo reverb as the room.
 .data?
 guardStride dd ?
-rattleTick dd ?
-stepTally dd ?
-warningAge dd ?
 doorEcho dd ?
-.data
-lostAttack dd 0
 .code
 ValveSounds proc
     .if crank && (actions & USE_KEY)

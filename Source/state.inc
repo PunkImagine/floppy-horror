@@ -76,18 +76,19 @@ T_RED equ 5
 T_BLACK equ 6
 T_POOL equ 7
 
+segmentMark Target
 .data
 align 16
 frontCut real4 4.0
 farCut real4 2350.0
 focal real4 526.0
-imageW dd SWIDTH
-imageH dd SHEIGHT
-lens real4 526.0
-midX real4 480.0
-midY real4 270.0
 bmi dd 40,SWIDTH,-SHEIGHT,200001h,0,NPIX*4,0,0,0,0
 .data?
+imageW dd ?
+imageH dd ?
+lens real4 ?
+midX real4 ?
+midY real4 ?
 align 16
 faces db MAXFACE*F_SIZE dup(?)
 boxes db MAXBOX*B_SIZE dup(?)
@@ -200,6 +201,33 @@ QUIET_KEY equ 512
 TORCH_KEY equ 2048
 HIDE_KEY equ 4096
 VALVE_TIME equ 126
+; Keep the counters and all their instructions out of the game-only build.
+tally macro instruction:vararg
+ifndef GAME_ONLY
+    instruction
+endif
+endm
+ifndef GAME_ONLY
+.data?
+mistakes dd ?
+visited dd ?
+artSeen dd ?
+zoneBits dd ?
+huntEvents dd ?
+huntSteps dd ?
+huntFailures dd ?
+winCount dd ?
+lostCount dd ?
+restartCount dd ?
+whistles dd ?
+moves dd ?
+bumps dd ?
+turnEvents dd ?
+mixOverflow dd ?
+dropped dd ?
+tapeMask dd ?
+endif
+segmentMark Rules
 .data
 valveX dd -1780,2256,0,0
 valveY dd 2966,1726,4696,-170
@@ -220,10 +248,6 @@ onClock dd ?
 nightShift dd ?
 lastGlimpse dd ?
 workDelay dd ?
-mistakes dd ?
-visited dd ?
-artSeen dd ?
-zoneBits dd ?
 refuges dd ?
 hideCount dd ?
 legendWords dd ?
@@ -271,7 +295,6 @@ cue dd ?
 blackout dd ?
 previousKeys dd ?
 pressed dd ?
-newRecord dd ?
 actualSpeed real4 ?
 stepRate real4 ?
 eyeShift real4 ?
@@ -288,27 +311,15 @@ hunterPhase real4 ?
 hunterState dd ?
 hunterAlert dd ?
 hunterTouch dd ?
-hunterPath dd ?
 hunterNext dd ?
-huntEvents dd ?
-huntSteps dd ?
-huntFailures dd ?
 patrolID dd ?
 agitation dd ?
-attackHeat dd ?
-deathSide dd ?
 valveNoise dd ?
-winCount dd ?
-lostCount dd ?
-restartCount dd ?
 
 WHISTLE_KEY equ 1024
 WHISTLE_WAIT equ 1200
 .data?
 whistleDelay dd ?
 stunned dd ?
-whistles dd ?
 whistleSound dd ?
-gameSteps dd ?
-dangerTime dd ?
 gateFlash dd ?

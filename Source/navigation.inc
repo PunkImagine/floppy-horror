@@ -17,7 +17,6 @@ grid db CELLS dup(?)
 costs dd CELLS dup(?)
 cellQueue dd CELLS dup(?)
 floodTarget dd ?
-reachable dd ?
 mapFree dd ?
 .code
 
@@ -149,7 +148,6 @@ Flood proc uses ebx esi edi,goalCell:dword
         .until ecx >= 4
         inc esi
     .until esi >= edi
-    mov reachable,edi
 cached:
     ret
 Flood endp
@@ -254,7 +252,7 @@ endPath:
     clc
     ret
 badRoute:
-    inc huntFailures
+    tally inc huntFailures
     stc
     ret
 NextNode endp
