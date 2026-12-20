@@ -73,6 +73,8 @@ BuildLevels proc uses esi edi ebx
             call BakeClosed
         .elseif ebx == 5
             call MakeTanks
+        .elseif ebx == 6
+            call MakeRescue
         .endif
 ifdef ROUTE_LAB
         mov eax,numFaces

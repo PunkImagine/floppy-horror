@@ -14,9 +14,9 @@ from codec import encode_print,decode_print,encode_sound,decode_sound,self_test
 from printshop import ROOT,OUT
 from refraction import FIELDS,caustic,PHASES,SIDE
 
-PRINTS=("negative","switchboard","exposure","circuit","tide")
-SOUNDS=("claim","ringer","radiograph","dynamo","intake")
-SKINS=("vitreous","baffle","mosaic","silver","ferric","matting","sinter")
+PRINTS=("negative","switchboard","exposure","circuit","tide","tow")
+SOUNDS=("claim","ringer","radiograph","dynamo","intake","lifeline")
+SKINS=("vitreous","baffle","mosaic","silver","ferric","matting","sinter","dressing")
 
 
 def write_wave(dest,data,rate=24000):

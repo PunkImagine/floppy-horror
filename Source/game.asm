@@ -62,6 +62,7 @@ include receiver.inc
 include therapy.inc
 include dynamo.inc
 include tanks.inc
+include rescue.inc
 include motion.inc
 
 segmentMark Sound

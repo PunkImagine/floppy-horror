@@ -57,6 +57,7 @@ def test(seed,delay,init):
         r.ward()
         r.machine()
         r.tanks()
+        r.rescue()
         check(r.s.state==4 and not r.s.faults,"Keine Flucht in der Vorprobe")
         return r.s.time
 

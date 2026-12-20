@@ -100,3 +100,7 @@
 - `refraction.inc` – Entschlüsselung und zeitliche Interpolation der Lichtfelder.
 - `Content/refraction.py` – gebrochene Strahlen, abschattende Gitter, Schatten und Glas.
 - `Content/tide.py` – Warnkarte der Pumpensteuerung.
+- `rescue.inc` – Becken, Rettungsgerät, Verbandsraum und Stege von Bahn 17.
+- `lifeline.inc` – Schwimmerin, Ringflug, Zug beim Rückwärtsgehen und Marke.
+- `rescuehud.inc` – Stand der Rettung, Weg und Zuganzeige.
+- `Content/tow.py` – Rettungsplan mit Ring, Verband und Wurfanleitung.

@@ -108,6 +108,29 @@ def water(note):
     print("Erster und letzter blauer Start gelingen, bei Rot ertrunken")
 
 
+def rope(note):
+    for action in ("turn","strafe","lift"):
+        with Walk(False) as w:
+            until(w,"castName")
+            w.step(18,2)
+            check(w.s.jobs==15,"Kein Zug an der Leine")
+            if action=="turn":
+                w.step(1,0,w.face(1.71))
+            elif action=="strafe":
+                w.step(65,8)
+            else:
+                w.step(1,0,0,622)
+            note(action,w.s)
+            check(w.s.jobs==7,"Leine blieb ohne Blickkontakt gespannt")
+            if action=="turn":
+                w.step(1,0,w.face(0))
+                w.step(1,E)
+                w.step(276,2)
+                note("retake",w.s)
+                check(w.s.jobs==31,"Kein zweiter Wurf möglich")
+    print("Blick abwenden, hochsehen, seitlicher Ausstieg und neuer Wurf geprüft")
+
+
 def main():
     photo((3,1,1,1,7,3,3))
     must_fail(photo,(3,1,1,1,7,7,3))
@@ -122,6 +145,7 @@ def main():
         ward(note)
         machine(note)
         water(note)
+        rope(note)
 
 
 if __name__=="__main__":

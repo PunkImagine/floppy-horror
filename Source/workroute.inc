@@ -71,6 +71,23 @@ ford2Name db "ford2.bmp",0
 inlet3Name db "inlet3.bmp",0
 wash3Name db "wash3.bmp",0
 ford3Name db "ford3.bmp",0
+rescueName db "rescue.bmp",0
+rescueMapName db "rescue-map.bmp",0
+slingNoticeName db "sling-notice.bmp",0
+towName db "tow.bmp",0
+curtainName db "curtain.bmp",0
+ropeName db "rope.bmp",0
+shelfName db "shelf.bmp",0
+drumName db "drum.bmp",0
+tiedName db "tied.bmp",0
+laneEdgeName db "lane.bmp",0
+castName db "cast.bmp",0
+flightName db "flight.bmp",0
+pullName db "pull.bmp",0
+hauledName db "hauled.bmp",0
+faceNearName db "swimmer.bmp",0
+braceletName db "bracelet.bmp",0
+emptyRingName db "empty-ring.bmp",0
 align 4
 serviceRoute label dword
     stepInput 1,16,0,0,officeName
@@ -281,6 +298,55 @@ serviceRoute label dword
     stepInput 789,1,-663
     stepInput 45,1,662
     stepInput 1,0,1
+    stepInput 1,16,0,0,rescueName
+    stepInput 1,256,0,0,rescueMapName
+    stepInput 319,1,-487
+    stepInput 1,0,487,0,slingNoticeName
+    stepInput 1,0
+    stepInput 1,16,0,0,towName
+    stepInput 85,1,-671
+    stepInput 184,1,671
+    stepInput 1,0,-468,0,curtainName
+    stepInput 109,1,468
+    stepInput 177,1,-527
+    stepInput 219,1,528
+    stepInput 199,1,180
+    stepInput 1,0,-181,-72,ropeName
+    stepInput 1,0
+    stepInput 1,16,0,0,shelfName
+    stepInput 1,0,0,72
+    stepInput 199,1,-1155
+    stepInput 219,1,-182
+    stepInput 177,1,-527
+    stepInput 318,1,527
+    stepInput 770,1,-668
+    stepInput 673,1,-626
+    stepInput 1,0,-43,-110,drumName
+    stepInput 1,0
+    stepInput 1,16,0,0,tiedName
+    stepInput 1,0,0,110
+    stepInput 117,1,-913
+    stepInput 340,1,-403
+    stepInput 348,1,645
+    stepInput 60,1,673
+    stepInput 1,0,-2,-137,laneEdgeName
+    stepInput 1,0
+    stepInput 1,16,0,0,castName
+    stepInput 18,2,0,0,flightName
+    stepInput 156,2,0,0,pullName
+    stepInput 121,2,0,0,hauledName
+    stepInput 1,0,0,137
+    stepInput 295,1
+    stepInput 1,0,0,-218,faceNearName
+    stepInput 1,0
+    stepInput 1,16
+    stepInput 23,0,0,0,braceletName
+    stepInput 35,0,0,0,emptyRingName
+    stepInput 1,0,0,218
+    stepInput 361,1,711
+    stepInput 608,1,-708
+    stepInput 104,1,-88
+    stepInput 1,0,85
     stepInput 73,16,0,0,escapeName
     stepInput 1,128,0,0,resetName
     dd 0

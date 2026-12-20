@@ -6,6 +6,7 @@ import struct
 import subprocess
 import sys
 import wave
+import numpy as np
 
 import endurance
 import floor
@@ -20,9 +21,29 @@ SUITE = ["-test", "-off", "-ui", "-hall", "-west", "-east", "-north", "-corner",
          "-loss", "-interiors", "-ambush", "-kiting", "-finish", "-ghost", "-journey", "-replay", "-marathon"]
 
 
-def verify_bmp(data):
+def header(data):
     check(data[:2] == b"BM" and len(data) == 54+960*540*4, "Falsches BMP")
     check(struct.unpack_from("<iiHH", data, 18) == (960, -540, 1, 32), "Falsches Bildformat")
+
+def verify_plan(data,plant=True):
+    # A plan has a deliberately limited palette, independent of how dark the
+    # room behind it is. Require the actual ink, not stray background shades.
+    header(data)
+    image=np.frombuffer(data,"<u4",offset=54).reshape(540,960)&0xffffff
+    drawing=image[61:480,143:545]
+    legend=image[133:315,574:820]
+    check((drawing==0x19363b).sum()>75000 and (drawing==0x7b918b).sum()>7000,
+          "Plan ohne Fläche oder Wände")
+    check((drawing==0xfaeecf).sum()==62 and (legend==0xfaeecf).sum()>1100,
+          "Standort, Blickrichtung oder Legende fehlt")
+    if plant:
+        for tone in (0xffc06e,0xe15c42,0x64d6cd):
+            check((drawing==tone).sum()>=90 and (legend==tone).sum()>=90,
+                  "Farbmarkierung oder Legende fehlt")
+
+
+def verify_bmp(data):
+    header(data)
     # A red lamp may leave only a handful of blue levels. Ignore the
     # unused alpha byte, and require real spatial variation in one channel.
     for offset in range(54,57):
@@ -164,6 +185,7 @@ def verify_run(work, flag):
         names += "ward ward-map patient exposure stand-a patient-a reflection mirror east patient-c annexe ward-close".split()
         names += "engine engine-map circuit fuse carrier motor charge cage corridor boiler west-locker white pump shaft".split()
         names += "reservoir water-map tide-board tide breaker fresh grip inlet0 wash0 ford0 inlet1 wash1 ford1 inlet2 wash2 ford2 inlet3 wash3 ford3".split()
+        names += "rescue rescue-map sling-notice tow curtain rope shelf drum tied lane cast flight pull hauled swimmer bracelet empty-ring".split()
         names += ["visitor","hand","throat"]
         names += ["title","exit","won","reset"]+[f"{s}-{v}" for v in "abc" for s in ("valve","spin","open")]
     if flag=="-loss":
@@ -183,8 +205,14 @@ def verify_run(work, flag):
     if flag=="-journey":
         names += ["locked","pressure","poster","plan","door","basin","tower"]
     captures = [(work / (name+".bmp")).read_bytes() for name in names]
-    for cap in captures:
-        verify_bmp(cap)
+    for name,cap in zip(names,captures):
+        if name.endswith("-map") or name=="plan":
+            verify_plan(cap,name!="plan")
+        else:
+            verify_bmp(cap)
+    if flag=="-finish":
+        verify_plan((work/"room.bmp").read_bytes(),False)
+        must_fail(verify_plan,(work/"sling-notice.bmp").read_bytes())
     must_fail(verify_bmp, captures[0][:54]+bytes(len(captures[0])-54))
     check(len(set(captures)) == len(captures), "Identische Aufnahme")
     path = list(struct.iter_unpack("<8i",(work/"path.bin").read_bytes()))

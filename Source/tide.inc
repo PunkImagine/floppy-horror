@@ -55,7 +55,7 @@ ReadTide proc
         mov inspection,5
     .elseif station == 5 && (pressed & USE_KEY)
         .if jobFlags >= 30
-            call ComeHome
+            invoke EnterFloor,6
         .endif
     .endif
     ret

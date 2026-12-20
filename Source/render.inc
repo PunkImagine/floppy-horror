@@ -64,7 +64,7 @@ DrawPass endp
 
 DrawFrame proc
     call LightSetting
-    .if area == 5
+    .if area == 5 || area == 6
         call WaterLight
     .endif
     .if gameState == ESCAPED || (gameState == IN_BATHS && hiddenIn)

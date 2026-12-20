@@ -42,5 +42,5 @@ def inventory(folder):
             faces=np.frombuffer(data,"<f",offset=16).reshape(n,32)
             validate(faces)
             counts.append(n)
-    check(len(counts)>=6,"Fehlende Räume")
+    check(len(counts)>=7,"Fehlende Räume")
     print("Geprüfte Raumflächen",sum(counts),counts)

@@ -137,6 +137,11 @@ def inspect(work):
     check(all(z[1]%348<224 for z,m in zip(zones,motion) if z[0]==5
               and any(y<round(m[5])<y+512 for y in (785,1635,2485,3335))),
           "Prüfweg läuft bei Hochwasser im Becken")
+    rescue=[z for z in zones if z[0]==6]
+    check(list(dict.fromkeys(z[2] for z in rescue))==[0,1,3,7,15,31,63] and rescue[-1][8]==31,
+          "Rettung oder Abtransport unvollständig")
+    check(any(z[0]==6 and z[2]==31 and m[2]&2 and m[5]<695 for z,m in zip(zones,motion)),
+          "Leine nicht bis zur Marke gezogen")
     check(zones[-2][6]==(1<<len(sheets))-1 and zones[-2][10]==(1<<len(tracks))-1,
           "Unvollständige Quellen im Spiel")
     print(f"{len(sheets)} Abzüge pixelgenau, {len(tracks)} vollständige Klangfolgen mit korrekter Prüfsumme")

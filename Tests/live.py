@@ -158,7 +158,7 @@ def self_test():
 
 
 class Game:
-    last_area = 5
+    last_area = 6
 
     def __init__(self):
         self.work = PROJECT/"Build"/datetime.now().strftime("%Y%m%d-%H%M%S-%f")
@@ -647,6 +647,42 @@ class Game:
         self.along((-1470,4023),(-1470,4190))
         self.aim(0)
         self.send("e")
+        self.wait(lambda s:s.area==6,"Bahn 17")
+        self.send()
+        self.mark("Bahn 17")
+
+    def rescue(self):
+        self.tap("tab")
+        self.walk(-1060,640)
+        self.aim(0)
+        self.send("e")
+        self.wait(lambda s:s.page==6,"Rettungsplan")
+        self.for_ticks(43)
+        self.send()
+        self.along((-1370,640),(-1370,1710),(-1980,1920),(-1980,2720),(-1680,3380))
+        self.aim(0)
+        self.tap("e")
+        check(self.s.jobs==3,"Leine fehlt")
+        self.along((-1980,2720),(-1980,1920),(-1370,1710),(-1370,549),(1440,549),(1690,2990))
+        self.aim(0)
+        self.tap("e")
+        check(self.s.jobs==7,"Winde lose")
+        self.along((1330,2760),(1270,1520),(0,1510),(0,1730))
+        self.aim(0,-.17)
+        self.tap("e")
+        check(self.s.jobs==15,"Ring verfehlt")
+        self.send("s")
+        self.wait(lambda s:s.jobs!=15,"Rückwärts ziehen",8)
+        self.send()
+        check(self.s.jobs==31 and self.s.y<695,"Leine abgesprungen")
+        self.mark("Rettung")
+        self.walk(0,1730)
+        self.aim(0,-.42)
+        self.tap("e")
+        check(self.s.jobs==63,"Marke fehlt")
+        self.along((1313,1600),(1325,3820),(1250,4190))
+        self.aim(0)
+        self.send("e")
         self.depart()
 
     def depart(self):
@@ -705,6 +741,8 @@ class Game:
                 self.machine()
             if self.last_area>=5:
                 self.tanks()
+            if self.last_area>=6:
+                self.rescue()
             self.ending()
         if mode!="route":
             self.lose()

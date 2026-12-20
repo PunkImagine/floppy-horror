@@ -62,6 +62,13 @@ EvacuationPlan proc uses ebx esi edi
         dec ebx
     .endw
     .if area
+        .if area == 6
+            ; Pool interior and the yellow line the player must reach.
+            invoke RectFill,275,187,139,116,10282bh
+            invoke RectFill,325,188,2,114,387678h
+            invoke RectFill,362,188,2,114,387678h
+            invoke RectFill,329,397,31,2,accent
+        .endif
         mov esi,jobTable
         xor ebx,ebx
         .while ebx < numJobs

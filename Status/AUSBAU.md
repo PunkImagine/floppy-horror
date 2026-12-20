@@ -9,16 +9,16 @@ Geschätzt sind die Bytes der zweiten Linkfassung ohne Prüfer. Die Auslieferung
 | Inhalt | Nutzen und Ort im Spiel | Ziel in Bytes | Gebaut |
 |---|---|---:|---|
 | Bestehendes Spiel | Bad, Hallen, drei Verfolgungswege, Verstecke, Menüs und Ton der Fassung E1 | 92.672 | 92.672 |
-| Grundrisse und Einrichtung | Begehbare Räume unter dem Becken mit eigenen Sichtachsen, Durchgängen, Maschinen und Verstecken | 48.000 | 29.598 |
-| Spiel, Figuren und Erzählung | Entwicklung im Rotlicht, Ruf und Antwort, Wache, Stromführung, Rettung und Schlusswahl mit unterschiedlichen Konsequenzen | 30.600 | 16.018 |
-| Darstellung und Mischung | Vergrößerbare Fundstücke, Wasserlicht, Entfernung und Stereoortung der neuen Geräusche | 9.000 | 2.797 |
-| Gezeichnete Fundstücke | Acht lesbare Motive in den Räumen. Im Detail sind Nummern, falsche Einträge, Symbole und Wege zu erkennen. Je 384 × 256 Bildpunkte mit eigener Farbpalette | 198.000 | 121.906 |
-| Akustische Ereignisse | Acht ortsbezogene Klangfolgen mit eigenen Resonanzen, Geräuschverläufen und Stimmen aus synthetischen Formanten. Die Unterscheidung ist Teil der Orientierung und der Aufgaben | 642.000 | 376.220 |
-| Oberflächen | Acht unterschiedliche Nahansichten an den tatsächlich benutzten Orten. Reliefs von emailliertem Metall, gelochter Akustikverkleidung, Mosaik, Gummibahn, Verbandstoff, Rost, Sinter und blinden Spiegeln | 204.000 | 177.640 |
+| Grundrisse und Einrichtung | Begehbare Räume unter dem Becken mit eigenen Sichtachsen, Durchgängen, Maschinen und Verstecken | 48.000 | 33.944 |
+| Spiel, Figuren und Erzählung | Entwicklung im Rotlicht, Ruf und Antwort, Wache, Stromführung, Rettung und Schlusswahl mit unterschiedlichen Konsequenzen | 30.600 | 19.810 |
+| Darstellung und Mischung | Vergrößerbare Fundstücke, Wasserlicht, Entfernung und Stereoortung der neuen Geräusche | 5.400 | 2.975 |
+| Gezeichnete Fundstücke | Acht lesbare Motive in den Räumen. Im Detail sind Nummern, falsche Einträge, Symbole und Wege zu erkennen. Je 384 × 256 Bildpunkte mit eigener Farbpalette | 198.000 | 146.365 |
+| Akustische Ereignisse | Acht ortsbezogene Klangfolgen mit eigenen Resonanzen, Geräuschverläufen und Stimmen aus synthetischen Formanten. Die Unterscheidung ist Teil der Orientierung und der Aufgaben | 642.000 | 460.944 |
+| Oberflächen | Acht unterschiedliche Nahansichten an den tatsächlich benutzten Orten. Reliefs von emailliertem Metall, gelochter Akustikverkleidung, Mosaik, Gummibahn, Verbandstoff, Rost, Sinter und blinden Spiegeln | 208.621 | 208.621 |
 | Licht unter dem Becken | Vier berechnete Lichtfelder an Wasser, Glas und Gittern machen den wechselnden Weg und den Griff aus der Tiefe lesbar | 201.517 | 201.517 |
-| **Summe Spiel** | **Ohne Prüfroutinen und ihre Daten** | **1.425.789** | **1.018.368** |
+| **Summe Spiel** | **Ohne Prüfroutinen und ihre Daten** | **1.426.810** | **1.166.848** |
 
-Der erste vollständige Abschnitt kostet 102.400 Bytes, der zweite weitere 108.032, das Bewegungsbad 155.648, das Maschinenhaus 136.192 und die Schwallbecken 368.640. Die erste Zeichnung kommt mit weniger Platz aus als geschätzt. Dadurch ist mehr Platz für die Räume und etwa 53 Sekunden ausgearbeitete Ereignisklänge möglich. „Gebaut“ zeigt den Zuwachs gegenüber E1 einschließlich der Differenz bei Ausrichtung und PE-Struktur im Posten Spiel. Auflösung, Abtastrate und Kodierung werden am Original und an einer Version mit halbem Platz verglichen. Startzeitfähige Arbeit bleibt in Assembly. Die Quellen der vorausberechneten Inhalte gehören in dieses Projekt. Es gibt keine Aufnahmen, Fotos, Schriften oder Samples von außen.
+Der erste vollständige Abschnitt kostet 102.400 Bytes, der zweite weitere 108.032, das Bewegungsbad 155.648, das Maschinenhaus 136.192, die Schwallbecken 368.640 und Bahn 17 weitere 148.480. Die erste Zeichnung kommt mit weniger Platz aus als geschätzt. Dadurch ist mehr Platz für die Räume und etwa 53 Sekunden ausgearbeitete Ereignisklänge möglich. „Gebaut“ zeigt den Zuwachs gegenüber E1 einschließlich der Differenz bei Ausrichtung und PE-Struktur im Posten Spiel. Auflösung, Abtastrate und Kodierung werden am Original und an einer Version mit halbem Platz verglichen. Startzeitfähige Arbeit bleibt in Assembly. Die Quellen der vorausberechneten Inhalte gehören in dieses Projekt. Es gibt keine Aufnahmen, Fotos, Schriften oder Samples von außen.
 
 ## Weg durch das Bad
 
@@ -28,7 +28,7 @@ Der erste vollständige Abschnitt kostet 102.400 Bytes, der zweite weitere 108.0
 4. **Maschinenhaus.** Strom für die alte Anlage umlegen. Sicherungen können nur einzeln getragen werden. Geöffnete Abkürzungen und dunkle Umwege verändern die Begegnung mit dem Bademeister.
 5. **Unter dem Sprungturm.** Wasser und Gitter werfen das Licht der Bahnen auf den Gang. Sichere Inseln und versetzte Durchgänge führen zur abgesperrten Bahn 17.
 6. **Bahn 17.** Eine Leine montieren und die Person aus dem Wasser holen.
-7. **Protokoll.** Den falschen Eintrag in der Räumungsliste nachweisen und die letzte Marke finden.
+7. **Protokoll.** Den falschen Eintrag in der Räumungsliste nachweisen und den Abdruck der Wache als Beweis sichern.
 8. **Rückkehr zur Kasse.** Das alte Protokoll und die letzte Marke zur Kasse bringen. Dort entscheidet sich, wessen Name auf der Liste fehlt und ob die nächste Schicht wieder um 03:15 beginnt.
 
 Die Dauer muss aus den Wegen und Aufgaben entstehen. Die Gehgeschwindigkeiten, der Atemvorrat und die 126 Schritte am Ventil bleiben erhalten. Die Zeit eines schnellen Wegs wird mit der echten Simulation gemessen. Titel, Blickpausen zu Beweiszwecken, Tode und Neustarts zählen nicht mit.

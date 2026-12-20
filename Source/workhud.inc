@@ -45,10 +45,14 @@ findChart db "DER SCHALTPLAN H",91,"NGT LINKS VOM EINGANG.",0
 .code
 
 include powerhud.inc
+include rescuehud.inc
 
 WorkLabel proc uses ebx esi
     mov esi,offset office
-    .if area == 5
+    .if area == 6
+        call RescueLabel
+        jmp drawLabel
+    .elseif area == 5
         call TideLabel
         jmp drawLabel
     .elseif area == 4
@@ -90,7 +94,12 @@ WorkHintLine proc uses ebx
         call CoverHint
         ret
     .endif
-    .if area == 5
+    .if area == 6
+        call RescueHint
+        test ebx,ebx
+        jnz drawHint
+        ret
+    .elseif area == 5
         call TideHint
         test ebx,ebx
         jnz drawHint

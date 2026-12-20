@@ -23,6 +23,8 @@ ResetFloor proc
     mov waterBand,0
     mov tideSignal,0
     mov underTime,0
+    mov towLength,0
+    mov floatClock,0
     mov heldGaze,0
     mov photoFlash,0
     mov shutter,0
@@ -91,6 +93,11 @@ EnterFloor proc idx:dword
         mov legendWords,offset tideLegend
         mov legendSize,6
         invoke PlayTrack,4,-12
+    .elseif area == 6
+        mov jobTable,offset rescueJobs
+        mov numJobs,5
+        mov legendWords,offset rescueLegend
+        mov legendSize,5
     .endif
     ret
 EnterFloor endp
@@ -238,6 +245,7 @@ ListenLine endp
 include shutter.inc
 include electric.inc
 include tide.inc
+include lifeline.inc
 
 Jobs proc
     inc areaTime
@@ -249,6 +257,8 @@ Jobs proc
         call Spotlight
     .elseif area == 5
         call FloodControl
+    .elseif area == 6
+        call TowLine
     .elseif area == 4 && leverTime
         dec leverTime
         .if !leverTime
@@ -279,6 +289,8 @@ Jobs proc
             call SwitchCabinet
         .elseif area == 5
             call ReadTide
+        .elseif area == 6
+            call CastOff
         .endif
     .endif
     ret
@@ -321,6 +333,8 @@ WorkMesh proc uses ebx esi edi
         call CircuitMesh
     .elseif area == 5
         call WaterMesh
+    .elseif area == 6
+        call RescueMesh
     .endif
     ret
 WorkMesh endp

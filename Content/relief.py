@@ -299,3 +299,38 @@ def sinter():
     return finish(h,enamel*(1-wash)+white*wash,wash,16,
                   ("040e15","183241","1c6b7b","50abb2","b9d1c9"),
                   ("251b14","82765c","b7a485","d3c7a6","fff6d0"))
+
+def dressing():
+    # Long fibres float across the irregular gaps between doubled cotton
+    # threads. Blood spreads along warp and weft first, then into the lint.
+    rng=np.random.default_rng(8156)
+    oil=noise(rng,5,4)
+    torn=noise(rng,4,22)
+    ridge=noise(rng,11,45)
+    thread=noise(rng,1.3,9)
+    weft=noise(rng,9,1.3)
+    fuzz=noise(rng,.45)
+    folds=np.sin(X*TAU/64+.24*torn+.47*ridge)
+    u=X+1.23*torn+2.01*ridge+.3*thread
+    v=Y+.89*noise(rng,31,9)+.35*weft
+    warp=np.cos(u*TAU/5.3333333333)
+    fill=np.cos(v*TAU/6.4)
+    loop=np.sin(u*TAU/10.6666666666)*np.sin(v*TAU/12.8)
+    x=sat(.49+warp*.96+.14*thread+.08*fuzz)
+    y=sat(.49+fill*.93+.17*weft+.05*fuzz)
+    yarn=np.maximum(x,y)
+    tears=1-sat(1.38*(torn-1.6)+.39*oil)
+    tuft=sat(.13*fuzz+.12*oil+.14*thread)
+    nap=sat((.86*yarn+tuft)*tears)
+    surface=(2.65*folds+.65*ridge+nap*(.46+.33*loop*(x-y))+.09*fuzz)
+    stain=noise(rng,23,36)*.56+.25*oil+.28*noise(rng,3,3)
+    dye=sat((stain-.69)*3+.27)
+    for k in range(35):
+        across=np.roll(dye,1,1)+np.roll(dye,-1,1)
+        down=np.roll(dye,1,0)+np.roll(dye,-1,0)
+        dye=sat(dye+.091*(y*(across-2*dye)+x*(down-2*dye))+.003*oil)
+    dye=sat(dye+.12*thread+.09*weft)
+    white=.21+.57*nap+.055*ridge+.052*fuzz+.055*folds
+    return finish(surface,white-.28*dye,dye,21,
+                  ("0d141a","4d5550","898c74","d6c498","fff6d8"),
+                  ("17090f","722426","c85132","e4ae76"))

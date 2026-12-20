@@ -310,3 +310,42 @@ def intake():
     r.strike(5.94,58,STEEL,.77,1.72,.025,.39)
     r.hall([9.52,18.3,5.1],[2.5,3.2,1.63],[7,8,.29],.74,.34)
     return r.finish()
+
+def lifeline():
+    """The first breath is under the surface. The next one comes up close."""
+    r=Room(7.06,1617)
+    t=r.t
+    for start,length,lo,hi,volume in ((0,.8,100,890,.47),(.19,1.96,1600,5400,.27),
+                                      (1.72,.91,230,3800,.26),(3.48,1.46,85,2200,.38),
+                                      (4.72,.86,530,8700,.21),(6.15,.85,63,490,.41)):
+        r.mix+=volume*r.air(t,lo,hi)*smooth(t,start,.09,start+length,.66*length)
+    for k in range(183):
+        s=r.rng.uniform(.09,3.8)
+        f=r.rng.uniform(386,2780)
+        v=seconds(.123)
+        phase=2*pi*f*v*(.80+.42*np.tanh(18*v))
+        gain=r.rng.uniform(.018,.087)*(1.2+.65*np.sin(4*s))
+        r.put(s,gain*np.sin(phase)*(1-np.exp(-420*v))*np.exp(-46*v))
+    for k in range(13):
+        s=.42+.245*k-.0051*k*k
+        r.strike(s,189+k*2,BRASS,.10+.03*(k%3),.15,.012,1.21)
+    # A sodden strap creaks gradually higher and then slips on the drum.
+    v=seconds(2.6)
+    freq=110+121*v+37*np.sin(v*5.2)+12*np.sin(v*35.2)+27*r.air(v,6,36)
+    phase=2*pi*np.cumsum(freq/RATE)
+    r.put(.59,.17*np.tanh(.94*np.sin(phase)+.15*np.sin(3.9*phase))*smooth(v,.09,.55,2.52,.045))
+    r.strike(3.11,104,STEEL,.39,1.5,-.06,.77)
+    for s,secs,notes,sounds,breath,gain in (
+        (.21,1.27,(126,144,177,150,78),(N,U,O,N),.31,.32),
+        (1.86,1.17,(172,197,135,97),(N,A,O,N),.21,.43),
+        (3.22,.69,(118,209,220),(U,E,I),.91,.54),
+        (3.94,.39,(233,201,125),(A,O,N),.32,.73),
+        (4.43,.57,(103,240,198,172),(U,E,A,O),.39,.66),
+        (5.17,1.59,(184,178,119,124,94),(N,E,A,I,N),.24,.71)):
+        v=seconds(secs)
+        x=r.vocal(secs,notes,sounds,breath,1.26)
+        if s<3:
+            x=band(x,100,1120)*(1+.36*np.sin(63*v))
+        r.put(s,gain*x*smooth(v,0,secs*.21,secs,secs*.41))
+    r.hall(np.array([18.8,27.1,5.63]),[8.1,3.1,1.1],[9.3,9.3,.96],.78,.42)
+    return r.finish()

@@ -9,6 +9,9 @@ powerBoards db "LASTVERTEILUNG",0,"ROT   WEST",0,"MOTOR   OST",0,"WEISS  NORDWES
             db "PUMPE  NORDOST",0,"UNTER DEM TURM",0,"NUR EINE TRAGEN",0,"SIE KLOPFT NOCH",0
 swellBoards db "SCHWALLBECKEN",0,"1  ZUM OSTSTEG",0,"2  ZUM WESTSTEG",0,"3  ZUM OSTSTEG",0
             db "4  LETZTER STEG",0,"BAHN   17",0,"< ZUM WESTSTEG",0,"ZUM OSTSTEG >",0
+laneBoards db "BAHN   17",0,"WURFLEINE",0,"SEILWINDE",0,"HIER WERFEN",0
+           db "PROTOKOLL",0,"< VERBANDRAUM",0,"ZUR WINDE >",0,"HIERHER ZIEHEN",0
+laneToken db "17",0
 .code
 
 MakeBoards proc uses esi ebx edi
@@ -37,6 +40,10 @@ nextPage:
         lea esi,[esi+edi+1]
         add ebx,32
     .until ebx >= 256
+    .if pageID == T_DIRECTORY+5
+        invoke RectFill,232,16,16,13,0d68e3fh
+        invoke PrintText,offset laneToken,234,19,1,1,1,111925h
+    .endif
     inc pageID
     cmp pageID,T_SKIN
     jb nextPage
