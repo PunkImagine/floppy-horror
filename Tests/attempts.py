@@ -131,6 +131,40 @@ def rope(note):
     print("Blick abwenden, hochsehen, seitlicher Ausstieg und neuer Wurf geprüft")
 
 
+def files(note):
+    with Walk(False) as w:
+        until(w,"redMatName")
+        w.step(1,F)
+        w.step(150)
+        w.line(0,2310)
+        w.step(17)
+        note("player on mat",w.s)
+        check(w.s.jobs==3 and abs(w.s.x)<30 and 2200<w.s.y<2400,"Eigener Abdruck reichte aus")
+    with Walk(False) as w:
+        until(w,"redMatName")
+        w.step(1,F)
+        w.step(455)
+        note("no call",w.s)
+        check(w.s.jobs==3 and not w.s.stun and w.s.gy>3100,"Abdruck ohne Lockruf")
+    with Walk(False) as w:
+        until(w,"imprintName")
+        check(w.s.jobs==7 and w.s.stun==224,"Abdruck fehlt")
+        w.step(690)
+        note("caught on platform",w.s)
+        check(w.s.state==3,"Wache blieb auf der Platte hängen")
+        w.step(1,ENTER)
+        note("retry file",w.s)
+        check(w.s.state==1 and w.s.area==7 and not w.s.hunt and not w.s.jobs,"Keine neue Akte")
+    with Walk(False) as w:
+        until(w,"evidenceName")
+        w.step(1,F)
+        w.follow([(1170,2860),(1150,3726),(638,3750)])
+        w.step(87)
+        note("light after stamp",w.s)
+        check(w.s.state==3,"Wache hat die Lampe im Gang übersehen")
+    print("Presse, stilles Warten, Zugriff, Wiederholung und Flucht mit Lampe geprüft")
+
+
 def main():
     photo((3,1,1,1,7,3,3))
     must_fail(photo,(3,1,1,1,7,7,3))
@@ -146,6 +180,7 @@ def main():
         machine(note)
         water(note)
         rope(note)
+        files(note)
 
 
 if __name__=="__main__":

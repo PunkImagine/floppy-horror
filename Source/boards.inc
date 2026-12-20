@@ -11,6 +11,8 @@ swellBoards db "SCHWALLBECKEN",0,"1  ZUM OSTSTEG",0,"2  ZUM WESTSTEG",0,"3  ZUM 
             db "4  LETZTER STEG",0,"BAHN   17",0,"< ZUM WESTSTEG",0,"ZUM OSTSTEG >",0
 laneBoards db "BAHN   17",0,"WURFLEINE",0,"SEILWINDE",0,"HIER WERFEN",0
            db "PROTOKOLL",0,"< VERBANDRAUM",0,"ZUR WINDE >",0,"HIERHER ZIEHEN",0
+fileBoards db "R",91,"UMUNG",0,"PRESSE",0,"HIER PFEIFEN",0,"KOPIE   OST",0
+           db "KASSE",0,"< ZUR AKTE",0,"NUR PERSONAL",0,"ABDRUCK FEHLT",0
 laneToken db "17",0
 .code
 

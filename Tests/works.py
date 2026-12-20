@@ -142,6 +142,15 @@ def inspect(work):
           "Rettung oder Abtransport unvollständig")
     check(any(z[0]==6 and z[2]==31 and m[2]&2 and m[5]<695 for z,m in zip(zones,motion)),
           "Leine nicht bis zur Marke gezogen")
+    cases=[z for z in zones if z[0]==7]
+    check(list(dict.fromkeys(z[2] for z in cases))==[0,1,3,7,15] and cases[-1][8]==31,
+          "Akte, Abdruck, Kopie oder Ausgang fehlt")
+    press=next(i for i,z in enumerate(zones) if z[0]==7 and z[2]==7)
+    foot=motion[press]
+    check(abs(foot[6])<=245 and 2138<=foot[7]<=2602 and foot[15]==224
+          and foot[5]<2138 and any(m[2]&1024 and z[0]==7 and z[3]==2
+                                  for z,m in zip(zones[:press],motion)),
+          "Presse ohne Pfiff, ohne Wache oder vom falschen Körper ausgelöst")
     check(zones[-2][6]==(1<<len(sheets))-1 and zones[-2][10]==(1<<len(tracks))-1,
           "Unvollständige Quellen im Spiel")
     print(f"{len(sheets)} Abzüge pixelgenau, {len(tracks)} vollständige Klangfolgen mit korrekter Prüfsumme")

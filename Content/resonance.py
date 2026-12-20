@@ -349,3 +349,43 @@ def lifeline():
         r.put(s,gain*x*smooth(v,0,secs*.21,secs,secs*.41))
     r.hall(np.array([18.8,27.1,5.63]),[8.1,3.1,1.1],[9.3,9.3,.96],.78,.42)
     return r.finish()
+
+def impression():
+    """Pressure latch, vacuum bed, relay chatter and the recording head."""
+    r=Room(7.46,1711)
+    t=r.t
+    r.strike(.01,54,STEEL,.93,2.4,-.01,.71)
+    r.strike(.12,378,GLASS,.46,.96,-.007,.67)
+    r.strike(.43,185,BRASS,.31,.37,-.011,1.73)
+    r.mix+=.42*r.air(t,250,4600)*smooth(t,.07,.07,1.22,.65)
+    v=seconds(4.29)
+    f=np.interp(v,[0,.36,1.21,2.32,2.39,3.54,4.21],
+                [37,80,89,82,58,125,18])
+    f*=1+.012*np.sin(29*v)+.033*r.air(v,6,36)
+    phase=2*pi*np.cumsum(f/RATE)
+    teeth=np.maximum(0,np.cos(phase-1.6))**6
+    rollers=(.37*np.sin(phase)+.31*np.sin(2.02*phase+.3*np.sin(phase))+
+             .32*teeth*r.air(v,450,10300)+.06*np.sin(9*phase))
+    r.put(.53,.53*rollers*smooth(v,0,.11,4.24,.47))
+    # The stamp head rattles against a line of type. Different rows have
+    # their own pitch; the carriage return strikes at the left margin.
+    for j in range(3):
+        at=.67+j*1.14
+        for k in range(18):
+            when=at+.048*k+.004*np.sin(k)
+            r.strike(when,425+18*j-5*k,BRASS,.19+.067*(k%4==0),.067,-.12,1.83)
+        r.strike(at+.88,124,STEEL,.48,.41,.13,1.07)
+        x=seconds(.24)
+        r.put(at+.86,.078*np.sin(2*pi*(1210*x-2065*x*x))*smooth(x,0,.04,.22,.077))
+    r.strike(4.86,681,GLASS,.28,2.5,-.001,.51)
+    for s,length,pitches,formants,amount in (
+        (3.05,2.52,(96,127,148,128,168,173,124,80),(N,U,O,O,U,N),.20),
+        (4.15,1.58,(207,241,281,283,259,258),(I,I,E,E,I,N),.32),
+        (5.66,1.12,(107,134,124,71),(N,A,A,O,N),.78)):
+        v=seconds(length)
+        rasp=r.vocal(length,pitches,formants,amount,1.81)
+        r.put(s,.50*rasp*smooth(v,.01,.34,length,.29))
+    r.strike(6.51,209,BRASS,.42,.52,-.003,.94)
+    r.strike(6.73,108,STEEL,.57,.84,-.017,.83)
+    r.hall(np.array([7.4,19.1,3.8]),[3.5,2.9,1.31],[2.67,7.99,.64],.72,.23)
+    return r.finish()

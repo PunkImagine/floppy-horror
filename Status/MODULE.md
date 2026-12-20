@@ -104,3 +104,7 @@
 - `lifeline.inc` – Schwimmerin, Ringflug, Zug beim Rückwärtsgehen und Marke.
 - `rescuehud.inc` – Stand der Rettung, Weg und Zuganzeige.
 - `Content/tow.py` – Rettungsplan mit Ring, Verband und Wurfanleitung.
+- `records.inc` – Karteischränke, Druckplatte, Presse, Ausgabe und Patrouille.
+- `imprint.inc` – Wache auf die Matte locken, stempeln und den Durchschlag sichern.
+- `filehud.inc` – Lageplan und Hinweise zum Durchschlag.
+- `Content/ledger.py` – gefälschte Räumungsakte und Fingerabdruck.

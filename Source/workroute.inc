@@ -88,6 +88,21 @@ hauledName db "hauled.bmp",0
 faceNearName db "swimmer.bmp",0
 braceletName db "bracelet.bmp",0
 emptyRingName db "empty-ring.bmp",0
+recordsName db "records.bmp",0
+recordsMapName db "records-map.bmp",0
+noticeCaseName db "notice-case.bmp",0
+ledgerName db "ledger.bmp",0
+pressName db "press.bmp",0
+placedName db "placed.bmp",0
+redMatName db "red-mat.bmp",0
+lureName db "lure.bmp",0
+advanceName db "advance.bmp",0
+imprintName db "imprint.bmp",0
+footprintName db "footprint.bmp",0
+fileHideName db "file-hide.bmp",0
+trayEastName db "tray-east.bmp",0
+evidenceName db "evidence.bmp",0
+corridorWestName db "corridor-west.bmp",0
 align 4
 serviceRoute label dword
     stepInput 1,16,0,0,officeName
@@ -347,6 +362,51 @@ serviceRoute label dword
     stepInput 608,1,-708
     stepInput 104,1,-88
     stepInput 1,0,85
+    stepInput 1,16,0,0,recordsName
+    stepInput 1,256,0,0,recordsMapName
+    stepInput 75,1
+    stepInput 422,1,-663
+    stepInput 142,1,663
+    stepInput 1,0,0,0,noticeCaseName
+    stepInput 1,0
+    stepInput 1,16,0,0,ledgerName
+    stepInput 129,1,1337
+    stepInput 422,1,-668
+    stepInput 283,1,-669
+    stepInput 131,1,-487
+    stepInput 1,0,487,-62,pressName
+    stepInput 1,0
+    stepInput 1,16,0,0,placedName
+    stepInput 1,0,0,62
+    stepInput 119,1,678
+    stepInput 1,0,-678,-61,redMatName
+    stepInput 1,0
+    stepInput 1,1024,0,0,lureName
+    stepInput 247,0,0,0,advanceName
+    stepInput 27,0,0,0,imprintName
+    stepInput 11,0,0,0,footprintName
+    stepInput 1,2048,0,61
+    stepInput 192,33,695
+    stepInput 77,33,-161
+    stepInput 1,4096
+    stepInput 147,0,0,0,fileHideName
+    stepInput 1,4096
+    stepInput 52,1,260
+    stepInput 175,1,-754
+    stepInput 154,1,-85
+    stepInput 1,0,45,-158,trayEastName
+    stepInput 1,0
+    stepInput 1,16,0,0,evidenceName
+    stepInput 1,0,0,158
+    stepInput 155,1,-721
+    stepInput 237,1,712
+    stepInput 141,1,-638
+    stepInput 1,1024,-34,0,corridorWestName
+    stepInput 83,33,664
+    stepInput 215,33,-649
+    stepInput 243,33,-29
+    stepInput 1,2048
+    stepInput 1,0,695
     stepInput 73,16,0,0,escapeName
     stepInput 1,128,0,0,resetName
     dd 0

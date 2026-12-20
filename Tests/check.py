@@ -186,6 +186,7 @@ def verify_run(work, flag):
         names += "engine engine-map circuit fuse carrier motor charge cage corridor boiler west-locker white pump shaft".split()
         names += "reservoir water-map tide-board tide breaker fresh grip inlet0 wash0 ford0 inlet1 wash1 ford1 inlet2 wash2 ford2 inlet3 wash3 ford3".split()
         names += "rescue rescue-map sling-notice tow curtain rope shelf drum tied lane cast flight pull hauled swimmer bracelet empty-ring".split()
+        names += "records records-map notice-case ledger press placed red-mat lure advance imprint footprint file-hide tray-east evidence corridor-west".split()
         names += ["visitor","hand","throat"]
         names += ["title","exit","won","reset"]+[f"{s}-{v}" for v in "abc" for s in ("valve","spin","open")]
     if flag=="-loss":

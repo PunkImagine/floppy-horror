@@ -84,7 +84,7 @@ CastOff proc
             mov scareTicks,42
             mov frightSide,1
         .elseif station == 4 && jobFlags == 63
-            call ComeHome
+            invoke EnterFloor,7
         .else
             mov doorSound,2
         .endif

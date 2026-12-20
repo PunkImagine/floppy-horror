@@ -158,7 +158,7 @@ def self_test():
 
 
 class Game:
-    last_area = 6
+    last_area = 7
 
     def __init__(self):
         self.work = PROJECT/"Build"/datetime.now().strftime("%Y%m%d-%H%M%S-%f")
@@ -683,6 +683,42 @@ class Game:
         self.along((1313,1600),(1325,3820),(1250,4190))
         self.aim(0)
         self.send("e")
+        self.wait(lambda s:s.area==7,"Protokoll")
+        self.send()
+        self.mark("Protokoll")
+
+    def records(self):
+        self.tap("tab")
+        self.along((0,432),(-1540,454),(-1540,970))
+        self.aim(0)
+        self.send("e")
+        self.wait(lambda s:s.page==7,"Räumungsakte")
+        self.for_ticks(43)
+        self.send()
+        self.along((-1540,500),(0,500),(0,1530),(-436,1730))
+        self.aim(0)
+        self.tap("e")
+        check(self.s.jobs==3 and self.s.hunt,"Wache fehlt")
+        self.walk(0,1720)
+        self.aim(0,-.14)
+        self.tap("space")
+        self.wait(lambda s:s.jobs==7 and s.stun,"Wache auf der Platte",8)
+        self.mark("Abdruck")
+        self.tap("f")
+        self.along((1120,1650,"shift"),(1550,1790,"shift"))
+        self.hide(2,147)
+        self.along((1730,1734),(1790,2370),(1730,2930))
+        self.aim(0,-.24)
+        self.tap("e")
+        check(self.s.jobs==15,"Kopie fehlt")
+        self.along((1170,2860),(1150,3726),(638,3750))
+        self.aim(-1.6)
+        self.tap("space")
+        check(self.s.stun,"Zweiter Pfiff verfehlt")
+        self.along((617,4233,"shift"),(-641,4242,"shift"),(-1640,4180,"shift"))
+        self.tap("f")
+        self.aim(0)
+        self.send("e")
         self.depart()
 
     def depart(self):
@@ -743,6 +779,8 @@ class Game:
                 self.tanks()
             if self.last_area>=6:
                 self.rescue()
+            if self.last_area>=7:
+                self.records()
             self.ending()
         if mode!="route":
             self.lose()

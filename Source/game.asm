@@ -63,6 +63,7 @@ include therapy.inc
 include dynamo.inc
 include tanks.inc
 include rescue.inc
+include records.inc
 include motion.inc
 
 segmentMark Sound

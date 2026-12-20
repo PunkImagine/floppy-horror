@@ -1,9 +1,9 @@
 # Floppy Horror · Auftrag 1B · Ausbau
 
-**Auftrag 1B · E3 im Bau.** Sieben Abschnitte bis einschließlich Bahn 17. 1.187.328 Bytes, 1.166.848 ohne Prüfer. E1 mit echten Eingaben bestanden. E2 kurz im Vollbild gemessen, Bedienprüfung folgt.
+**Auftrag 1B · E3 im Bau.** Acht Abschnitte bis einschließlich Räumungsprotokoll. 1.307.136 Bytes, 1.286.656 ohne Prüfer. E1 mit echten Eingaben bestanden. E2 kurz im Vollbild gemessen, Bedienprüfung folgt.
 
 1. Bei `frei` den bytegleichen Neubau von E2 prüfen. Anwesenheitsausgabe unmittelbar an `python -B Tests/live.py full E2 Build/20261218-185420-734006` übergeben. Die 26 Vorproben gelangen.
-2. E3 nach `AUSBAU.md`. Als Nächstes Protokoll und Rückkehr zur Kasse. Kürzesten brauchbaren Weg separat prüfen.
+2. E3 nach `AUSBAU.md`. Als Nächstes Rückkehr zur Kasse und beide Ausgänge. Kürzesten brauchbaren Weg separat prüfen.
 3. Am fertigen Stand vollständige Bildzeitreihe im aktiven Vollbild, alle Inhalte nachweisen, E4 und Schlussbilanz.
 
 Auftrag 1 ist abgeschlossen (Commit `b802985`, Marke `v1-95kb`). Seine Tabellen und Schlussbilanz stehen in `Status\AUFTRAG_1_BILANZ.md`.
@@ -46,3 +46,4 @@ Auftrag 1 ist abgeschlossen (Commit `b802985`, Marke `v1-95kb`). Seine Tabellen 
 | Maschinenhaus | `-test` 20261220-072206-869389, `-finish` 072210-825483 und `-journey` 072233-817337. 41.985 Wegpunkte, 33.440 und 34.788 Schritte ohne Wandkontakte. Schaltplan, Sicherung, Kessel, Torgang und Verfolger angesehen, Motor mit Klopfen ab 486,3 s gehört. 26 Vorproben. 072301-758410 prüft 19.591 Flächen, gesperrtes Gitter, zwei Sicherungen, Rückgabe, Niederlage und beide Neustartarten. Beim ersten Versuch ohne Pfiff nach 29.611 Spielschritten gefasst. | ERFÜLLT |
 | Schwallbecken | `-test` 074123-896844, `-finish` 074128-662458. 26.709 Wegpunkte und 786.432 Lichtwerte geprüft, 38.248 Schritte bis zum Neustart ohne Wandkontakt. Wasser und Hand am Wellenkamm in `breaker.bmp`, Durchgänge, Lichtwechsel und Warnkarte angesehen, ab 558,1 s und 566,6 s angehört. `-journey` 073619-911142 mit 39.596 Schritten vor der letzten Änderung an der Wasserkante. 074233-037176 prüft 21.349 Flächen, beide blauen Grenzfälle und Ertrinken bei Rot. | ERFÜLLT |
 | Bahn 17 | `-test` 075643-514388 mit 38.311 Wegpunkten, `-finish` 075739-483200 mit 44.505 Schritten ohne Wandkontakt, `-journey` 075509-317188 vor der Überarbeitung von Leine und Marke. `curtain.bmp`, `rope.bmp`, `flight.bmp`, `swimmer.bmp` und `bracelet.bmp` angesehen, Windengeräusch und Laute ab 710,8 s, Schreck ab 719,9 s gehört. 26 Vorproben. 075714-336528 mit 22.781 Flächen, Loslassen bei drei Fehlern und zweitem Wurf. | ERFÜLLT |
+| Räumungsprotokoll | `-test` 130013-848811 mit 42.058 Wegpunkten. `-finish` 130019-410737 mit 48.406 Schritten ohne Wandkontakt, `-journey` 125832-689124 mit 49.754 vor dem letzten Aufdruck. `ledger.bmp`, `lure.bmp`, `footprint.bmp`, `tray-east.bmp` und Flucht angesehen, Druck, Rollen und Stimmen ab 773,6 s und 777,55 s gehört. 26 Vorproben. 130055-466354 mit 25.508 Flächen und Gegenproben auf der Matte, ohne Pfiff, mit Licht und nach Wiederholung. | ERFÜLLT |

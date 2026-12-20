@@ -66,6 +66,9 @@ PatrolGoal proc
     .if area == 2
         movq xmm0,qword ptr receiverPatrol[ecx*8]
         jmp plantPatrol
+    .elseif area == 7
+        movq xmm0,qword ptr filePatrol[ecx*8]
+        jmp plantPatrol
     .elseif area == 4
         movq xmm0,qword ptr electricPatrol[ecx*8]
     plantPatrol:

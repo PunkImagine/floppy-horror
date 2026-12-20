@@ -75,6 +75,8 @@ BuildLevels proc uses esi edi ebx
             call MakeTanks
         .elseif ebx == 6
             call MakeRescue
+        .elseif ebx == 7
+            call MakeRecords
         .endif
 ifdef ROUTE_LAB
         mov eax,numFaces
