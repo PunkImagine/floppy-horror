@@ -14,8 +14,8 @@ from codec import encode_print,decode_print,encode_sound,decode_sound,self_test
 from printshop import ROOT,OUT
 from refraction import FIELDS,caustic,PHASES,SIDE
 
-PRINTS=("negative","switchboard","exposure","circuit","tide","tow","ledger","punch")
-SOUNDS=("claim","ringer","radiograph","dynamo","intake","lifeline","impression","curfew")
+PRINTS=("negative","switchboard","exposure","circuit","tide","tow","ledger","punch","watch")
+SOUNDS=("claim","ringer","radiograph","dynamo","intake","lifeline","impression","curfew","recognition")
 SKINS=("vitreous","baffle","mosaic","silver","ferric","matting","sinter","dressing")
 
 

@@ -191,7 +191,7 @@ def verify_run(work, flag):
         names += "reservoir water-map tide-board tide breaker fresh grip inlet0 wash0 ford0 inlet1 wash1 ford1 inlet2 wash2 ford2 inlet3 wash3 ford3".split()
         names += "rescue rescue-map sling-notice tow curtain rope shelf drum tied lane cast flight pull hauled swimmer bracelet empty-ring".split()
         names += "records records-map notice-case ledger press placed red-mat lure advance imprint footprint file-hide tray-east evidence corridor-west".split()
-        names += "cash-hall till-map last-guest punch dial-face dial clock divide final-grip queue checkpoint coin".split()
+        names += "cash-hall till-map last-guest punch dial-face dial clock divide final-grip queue viewer cut watch developed checkpoint coin".split()
         names += ["visitor","hand","throat"]
         names += ["title","exit","won","reset"]+[f"{s}-{v}" for v in "abc" for s in ("valve","spin","open")]
     if flag=="-loss":

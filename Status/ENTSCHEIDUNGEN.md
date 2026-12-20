@@ -84,3 +84,4 @@
 - E3 · Der Eintrag 03:17 wird an der Kasse mit dem Blick auf einer richtigen Uhr eingestellt. Die eine Marke öffnet einen von zwei Ausgängen. Bild und Ton tragen die Folge der Entscheidung bis ins Menü.
 - E3 · Die Uhr lässt sich nur an der Station verstellen. Bei einer falschen Minute hilft die Akte, davor das Gedächtnis. Die Fenster zeigen vor dem Einwurf die jeweils Zurückbleibenden.
 - E3 · Die statischen Bauteile werden vor dem Aufbau im Ganzzahlraum versetzt. So benutzen Spinde, Fenster, Ringe und Lampen je eine Routine. Auch Figuren und Abdruck benutzen Laufzeitschleifen. Der Platz kommt der Geschichte der Wache zugute.
+- E3 · Die Kasse zeigt die Rolle des Spielers erst nach dem Zusammensetzen. Halten von E schaltet die Bewegungstasten nur am Betrachter um. Loslassen gibt den Weg sofort frei, die Streifen bleiben liegen.

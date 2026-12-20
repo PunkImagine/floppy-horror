@@ -1,9 +1,9 @@
 # Floppy Horror · Auftrag 1B · Ausbau
 
-**Auftrag 1B · E3 im Bau.** Nach der Zusammenfassung wiederholter Bauanweisungen 1.390.592 Bytes, 1.369.600 ohne Prüfer. Bis zur Mindestgröße fehlen 15.181 reine Spielbytes. E1 mit echten Eingaben bestanden. E2 kurz im Vollbild gemessen, Bedienprüfung folgt.
+**Auftrag 1B · E3 im Bau.** Alle neun Abschnitte mit Wachbild, neun Abzügen und neun Klangfolgen. 1.442.816 Bytes, 1.421.312 ohne Prüfer. E1 mit echten Eingaben bestanden. E2 kurz im Vollbild gemessen, Bedienprüfung folgt.
 
 1. Bei `frei` den bytegleichen Neubau von E2 prüfen. Anwesenheitsausgabe unmittelbar an `python -B Tests/live.py full E2 Build/20261218-185420-734006` übergeben. Die 26 Vorproben gelangen.
-2. Das zerschnittene Wachbild an der Kasse einbauen. Dann einen schnellen fehlerfreien Weg messen.
+2. Den schnellen fehlerfreien Weg und die Grenzen der Spieldauer prüfen. Beiträge zum Bild und Platzbedarf mit halber Größe belegen.
 3. Am fertigen Stand vollständige Bildzeitreihe im aktiven Vollbild, alle Inhalte nachweisen, E4 und Schlussbilanz.
 
 Auftrag 1 ist abgeschlossen (Commit `b802985`, Marke `v1-95kb`). Seine Tabellen und Schlussbilanz stehen in `Status\AUFTRAG_1_BILANZ.md`.
@@ -50,3 +50,4 @@ Auftrag 1 ist abgeschlossen (Commit `b802985`, Marke `v1-95kb`). Seine Tabellen 
 | Kasse und Wahl | `-test` 130921-028482, 44.468 erreichbare Wegpunkte. `-finish` 130926-890611 und `-journey` 131003-047937 in 50.673 und 52.021 Takten, ohne Wandkontakt, alle acht Blätter und acht Klänge geprüft. Beide Schlussbilder, Uhr und Marke angesehen, die drei Schläge und beide Übergänge gehört. 26 Vorproben mit simulierten Eingabeverzögerungen. | ERFÜLLT |
 | Letzte Schalter | `-finish` 131911-525748, `-journey` 131948-495654 und `-ghost` 132024-898965. Beide Schaukästen und Haken 17 angesehen, `final-grip.bmp` und Ton bei 830,6 s geprüft. Gleicher Weg, letzte Erscheinung bei (−663, 2505) und (−1469, 2404). 131945-487035 mit 28.885 Flächen, allen 60 Minuten, Fehlversuch 03:15, Korrektur und beiden Ausgängen. | ERFÜLLT |
 | Wiederholungen | 131945-487035 gegen 132501-713835, alle 28.885 statischen Flächen bytegleich. `-finish` 131911-525748 gegen 132513-539943, 147 Dateien mit Bildern, Ton und Spielprotokollen bytegleich. `-test` 132402-632275 nach Umstellung der Räume. 41.472 Bytes weniger. | ERFÜLLT |
+| Wachbild | 133111-473366 prüft 43.986 Wegpunkte an der Kasse. 133117-436643 und 133152-697188 beide Ausgänge ohne Wandkontakt, neun Abzüge und neun Klangfolgen vollständig. `cut.bmp`, `watch.bmp`, `developed.bmp` und Ton ab 837,36 s geprüft. 133121-909832 belegt Abbruch, Fortsetzung, eine fehlende Raste, Sperre und Freigabe. 26 Vorproben mit Zeitversatz. | ERFÜLLT |

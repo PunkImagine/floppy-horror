@@ -216,6 +216,39 @@ def till(note):
     print("Zifferblatt, 60 Minuten, Fehlversuch um 03:15, Korrektur und beide Drehkreuze geprüft")
 
 
+def portrait(note):
+    def edit(w,sequence):
+        for letter in sequence:
+            w.step(12,E|{"w":1,"s":2,"a":4,"d":8}[letter],-187,178)
+            w.step(3,E)
+    with Walk(False) as w:
+        until(w,"cutName")
+        old=w.s
+        edit(w,"adwwdsss")
+        s=w.step(1)
+        check(s.page==0 and s.jobs==3 and (s.x,s.y,s.yaw,s.pitch)==(old.x,old.y,old.yaw,old.pitch),
+              "Tastendruck oder Maus bewegt den Betrachter")
+        w.step(1,E)
+        edit(w,"dwwwds")
+        note("one missing",w.s)
+        check(w.s.page==9 and w.s.jobs==3,"Wachbild zu früh gelöst")
+        edit(w,"s")
+        note("corrected",w.s)
+        check(w.s.jobs==7 and w.s.page==9,"Fortsetzen am Wachbild gescheitert")
+        edit(w,"wasd")
+        check(w.s.jobs==7,"Wachbild nach der Lösung verrutscht")
+    with Walk(False) as w:
+        until(w,"cutName")
+        w.step(1)
+        w.follow([(-1580,3142),(-1620,4160)])
+        w.step(1,0,w.face(0))
+        s=w.step(1,E)
+        note("gate without portrait",s)
+        check(s.station==2 and s.state==1 and s.jobs==3 and not s.bumps,
+              "Schranke ohne Wachbild passiert")
+    print("Streifen, unterbrochene Betrachtung, letzter Rastpunkt und gesperrte Schranke geprüft")
+
+
 def main():
     photo((3,1,1,1,7,3,3))
     must_fail(photo,(3,1,1,1,7,7,3))
@@ -233,6 +266,7 @@ def main():
         rope(note)
         files(note)
         till(note)
+        portrait(note)
 
 
 if __name__=="__main__":

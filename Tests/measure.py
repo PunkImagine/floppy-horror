@@ -74,7 +74,14 @@ def game_bytes(raw, text):
     return parts
 
 
+def capacity(game,release):
+    check(MIN_GAME<=game<=release<=LIMIT,"Spiel ohne Prüfer zu klein oder FAT12 überfüllt")
+
+
 def measure():
+    capacity(MIN_GAME,LIMIT)
+    for pair in ((MIN_GAME-1,LIMIT),(LIMIT,LIMIT+1),(LIMIT,MIN_GAME)):
+        must_fail(lambda bad:capacity(*bad),pair)
     raw = EXE.read_bytes()
     verify_pe(raw)
     must_fail(verify_pe,raw.ljust(LIMIT+1,b"0"))
@@ -85,6 +92,7 @@ def measure():
     must_fail(lambda bad: sizes(raw,bad),re.sub(r"0001:\w+(\s+_SoundCode)",r"0001:ffffffff\1",text))
     content = (PROJECT/"Build/content.exe").read_bytes()
     content_map = (PROJECT/"Build/content.map").read_text(encoding="ascii")
+    capacity(len(content),len(raw))
     regions = game_bytes(content,content_map)
     must_fail(lambda bad:game_bytes(content,bad),text)
     must_fail(lambda bad:game_bytes(bad,content_map),raw)

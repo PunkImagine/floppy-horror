@@ -10,7 +10,7 @@ outerLimit real4 13456.0
 ClockSight proc
     local xHit:real4,zHit:real4
     mov onClock,0
-    .if jobFlags == 3
+    .if jobFlags & 2
         .if lastGlimpse
             cvtss2si eax,player[4]
             .if eax >= lastGlimpse
@@ -76,11 +76,43 @@ missed:
     ret
 ClockSight endp
 
+; Four vertical strips run in eight detents each. E holds them in view.
+; A/D select, W/S translate the chosen strip by one perforation.
+AlignPortrait proc
+    mov inspection,9
+    or artSeen,256
+    .if !(jobFlags & 4)
+        .if pressed & 4
+            dec stripChoice
+        .elseif pressed & 8
+            inc stripChoice
+        .endif
+        and stripChoice,3
+        mov eax,stripChoice
+        .if pressed & 1
+            sub stripRow[eax],32
+        .elseif pressed & 2
+            add stripRow[eax],32
+        .endif
+        .if pressed & 15
+            mov menuSound,1
+        .endif
+        .if !dword ptr stripRow
+            or jobFlags,4
+            invoke PlayTrack,8,0
+            mov workDelay,154
+        .endif
+    .endif
+    ret
+AlignPortrait endp
+
 PayOut proc
     .if !station && (actions & USE_KEY)
         or jobFlags,1
         or artSeen,128
         mov inspection,8
+    .elseif station == 4 && (jobFlags & 2) && (actions & USE_KEY)
+        call AlignPortrait
     .elseif pressed & USE_KEY
         .if station == 1 && jobFlags == 1 && onClock
             .if minute == 17
@@ -100,7 +132,7 @@ PayOut proc
                 mov doorSound,2
                 mov blackout,14
             .endif
-        .elseif station >= 2 && station <= 3 && jobFlags == 3
+        .elseif station >= 2 && station <= 3 && jobFlags == 7
             mov eax,station
             sub eax,2
             mov nightShift,eax
@@ -116,9 +148,14 @@ TicketMesh proc uses ebx esi edi
     ; A stopped minute hand and a separate brass hour hand just past 3.
     mov esi,T_RED
     mov edi,T_EMBER
-    .if jobFlags == 3
+    .if jobFlags & 2
         mov esi,T_GOLD
+    .endif
+    .if jobFlags == 7
         mov edi,T_FLUOR
+    .else
+        brick -104,3408,104,104,3415,238,T_GRATE
+        brick -114,3406,167,114,3408,175,T_GOLD
     .endif
     invoke Tube,0,2083,172,49,2083,159,5,3,10,T_PIPE
     invoke DialPosition,minute,103

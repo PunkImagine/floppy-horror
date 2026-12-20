@@ -113,3 +113,4 @@
 - `Source/dial.inc` – Zur Laufzeit gezeichnetes Zifferblatt.
 - `Source/closing.inc` – Treffer auf dem Zifferblatt, Einwurf und Entscheidung.
 - `Source/cashhud.inc` – Zielhilfe, Minutenanzeige und Anweisungen zur Uhr.
+- `Content/watch.py` – Geteiltes Wachbild mit den beiden Zeitangaben und Passmarken für die vier Streifen.

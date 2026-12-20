@@ -4,6 +4,7 @@
 T_TILL equ T_DIRECTORY+7
 .data
 cashJobs dd 0,878,249,0, 0,2140,299,1, -1620,4355,266,2, 1620,4355,266,3
+         dd 0,3422,249,4
 .code
 
 CoinGate proc uses ebx esi edi,px:sdword,sideID:dword
@@ -211,7 +212,7 @@ MakeTicketHall proc uses ebx esi edi
     invoke Partition,-910,3500,910,3586
     invoke Notice,-607,2138,177,1,T_TILL,4
     invoke Notice,607,2138,177,1,T_TILL,5
-    invoke Notice,0,3499,176,1,T_TILL,0
+    invoke LightBox,0,3422,T_PRINT+8,T_TILL,0
     invoke Notice,0,3588,151,-1,T_TILL,1
     invoke Notice,-1412,2792,151,1,T_TILL,2
     invoke Notice,1412,2792,151,1,T_TILL,3

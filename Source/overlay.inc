@@ -29,9 +29,13 @@ DrawOverlay proc
             call EvacuationPlan
         .elseif inspection
             invoke DimScene,32,0
-            mov eax,inspection
-            dec eax
-            invoke ViewPrint,eax
+            .if inspection == 9 && !(jobFlags & 4)
+                call Misregistered
+            .else
+                mov eax,inspection
+                dec eax
+                invoke ViewPrint,eax
+            .endif
         .else
             call PlayHUD
         .endif

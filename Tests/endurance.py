@@ -183,7 +183,7 @@ def audit(work, flag, path, game):
                     check(state==PLAY and level==prev_level+1 and p==(0,160) and not z[2]
                           and z[5]==(2<<level)-1, "Falsche Schleuse")
                 else:
-                    check(prev_level==len(rooms)-1 and state==WIN and p==START, "Falscher Ausgang")
+                    check(prev_level==len(rooms)-1 and state==WIN and p==START and prior_zone[2]==7, "Falscher Ausgang")
                     rounds.append((state,tuple(valves)))
                 locked = False
             else:

@@ -428,3 +428,25 @@ def curfew():
     r.strike(7.09,71,STEEL,.43,.65,-.08,1.86)
     r.hall(np.array([14.9,18.3,6.2]),[6.1,6.9,1.42],[8.58,10,2.38],.74,.34)
     return r.finish()
+
+def recognition():
+    """The two clicks of the viewer, a whistle drawn inwards and the
+    attendant's breath. The last note passes into the chest register."""
+    r=Room(2.34,9417)
+    r.strike(.012,124,STEEL,.73,.61,-.032,2.1)
+    r.strike(.09,284,BRASS,.52,.52,-.003,.94)
+    t=seconds(.93)
+    f=np.interp(t,[0,.09,.16,.51,.73,.87],[685,1498,1469,1368,734,202])
+    phi=2*pi*np.cumsum(f*(1+.009*np.sin(52*t)+.014*r.air(t,24,380))/RATE)
+    sharp=(np.sin(phi)+.3*np.sin(phi*2.013)+.09*np.sin(phi*4.006))
+    hiss=r.air(t,2400,10740)
+    r.put(.066,(.28*sharp+.35*hiss)*smooth(t,0,.32,.92,.39)*(.79+.21*np.sin(t*143)))
+    t=seconds(1.38)
+    call=r.vocal(1.38,(245,217,186,112,106,82,73),(I,E,A,O,U,N),.31,1.42)
+    echo=r.vocal(1.38,(177,169,114,98,72,61),(I,A,E,A,U),.48,.65)
+    r.put(.521,(.83*call+.43*echo)*smooth(t,.01,.088,1.37,.31))
+    for dt,f in ((.687,85),(.801,109),(1.524,66),(1.646,98)):
+        r.strike(dt,f,(1,1.125,1.53,2.37,3.8,4.6),.42,.42,-.082,.27)
+    r.strike(1.762,1137,GLASS,.25,.81,-.008,.3)
+    r.hall(np.array([4.75,5.84,3.7]),[1.45,3.18,1.51],[1.37,2.81,1.59],.59,.41)
+    return r.finish()

@@ -26,6 +26,8 @@ ResetFloor proc
     mov towLength,0
     mov floatClock,0
     mov minute,15
+    mov dword ptr stripRow,0c060a040h
+    mov stripChoice,0
     mov onClock,0
     mov lastGlimpse,0
     mov heldGaze,0
@@ -110,9 +112,9 @@ EnterFloor proc idx:dword
         mov hideCount,3
     .elseif area == 8
         mov jobTable,offset cashJobs
-        mov numJobs,4
+        mov numJobs,5
         mov legendWords,offset cashLegend
-        mov legendSize,4
+        mov legendSize,5
     .endif
     ret
 EnterFloor endp

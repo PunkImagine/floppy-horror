@@ -153,8 +153,11 @@ def inspect(work,relief=False):
           "Presse ohne Pfiff, ohne Wache oder vom falschen Körper ausgelöst")
     cash=[z for z in zones if z[0]==8]
     gate=3 if relief else 2
-    check(list(dict.fromkeys(z[2] for z in cash))==[0,1,3] and cash[-1][3]==gate
-          and cash[-1][8]==(3|1<<gate) and cash[-1][9]==0,"Fehler am Zifferblatt oder falsche Wahl")
+    check(list(dict.fromkeys(z[2] for z in cash))==[0,1,3,7] and cash[-1][3]==gate
+          and cash[-1][8]==(19|1<<gate) and cash[-1][9]==0,"Fehler am Zifferblatt oder falsche Wahl")
+    viewer=[m for z,m in zip(zones,motion) if z[4]==9]
+    check(len(viewer)>=14 and len({m[4:6] for m in viewer})==1 and {m[2]&15 for m in viewer}>={1,2,8},
+          "Streifen fehlen oder der Spieler bewegt sich am Wachbild")
     check(zones[-2][6]==(1<<len(sheets))-1 and zones[-2][10]==(1<<len(tracks))-1,
           "Unvollständige Quellen im Spiel")
     print(f"{len(sheets)} Abzüge pixelgenau, {len(tracks)} vollständige Klangfolgen mit korrekter Prüfsumme")

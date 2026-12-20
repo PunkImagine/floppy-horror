@@ -221,7 +221,7 @@ UpdateWorld proc
             xor torch,1
             mov menuSound,1
         .endif
-        .if hiddenIn
+        .if hiddenIn || (inspection == 9 && (actions & USE_KEY))
             push actions
             mov actions,0
             mov lookDX,0

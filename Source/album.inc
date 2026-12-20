@@ -127,13 +127,24 @@ MakePrints proc uses ebx esi edi
     ret
 MakePrints endp
 
-ViewPrint proc uses esi edi ebx,idx:dword
-    imul esi,idx,PLATE_SIZE*4
-    add esi,offset sheetPixels
+; Draw an aligned plate or a single shifted strip. The only copy of the
+; source image is the same plate that supplies the in-world light box.
+PlateSection proc uses esi edi ebx,src:dword,xStart:dword,span:dword,shiftY:dword
     mov edi,offset frame+(14*SWIDTH+96)*4
-    mov ebx,PLATE_H
+    mov eax,xStart
+    lea edi,[edi+eax*8]
+    shl eax,2
+    add src,eax
+    xor ebx,ebx
     .repeat
-        mov ecx,PLATE_W/2
+        mov eax,ebx
+        sub eax,shiftY
+        and eax,255
+        imul eax,PLATE_W*4
+        add eax,src
+        mov esi,eax
+        mov ecx,span
+        shr ecx,1
         .repeat
             movq xmm0,qword ptr [esi]
             punpckldq xmm0,xmm0
@@ -143,8 +154,17 @@ ViewPrint proc uses esi edi ebx,idx:dword
             add edi,16
             dec ecx
         .until zero?
-        add edi,(SWIDTH-PLATE_W)*8
-        dec ebx
-    .until zero?
+        mov eax,SWIDTH
+        sub eax,span
+        lea edi,[edi+eax*8]
+        inc ebx
+    .until ebx >= PLATE_H
+    ret
+PlateSection endp
+
+ViewPrint proc idx:dword
+    imul eax,idx,PLATE_SIZE*4
+    add eax,offset sheetPixels
+    invoke PlateSection,eax,0,PLATE_W,0
     ret
 ViewPrint endp

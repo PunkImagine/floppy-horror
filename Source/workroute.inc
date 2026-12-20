@@ -113,6 +113,10 @@ clockName db "clock.bmp",0
 divideName db "divide.bmp",0
 queueName db "queue.bmp",0
 lastScareName db "final-grip.bmp",0
+viewerName db "viewer.bmp",0
+cutName db "cut.bmp",0
+watchName db "watch.bmp",0
+developedName db "developed.bmp",0
 checkpointName db "checkpoint.bmp",0
 coinName db "coin.bmp",0
 align 4
@@ -438,7 +442,39 @@ sideWalk label dword
     stepInput 181,1
     stepInput 221,1,669
     stepInput 178,1,-669,0,queueName
-    stepInput 251,1,-668,0,checkpointName
+    stepInput 182,1,630
+    stepInput 1,0,-630,0,viewerName
+    stepInput 1,16,0,0,cutName
+    stepInput 1,17
+    stepInput 1,16
+    stepInput 1,17
+    stepInput 1,16
+    stepInput 1,24
+    stepInput 1,16
+    stepInput 1,18
+    stepInput 1,16
+    stepInput 1,18
+    stepInput 1,16
+    stepInput 1,18
+    stepInput 1,16
+    stepInput 1,24
+    stepInput 1,16
+    stepInput 1,17
+    stepInput 1,16
+    stepInput 1,17
+    stepInput 1,16
+    stepInput 1,17
+    stepInput 1,16
+    stepInput 1,24
+    stepInput 1,16
+    stepInput 1,18
+    stepInput 1,16
+    stepInput 1,18
+    stepInput 1,16
+    stepInput 1,16,0,0,watchName
+    stepInput 1,0,0,0,developedName
+    stepInput 433,1,-684
+    stepInput 1,0,16,0,checkpointName
     stepInput 279,1,651
     stepInput 1,0,17,0,coinName
     stepInput 1,0

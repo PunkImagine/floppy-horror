@@ -163,7 +163,7 @@ T_CLOCK equ 35
 T_STEPS equ 36
 T_VALVE equ 37
 T_PRINT equ 38
-PRINT_COUNT equ 8
+PRINT_COUNT equ 9
 LEVELS equ 9
 T_DIRECTORY equ T_PRINT+PRINT_COUNT
 T_SKIN equ T_DIRECTORY+LEVELS-1
@@ -212,6 +212,8 @@ areaTime dd ?
 jobFlags dd ?
 station sdword ?
 inspection dd ?
+stripRow db 4 dup(?)
+stripChoice dd ?
 workHint dd ?
 minute dd ?
 onClock dd ?
