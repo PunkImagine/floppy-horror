@@ -1,8 +1,8 @@
 # Floppy Horror · Auftrag 1B · Ausbau
 
-**Auftrag 1B · E3 im Bau.** 1.442.304 Bytes, 1.420.800 ohne Prüfer. Die Gegenproben mit halbem Speicher zeigen Nacharbeit am Mosaik und Wasserlicht. E2-Vordergrundtest nach neuer Steuerung offen.
+**Auftrag 1B · E3 im Bau.** 1.442.304 Bytes, 1.420.800 ohne Prüfer. Die Gegenproben mit halbem Speicher zeigen Nacharbeit am Mosaik und Wasserlicht. E1 und E2 vollständig mit Windows-Eingaben gespielt.
 
-1. Bei `frei` den bytegleichen Neubau von E2 prüfen. Anwesenheitsausgabe unmittelbar an `python -B Tests/live.py full E2 Build/20261218-185420-734006` übergeben. Die 26 Vorproben gelangen.
+1. Glas, Mosaik, Lichtübergänge und ortsgebundene Geräusche im Vergleich abnehmen.
 2. Die Beiträge zum Bild und den Platzbedarf bei halber Größe belegen, alle neuen Verstecke und Räume nachweisen.
 3. Am fertigen Stand vollständige Bildzeitreihe im aktiven Vollbild, alle Inhalte nachweisen, E4 und Schlussbilanz.
 
@@ -32,7 +32,7 @@ Auftrag 1 ist abgeschlossen (Commit `b802985`, Marke `v1-95kb`). Seine Tabellen 
 | Erreichbarkeit | `-test` 185302-370328, 42.577 verbundene Wegpunkte im Fundbüro. Beide Radien im Außenmauertest. Alle Ziele erreichbar. `-ghost`, `-journey`, `-kiting`, `-ambush` und `-ui` bestanden. | ERFÜLLT |
 | Einzeldatei und Diskette | `baca422` aus 78 Eingabedateien in 185420-734006 neu gebaut. EXE und IMG bytegleich. Als FAT12 mit 7-Zip nach 185424-082712 extrahiert, EXE bytegleich und spielbar. | ERFÜLLT |
 | Vollbild | `-pace` im Neubau `baca422` unter 20261220-073712-524267. 2.560 × 1.440, 495 Bilder in 6,619 s, 74,8 Bilder/s. Median 13,729 ms, P95 15,392 ms, Maximum 16,566 ms. | ERFÜLLT |
-| Bedienung | 26 Vorproben mit simulierten Verzögerungen, teils beide falschen Fächer vor dem richtigen. Echte Eingabe steht aus. | NICHT GEPRÜFT |
+| Bedienung | 26 Vorproben. `20261220-213834-271791` mit der EXE aus `baca422` ohne Schalter. Rotlicht, beide falschen Fächer, Klick auf 17, nach 15.205 Takten am Ausgang. Über das Schlussmenü zurück, Niederlage, R und Esc. 34.203 Bilder. Mindestens 119 Bilder in jeder Sekunde über 282 s Vollbild, Median 8,287 ms, P95 9,744 ms, Maximum 11,578 ms. Kein Kontakt, kein verlorener Audiopuffer. | ERFÜLLT |
 
 ## E3 · Die letzte Marke
 
