@@ -22,6 +22,23 @@ TrialLoop proc uses ebx
         invoke ReadFile,trialIn,offset command,16,offset trialSize,0
         .break .if !eax || trialSize != 16
         mov ebx,command
+        .if ebx == -2
+            ; Exercise the window clock at the rollover with a real QPC call.
+            ; This is a separate time base from the 60 Hz simulation.
+            mov lastTime,999980000
+            mov eax,999988333
+            consumeElapsed
+            mov command,edx
+            mov eax,lastTime
+            mov command[4],eax
+            mov eax,1000005000
+            consumeElapsed
+            mov command[8],edx
+            mov eax,lastTime
+            mov command[12],eax
+            invoke OutputBytes,trialOut,offset command,16
+            .continue
+        .endif
         .if ebx == -1
             ; Read-only export of the exact static faces before lighting.
             xor ebx,ebx

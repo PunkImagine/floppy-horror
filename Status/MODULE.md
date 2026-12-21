@@ -55,7 +55,7 @@
 - `Tests/rehearse.py` – prüft die Wegwahl mit verzögerten Tastenwechseln im Testbau, kein Nachweis echter Eingabe.
 - `Tests/lab.py` – Eingabefolgen mit der echten Simulation erproben.
 - `Tests/lab.bat` – Testprogramm ohne Fenster, Zeichnen und Ton bauen.
-- `Tests/lab.inc` – Eingabeintervalle einlesen und Spielzustände protokollieren, nur im Testprogramm.
+- `Tests/lab.inc` – Eingaben, Spielzustände, Geometrie und Zeitbasiswechsel im Testprogramm.
 - `Tests/captures.py` – Vergleich mit der Originalfassung, verlustfreie Übernahme der Ansichten.
 - `attendant.inc` – animierter Körper des Bademeisters.
 - `play.inc` – Zustände, Ziel und Bedienung.
@@ -89,7 +89,7 @@
 - `shutter.inc` – direkter und am Spiegel reflektierter Sichtweg, Belichtungsfolge und Reaktion.
 - `wardhud.inc` – Lageplan und Hinweise zur Belichtung.
 - `Content/exposure.py` – gezeichnete Durchleuchtung mit Markierung der drei Blitze.
-- `Tests/attempts.py` – Versuche mit geänderten Tasten und Blickrichtungen in der Spiellogik.
+- `Tests/attempts.py` – Gegenproben zu Spielwegen, beiden Schaltfolgen, Lampenwirkung und Zeitbasis.
 - `dynamo.inc` – Kessel, Verkabelung, Fassungen und Patrouille im Maschinenhaus.
 - `electric.inc` – Sicherungen, Stromkreise, Gitter mit zwei Wegnetzen und rotierende Antriebe.
 - `powerhud.inc` – Beschriftung der Lastverteilung und Hinweise zu den beiden Sicherungen.

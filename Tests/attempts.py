@@ -1,10 +1,27 @@
 """Paired attempts against the assembly game. Only keys, mouse deltas and time."""
 from datetime import datetime
 import hashlib
+import struct
 from math import pi, sin, cos, atan2, hypot
-from lab import Walk, ROOT, E, F, ENTER, R, Q, controls
+from lab import Walk, ROOT, E, F, ENTER, R, Q, SHIFT, SPACE, CTRL, controls
 from measure import check, must_fail
 from mesh import inventory
+
+
+def window_clock(note):
+    def elapsed(row):
+        check(row==(8333,999988333,16667,0),"Bilddauer beim Wechsel der Zeitbasis beschädigt")
+
+    elapsed((8333,999988333,16667,0))
+    must_fail(elapsed,(8333,999988333,1556,0))
+    must_fail(elapsed,(8333,999988333,16667,1000005000))
+    with Walk(False) as w:
+        w.p.stdin.write(struct.pack("<4i",-2,0,0,0))
+        w.p.stdin.flush()
+        result=struct.unpack("<4I",w.p.stdout.read(16))
+        note("window clock",result)
+        elapsed(result)
+    print("Zeitbasis nach 1.000 Sekunden gewechselt, 8.333 und 16.667 µs korrekt")
 
 
 def until(w,name):
@@ -89,6 +106,65 @@ def machine(note):
         check(w.s.jobs==3,"Zwei Sicherungen getragen")
         note("one hand",w.s)
     print("Gitter, Tragegrenze, Rückgabe und Fluchtversuch geprüft")
+
+
+def reverse_power(note):
+    # Feed the pump first. Change only the first leg out of the locker.
+    def use(w,job,bits):
+        w.step(1,0,w.face(0))
+        check(w.s.station==job and w.s.state==1,"Falscher Schaltkasten")
+        s=w.step(1,E)
+        note("power",job,s)
+        check(s.jobs==bits and not (s.bumps or s.mistakes or s.faults),"Schaltfolge gescheitert")
+
+    def whistle(w):
+        check(w.step(1,SPACE).stun==224,"Pfiff im Maschinenhaus verfehlt")
+
+    for quiet in (False,True):
+        with Walk(False) as w:
+            until(w,"circuitName")
+            w.step(1,F)
+            w.follow([(-1240,625),(-1250,2980),(-1470,3030),(-1485,3650),(-1640,4150)])
+            use(w,3,9)
+            w.follow([(-1400,3780),(-855,3780)],1|SHIFT)
+            whistle(w)
+            w.follow([(1220,3780),(1510,4150)])
+            use(w,4,17)
+            w.follow([(2010,3800),(2090,3440),(2080,615),(1550,615),(0,615),(-1400,615),(-1600,1720)])
+            use(w,1,19)
+            w.follow([(-1580,70),(-960,70)])
+            whistle(w)
+            w.follow([(1527,70),(1530,1275)])
+            use(w,2,21)
+            w.follow([(1230,1275),(1230,2230)])
+            whistle(w)
+            w.line(474,2445,1|SHIFT)
+            w.step(1,Q)
+            check(w.s.hide==2 and not w.s.witnessed,"Kein sicherer Spind")
+            w.step(410)
+            s=w.step(1,Q)
+            note("locker exit",quiet,s)
+            if not quiet:
+                reference=s
+            check(reference==s and not s.hide,"Anderer Ausgangspunkt")
+            w.line(473,2250,1|CTRL if quiet else 1)
+            w.line(-476,2250)
+            note("crossing",quiet,w.s)
+            if quiet:
+                check(w.s.x< -470 and w.s.state==1,"Gitter bleibt geschlossen")
+                w.follow([(-723,2550),(-810,3020),(-807,3300),(-477,3274)])
+                use(w,5,0)
+                check(w.s.area==5,"Kein Übergang zum Schwallbecken")
+            else:
+                caught=w.step(110)
+                check(caught.state==3 and not caught.bumps,"Lauter Ausstieg blieb ohne Folgen")
+                s=w.step(1,ENTER)
+                check((s.state,s.area,s.mask,s.time,s.jobs,s.hunt)==(1,4,7,caught.time,0,0),
+                      "Fortschritt nach Niederlage falsch")
+                w.follow([(-1228,616),(-1228,2254),(0,2254)])
+                note("grille after retry",w.s)
+                check(-110<w.s.x<=-104 and w.s.bumps and not w.s.faults,"Gitter nach Neustart offen")
+    print("Pumpe vor Motor, leiser und lauter Ausstieg sowie Gitter nach Neustart geprüft")
 
 
 def cover_trial(w,area,delay,key):
@@ -305,8 +381,10 @@ def main():
         def note(*args):
             print(*args,file=log,flush=True)
         note(hashlib.sha256((ROOT/"Build/lab.exe").read_bytes()).hexdigest())
+        window_clock(note)
         ward(note)
         machine(note)
+        reverse_power(note)
         lockers(note)
         water(note)
         rope(note)

@@ -15,6 +15,20 @@ StepGame proc
     ret
 StepGame endp
 
+; EAX is elapsed microseconds since the current counter origin. Return
+; the delta in EDX and rebase before the signed conversion could overflow.
+consumeElapsed macro
+    mov edx,eax
+    sub edx,lastTime
+    mov lastTime,eax
+    .if eax >= 1000000000
+        push edx
+        invoke QueryPerformanceCounter,addr simStart
+        pop edx
+        mov lastTime,0
+    .endif
+endm
+
 RunWindow proc
     call OpenDisplay
     call OpenSound
@@ -28,13 +42,7 @@ endif
         call PumpMessages
         .break .if !running
         invoke ElapsedUS,addr simStart
-        mov edx,eax
-        sub edx,lastTime
-        mov lastTime,eax
-        .if eax >= 1000000000
-            invoke QueryPerformanceCounter,addr simStart
-            mov lastTime,0
-        .endif
+        consumeElapsed
         .if !active || !clientW || !clientH
             invoke Sleep,25
             mov fixedDebt,0

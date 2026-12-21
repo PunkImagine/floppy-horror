@@ -50,7 +50,7 @@ Die zweite Linkkarte enthält 25.598 Bytes für den Abzug (`negative.bmp`) und 6
 | Spiel ohne Prüfungen, `GAME_ONLY` | 1.422.336 | 97,58 % | 69 |
 | Auslieferung mit Prüfungen | **1.444.864** | **99,12 %** | **25** |
 
-Die 1.384.781 Bytes Mindestgröße sind bereits mit den 1.410.995 Bytes zwischen den Marken des reinen Spiels erreicht. Dazu kommen 11.341 Bytes für die Windows-Datei. Die Prüffunktionen mit allen Folgekosten belegen 22.528 Bytes. Auf dem Datenträger bleiben 12.800 Bytes frei. Beide EXE-Dateien werden aus derselben Quelle gelinkt. Die zweite Linkkarte verhindert, dass Messanweisungen im Spiel als Inhalt mitgezählt werden.
+Die 1.384.781 Bytes Mindestgröße sind bereits mit den 1.410.997 Bytes zwischen den Marken des reinen Spiels erreicht. Dazu kommen 11.339 Bytes für die Windows-Datei. Die Prüffunktionen mit allen Folgekosten belegen 22.528 Bytes. Auf dem Datenträger bleiben 12.800 Bytes frei. Beide EXE-Dateien werden aus derselben Quelle gelinkt. Die zweite Linkkarte verhindert, dass Messanweisungen im Spiel als Inhalt mitgezählt werden.
 
 ### Linkerkarten
 
@@ -78,16 +78,16 @@ Die 1.384.781 Bytes Mindestgröße sind bereits mit den 1.410.995 Bytes zwischen
 | Journey | 11.396 | 248 | 11.644 | 180 |
 | Play | 1.682 | 0 | 1.682 | 87 |
 | Overlay | 9.441 | 5.903 | 15.344 | 0 |
-| Host | 2.502 | 43 | 2.545 | 600 |
+| Host | 2.504 | 43 | 2.547 | 600 |
 | Diagnostics | 0 | 0 | 0 | 19.501 |
 | Entry | 82 | 0 | 82 | 21 |
-| **Markierte Bereiche** | **102.257** | **1.308.738** | **1.410.995** | **20.603** |
-| Rest der PE-Datei | | | 11.341 | 1.925 |
+| **Markierte Bereiche** | **102.259** | **1.308.738** | **1.410.997** | **20.603** |
+| Rest der PE-Datei | | | 11.339 | 1.925 |
 | **Gesamtsumme** | | | **1.422.336** | **22.528** |
 
 **Bildberechnung auf der CPU.** Der reine Kern umfasst 208.548 Bytes. `Target` legt Bildformat und Projektion fest, `Image` projiziert, rastert und schattiert einschließlich Spiegelung, Tiefentest und Bildfiltern. `Light` berechnet die Raumbeleuchtung beim Start. `Fields` sind 202.515 Bytes ausschließlich für das vorab berechnete Wasserlicht. Die 96 Zwischenstände, Nebel-, Tiefen- und Lichttabellen, die Raumlichtkarten und die Bildpuffer liegen nur im Arbeitsspeicher. `Artwork` ergänzt 7.085 Bytes für das Zeichnen von Schrift, Schildern und Materialien, einschließlich Schildertexten und der Leser für die Bildformate. Mit dieser Gruppe sind es 215.633 Bytes. Die 1.617 Bytes `Geometry` dienen zugleich Schatten, Körpern und der Kollision. Die in `AUSBAU.md` zusammengefassten 14.735 Bytes ergeben sich mit `Geometry` und ohne die dort separat aufgeführten Lichtfelder. Abzüge und Oberflächen sind die eigentlichen Bildinhalte. Welt, Akteure und Anzeigen sind getrennt gezählt.
 
-**Betriebssystem und Prüfungen.** Der Rest im reinen Spiel setzt sich aus 1.024 Bytes Kopf, 2.048 Bytes `.rdata` mit Importen, 7.168 Bytes `.reloc`, 655 Bytes außerhalb der Codemarken in `.text` und 446 Bytes hinter der letzten Datenmarke zusammen. Für die Auslieferung sind es in derselben Reihenfolge 1.024, 2.560, 8.704, 580 und 398 Bytes. Der Linker erzeugt die Sprungziele, Adresskorrekturen und die Ausrichtung. Ohne diese Einträge könnte Windows die Datei nicht so laden und verschieben. `Diagnostics` enthält 4.613 Bytes Code und 14.888 Bytes Daten, darunter die wiederverwendeten Eingabefolgen, Bildnamen und die Ausgabeprotokolle. Dazu kommen 1.102 Bytes verteilte Schalter, Aufrufe und Zähler und die PE-Differenz. Der Versuch ohne diese Teile liefert den vollständigen Spielumfang, aber keine Prüfaufnahmen.
+**Betriebssystem und Prüfungen.** Der Rest im reinen Spiel setzt sich aus 1.024 Bytes Kopf, 2.048 Bytes `.rdata` mit Importen, 7.168 Bytes `.reloc`, 653 Bytes außerhalb der Codemarken in `.text` und 446 Bytes hinter der letzten Datenmarke zusammen. Für die Auslieferung sind es in derselben Reihenfolge 1.024, 2.560, 8.704, 578 und 398 Bytes. Der Linker erzeugt die Sprungziele, Adresskorrekturen und die Ausrichtung. Ohne diese Einträge könnte Windows die Datei nicht so laden und verschieben. `Diagnostics` enthält 4.613 Bytes Code und 14.888 Bytes Daten, darunter die wiederverwendeten Eingabefolgen, Bildnamen und die Ausgabeprotokolle. Dazu kommen 1.102 Bytes verteilte Schalter, Aufrufe und Zähler und die PE-Differenz. Der Versuch ohne diese Teile liefert den vollständigen Spielumfang, aber keine Prüfaufnahmen.
 
 ### Was größere Codebereiche leisten
 
@@ -158,4 +158,4 @@ Jedes WAV spielt zuerst 2,2 Sekunden aus der normalen Stereomischung, nach 0,25 
 | [Zählwerk an der Kasse](Belege/curfew.wav) | 91.684 | 45.842 | 7,64 | 29,45 / 20,93 | Der metallische Nachschlag und das Kreisen der losen Marke klingen stumpfer. |
 | [Erkennen der Wache](Belege/recognition.wav) | 28.084 | 14.042 | 2,34 | 28,15 / 20,64 | Dem hohen Pfiff fehlt der feine raue Rand über dem gläsernen Nachklang. |
 
-Referenz 20261221-085008-561737, Gegenproben 085056-410077 mit 085129-484645, 085203-594254, 085237-258322 und 085311-289998. Die Ausschnitte stammen aus 085406-394816. Die Vergleiche zeigen die Verluste in den geprüften Verfahren. Sie beweisen keine mathematische Untergrenze für alle denkbaren Formate.
+Referenz 20261221-133944-754466, Gegenproben 134044-189205 mit 134117-407962, 134150-640545, 134224-911191 und 134259-407594. Die 38 Ausschnitte aus 134411-433127 stimmen bytegenau mit den abgehörten und angesehenen Belegen überein. Die Vergleiche zeigen die Verluste in den geprüften Verfahren. Sie beweisen keine mathematische Untergrenze für alle denkbaren Formate.
