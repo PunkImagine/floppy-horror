@@ -615,14 +615,21 @@ class Game:
         self.send()
         self.mark("Bewegungsbad")
 
-    def retry_ward(self):
-        # Let the patient reach the reader. Enter retries just this wing.
+    def retry_ward(self,restart=False):
+        # Let the patient reach the reader. R clears the campaign, Enter retries this wing.
         self.walk(0,674)
         self.aim(0)
         self.tap("e")
         check(self.s.jobs==1 and self.s.hunt,"Patientin fehlt")
         self.wait(lambda s:s.state==3,"Zugriff am Patientenblatt",15)
         self.mark("Niederlage im Bewegungsbad")
+        if restart:
+            self.tap("r")
+            s=self.s
+            check(s.state==1 and not (s.area or s.mask or s.hunt or s.jobs or s.mistakes)
+                  and s.lamp and s.time<20,"R hat den bisherigen Fortschritt übernommen")
+            self.mark("Von der Patientin mit R zurück zur Kasse")
+            return
         elapsed=self.s.time
         self.tap("enter")
         s=self.s
@@ -630,6 +637,14 @@ class Game:
               and not (s.hunt or s.jobs) and elapsed<=s.time<elapsed+20,
               "Neustart am Abschnitt hat den Fortschritt verändert")
         self.mark("Abschnitt mit Enter neu begonnen")
+
+    def revisit_ward(self):
+        # Both resets in the same process also cross the 1,000 s counter rebase.
+        self.retry_ward(restart=True)
+        self.baths()
+        self.archive(False)
+        self.relay()
+        self.retry_ward()
 
     def ward(self):
         self.tap("tab")
@@ -914,7 +929,7 @@ class Game:
                 self.relay()
             if self.last_area>=3:
                 if mode=="alternate":
-                    self.retry_ward()
+                    self.revisit_ward()
                 self.ward()
             if self.last_area>=4:
                 self.machine()

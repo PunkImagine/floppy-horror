@@ -1,8 +1,8 @@
 # Floppy Horror · Auftrag 1B · Die letzte Marke
 
-**E3 läuft.** Nach der Korrektur des Zeitbasiswechsels stehen die Wiederholung der automatischen Reihe und der unabhängige Neubau an. Für die Abnahme fehlen die Bedienung und die Zeitmessung des aktuellen Spiels im sichtbaren Vollbild. Die Arbeitsplatzprüfung meldet `fragen`.
+**E3 läuft.** Der Neubau von `276ec46` ist bytegleich. Die automatische Reihe `build.bat --all` läuft seit 134536-206091. Für die Abnahme fehlen die Bedienung und die Zeitmessung des aktuellen Spiels im sichtbaren Vollbild. Die Arbeitsplatzprüfung meldet `fragen`.
 
-1. Automatische Reihe und Neubau nach Zeitkorrektur wiederholen. Die vorigen Zeitstempel in E4 gelten für `4b6221f`.
+1. Automatische Reihe nach Zeitkorrektur auswerten. Bisherige Zeitstempel der Dauerprüfung gelten für `4b6221f`.
 2. Beim nächsten freien Arbeitsplatz `Tests/live.py full` ohne Spielschalter ausführen und die Bildzeiten mit `Tests/presentation.py` auswerten.
 3. Abschnittsneustart, anderen Ausgang und Menüausstieg mit echten Eingaben prüfen. Offene Befunde klären. Danach E3 und E4 abschließen. Kein weiterer Auftrag.
 
@@ -43,5 +43,5 @@
 | Jeder Bereich und Inhalt | `-interiors` 085511-377025 mit 23 Ein- und Ausstiegen an allen 20 Verstecken ohne Wandkontakt. `-test` prüft beide Radien, neun verbundene Wegenetze und 96 Zwischenstände des Wasserlichts. 090814-571979 prüft 28.955 Raumflächen, 64 Schilder und Gegenproben zu den Aufgaben. | ERFÜLLT |
 | Wiederholbarkeit | 085655-374930 und 085727-794518. Alle 52.416 Bilder des zweiten Laufs gezeichnet. 146 Vergleichsbilder, Ton und acht Spielprotokolle bytegleich. Die 184,4 Bilder/s auf der Speicherfläche zählen allein als Rechenmessung. | ERFÜLLT |
 | E1 erneut | 085438-954718 prüft Menüs. 085549-153275 nach 3.489 Lauftakten gefasst. 085546-657250 nach beobachtetem Einstieg gefasst. 085552-325505 und 085623-853931 zeigen bei gleicher Bewegung veränderte Schrecke. Neue Bildpaare gegen 085457-300593 bytegleich mit den hinterlegten PNG. Spindversuche auch in Rufanlage, Maschinenhaus und Archiv jeweils mit und ohne Lampe. | ERFÜLLT |
-| Vollständiger Durchgang mit Windows-Eingaben | Am Auslieferungsstand noch offen. | NICHT GEPRÜFT |
-| Diskette, Quellen und Anleitung | 090710-693702 aus 120 Git-Dateien von `4b6221f` ohne Cache neu gebaut. EXE und IMG bytegleich. 090657-016137 mit 7-Zip als FAT12 erkannt, genau eine Datei extrahiert und gestartet, Bilder angesehen und Ton gehört. Beide v1-Dateien stimmen mit der Marke überein. [Anleitung](../README.md) und Größenbilanz aktualisiert. | ERFÜLLT |
+| Vollständiger Durchgang mit Windows-Eingaben | Auslieferung offen. 26 Vorproben des zweiten Wegs inklusive R und Enter aus dem Bewegungsbad erfolgreich. Auswerter mit den 191 Eingabepaketen der realen E2-Partie geprüft (134837-971273). | NICHT GEPRÜFT |
+| Diskette, Quellen und Anleitung | 134500-924241 aus 120 Git-Dateien von `276ec46` ohne Cache neu gebaut. EXE und IMG bytegleich. 134503-917977 mit 7-Zip als FAT12 erkannt, genau eine Datei extrahiert und gestartet, Bilder angesehen und Ton gehört. Beide v1-Dateien stimmen mit der Marke überein. [Anleitung](../README.md) und Größenbilanz aktualisiert. | ERFÜLLT |

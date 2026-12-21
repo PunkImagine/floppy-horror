@@ -45,6 +45,39 @@ def timeline(frames,hz):
     return rows,least,stats
 
 
+def controls(lines,frames,alternate):
+    # Input events and presentation serials come from independent logs.
+    calls=[(*map(int,line.split()[:4]),line.split()[4]) for line in lines]
+    check(calls and all(0<=c[1]<=len(frames) for c in calls)
+          and all(a[0]<b[0] and a[1]<=b[1] for a,b in zip(calls,calls[1:])),
+          "Ungültige Eingabereihenfolge")
+    keys={k for *_,pressed in calls for k in pressed.split("+")}
+    required=set("w a s d up left down right enter f11 tab click e f q shift ctrl space r".split())
+    check(required<=keys and any(c[2] for c in calls) and any(c[3] for c in calls),
+          "Unvollständige Tastatur- oder Mauseingabe")
+    check(calls[-1][1]==len(frames) and calls[-1][-1]==("enter" if alternate else "esc"),
+          "Beenden fehlt")
+    check(any(f.sprint for f in frames) and any(f.quiet for f in frames)
+          and any(f.stun for f in frames) and any(f.keys & 2048 for f in frames),
+          "Sprint, Schleichen, Pfiff oder Lampenwechsel fehlen im Spiel")
+    check({f.full for f in frames if not f.state}=={0,1},"Fensterwechsel fehlt")
+    check({f.choice for f in frames if not f.state}=={0,1,2},"Titelmenü unvollständig")
+    return len(calls)
+
+
+def rebase(frames,hz):
+    # The window clock begins just before the first presentation. Compare
+    # adjacent seconds on both sides of the reset with the global 60 Hz tick.
+    begin=frames[0].stamp
+    check(frames[-1].stamp-begin>=1002*hz,"Wechsel der Zeitbasis nicht erreicht")
+    left=next(f for f in frames if f.stamp>=begin+998*hz)
+    right=next(f for f in frames if f.stamp>=begin+1002*hz)
+    ticks=right.tick-left.tick
+    seconds=(right.stamp-left.stamp)/hz
+    check(abs(ticks-60*seconds)<2,"Zeitsprung am Wechsel der Zeitbasis")
+    return ticks,seconds
+
+
 def campaign(frames,last,alternate):
     route=[f for f in frames if f.state==1]
     check(list(dict.fromkeys(f.area for f in route))==list(range(last+1)),
@@ -61,8 +94,15 @@ def campaign(frames,last,alternate):
     check(wins and wins[0].mask==7 and wins[0].art==wins[0].sound==(511 if last==8 else 1),
           "Inhalt oder Schlussmenü fehlt")
     check({f.choice for f in wins}=={0,1},"Schlussmenü nicht bedient")
+    if last==8:
+        before=next(a for a,b in zip(frames,frames[1:]) if b.state==4)
+        check(before.area==8 and before.jobs==7 and (before.x<0)==alternate,
+              "Falsches Drehkreuz oder unvollständiges Wachbild")
     if alternate:
-        check(any(a.state==3 and b.state==1 and a.area==b.area==3 and a.time<=b.time
+        check(any(a.state==3 and a.area==3 and b.state==1 and b.keys & 128 and b.lamp
+                  and b.time<3 and not (b.area or b.mask or b.art or b.sound or b.mistakes)
+                  for a,b in zip(frames,frames[1:])),"Kein vollständiger Neustart aus dem Bewegungsbad")
+        check(any(a.state==3 and b.state==1 and a.area==b.area==3 and a.time<=b.time and b.keys & 64
                   and b.mask==7 and not b.jobs for a,b in zip(frames,frames[1:])),
               "Neustart am Abschnitt fehlt")
     else:
@@ -78,6 +118,10 @@ def self_test():
     sample=Frame(*ROW.unpack(bytes(ROW.size)))
     def series(delta):
         return [sample._replace(stamp=i*delta,full=1,active=1,serial=i+1) for i in range(201)]
+    boundary=[sample._replace(stamp=i*1000,tick=i*60) for i in (0,998,1002)]
+    check(rebase(boundary,1000)==(240,4),"Zeitprobe am Wechsel fehlgeschlagen")
+    must_fail(lambda data:rebase(data,1000),boundary[:-1])
+    must_fail(lambda data:rebase(data,1000),boundary[:-1]+[boundary[-1]._replace(tick=60115)])
     good=series(10)
     rows,least,stats=timeline(good,1000)
     check(rows==[(1,2,101,"0","0",100,10,10,10),(2,102,201,"0","0",100,10,10,10)]
@@ -106,6 +150,14 @@ def export(tag,mode):
           "Abgebrochener Lauf")
     check(frames[0].state==0 and any(f.help for f in frames),"Titel oder Steuerung fehlt")
     hz=int(re.search(r"Hz des Zählers (\d+)",text)[1])
+    lines=(work/"inputs.txt").read_text(encoding="ascii").splitlines()
+    count=controls(lines,frames,mode=="alternate")
+    must_fail(lambda data:controls(data,frames,mode=="alternate"),
+              [line for line in lines if "click" not in line])
+    print("Eingabepakete",count)
+    if mode=="alternate":
+        ticks,seconds=rebase(frames,hz)
+        print("Zeitbasis bei 1.000 s",ticks,"Takte in",round(seconds,5),"Sekunden")
     first=next(i for i,f in enumerate(frames) if f.state==1)
     start,stop=map(int,re.search(r"Vollbild (\d+) (\d+) \d+ Sekunden",text).groups())
     check((start,stop)==(first+1,len(frames)),"Abweichende Messgrenzen")

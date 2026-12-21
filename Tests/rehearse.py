@@ -5,7 +5,7 @@ Only Tests/live.py can provide evidence of actual foreground input.
 """
 from random import Random
 
-from lab import Walk, ENTER, E, SHIFT, TAB, CTRL, F, Q, SPACE, build
+from lab import Walk, ENTER, E, R, SHIFT, TAB, CTRL, F, Q, SPACE, build
 from live import Game
 from measure import check
 
@@ -27,7 +27,7 @@ class Rehearsal(Game):
         if self.rand.random()<self.delay:
             self.advance()
         self.held=sum({"w":1,"a":4,"s":2,"d":8,"ctrl":CTRL,"shift":SHIFT,"q":Q,
-                       "f":F,"e":E,"click":E,"space":SPACE,"tab":TAB,"enter":ENTER}[k] for k in keys)
+                       "f":F,"e":E,"click":E,"space":SPACE,"tab":TAB,"enter":ENTER,"r":R}[k] for k in keys)
         self.dx+=dx
         self.dy+=dy
 
@@ -55,7 +55,7 @@ def test(seed,delay,init,alternate=False):
         r.archive(not alternate and seed%2==0)
         r.relay()
         if alternate:
-            r.retry_ward()
+            r.revisit_ward()
         r.ward()
         r.machine()
         r.tanks()

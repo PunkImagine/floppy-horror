@@ -51,7 +51,7 @@
 - `visions.inc` – wechselnde Erscheinungen aus dreidimensionalen Körpern und Verteilung beim Gehen.
 - `telemetry.inc` – schreibt nach der echten Bildausgabe einen Ringpuffer mit Zeitstempeln und Spielzuständen.
 - `Tests/live.py` – schickt Windows-Eingaben an das eigene aktive Spiel und liest den Bildverlauf. Beide Ausgänge, Abschnittsneustart und Menüausstieg.
-- `Tests/presentation.py` – wertet die Rohreihe eines sichtbaren Durchgangs erneut aus und gibt Bilder und Bildzeiten pro Sekunde als CSV aus.
+- `Tests/presentation.py` – prüft Eingaben, beide Neustarts, die Zeitbasis und die Bildzeiten des sichtbaren Spiels, mit CSV pro Sekunde.
 - `Tests/rehearse.py` – prüft die Wegwahl mit verzögerten Tastenwechseln im Testbau, kein Nachweis echter Eingabe.
 - `Tests/lab.py` – Eingabefolgen mit der echten Simulation erproben.
 - `Tests/lab.bat` – Testprogramm ohne Fenster, Zeichnen und Ton bauen.
