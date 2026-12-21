@@ -38,7 +38,8 @@
 - `Tests/floor.py` – Erreichbarkeit auf dem Zentimeterraster, Abgleich mit dem tatsächlichen Wegenetz.
 - `Tests/floppy.py` – reproduzierbares FAT12-Abbild und Gegenproben vom Teilsektor bis zur vollen Diskette.
 - `Tests/read_disk.py` – liest Verzeichnis, Langnamen und Clusterkette unabhängig vom Schreiber.
-- `Tests/measure.py` – PE-Prüfer, Bereichsgrößen und Gegenproben.
+- `Tests/measure.py` – PE-Prüfer, getrennte Code- und Datenbereiche der beiden Linkerkarten und Gegenproben.
+- `Tests/report.py` – vergleicht beide Disketten, Linkerkarten, Ausbauplan, Größentabellen und die Bild- und Tonbelege.
 - `mixer.inc` – Klangsteuerung.
 - `voices.inc` – Oszillatoren, Hüllkurven und Rauschfilter.
 - `reverb.inc` – Hall mit vier gekoppelten Verzögerungen.

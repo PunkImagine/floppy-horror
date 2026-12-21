@@ -2,7 +2,7 @@
 
 **E3 läuft.** Der Neubau von `276ec46` ist bytegleich. Die automatische Reihe `build.bat --all` läuft seit 134536-206091. Für die Abnahme fehlen die Bedienung und die Zeitmessung des aktuellen Spiels im sichtbaren Vollbild. Die Arbeitsplatzprüfung meldet `fragen`.
 
-1. Automatische Reihe nach Zeitkorrektur auswerten. Bisherige Zeitstempel der Dauerprüfung gelten für `4b6221f`.
+1. Dauerlauf und Bildwiederholung nach Zeitkorrektur auswerten. Die ersten 17 Wege sind mit 873 verglichenen Dateien identisch zu `4b6221f`.
 2. Beim nächsten freien Arbeitsplatz `Tests/live.py full` ohne Spielschalter ausführen und die Bildzeiten mit `Tests/presentation.py` auswerten.
 3. Abschnittsneustart, anderen Ausgang und Menüausstieg mit echten Eingaben prüfen. Offene Befunde klären. Danach E3 und E4 abschließen. Kein weiterer Auftrag.
 
@@ -27,7 +27,7 @@
 
 | Kriterium | Nachweis | Urteil |
 |---|---|---|
-| 1.384.781 bis 1.457.664 Bytes | 1.444.864 Bytes mit Prüfschaltern, 1.422.336 ohne diese. Schon vor der PE-Struktur 1.410.997 Bytes. Beide Karten gemessen, alle 30 Datensätze einzeln verglichen. | ERFÜLLT |
+| 1.384.781 bis 1.457.664 Bytes | 1.444.864 Bytes mit Prüfschaltern, 1.422.336 ohne diese. Schon vor der PE-Struktur 1.410.997 Bytes. Beide Karten gemessen. `Tests/report.py` gleicht den Ausbauplan, die Bildberechnung und alle 30 Datensätze ab. 135256-156035 bestätigt die 38 Belege bytegenau. | ERFÜLLT |
 | Kein Füllmaterial | Neun Abzüge, neun Tonfolgen, acht Oberflächen und vier Lichtfelder in einem Durchgang erreicht. [Vergleich bei halber Größe](GROESSE.md) mit 29 Bildern und neun Tonpaaren. Gemeinsame Geometrie statt wiederholter Anweisungen spart 41.472 Bytes. | ERFÜLLT |
 | Mindestens acht Minuten mit Ortskenntnis | 090818-843877, B–A–C. 32.282 echte Simulationstakte, 8:58,033 bis zum ersten Einwurf. Ohne Tode, Fehler, Wandkontakt oder Menüs. 8:33,8 allein in Bewegung. In `motion.inc` gegenüber v1 nur die Messzähler geändert. 3,65 / 5,85 / 1,80 cm und 126 Takte am Ventil unverändert. | ERFÜLLT |
 | Ein Ort und eine Geschichte | Das Protokoll behauptet um 03:15, alle seien draußen. Der Hilferuf von Bahn 17 kommt um 03:17. Dunkelkammer, Rufanlage, Lichttherapie, Stromverteilung, Wasser, Leine, Abdruck, Uhr und Wachbild klären den Widerspruch. Beide Entscheidungen gespielt, angesehen und angehört. | ERFÜLLT |
@@ -40,8 +40,8 @@
 |---|---|---|
 | Zeitbasis und Schaltfolge | 133851-075010 zeigte beim Wechsel nach 1.000 Sekunden nur 1.556 statt 16.667 µs. Mit gesichertem Register fünfmal 16.667 µs in 133912-274300. 133932-230433 prüft auch Pumpe vor Motor, leisen und lauten Spindausstieg und das Gitter nach einem Abschnittsneustart. 133944-754466 mit 151 bytegleichen Dateien. | ERFÜLLT |
 | Dauerlauf | `build.bat --all` ab 085429-897124. `-marathon` 090219-015848, 594.639 Takte, 2:45:10,65 simuliert. Sechs Ventilfolgen, zehn Siege abwechselnd an beiden Ausgängen, zehn Niederlagen, 20 Neustarts. 24.000 absichtliche Wandkontakte, keine Durchdringung, Blockade, Such- oder Tonfehler. 475.711.200 Stereopaare, kein Übersteuern. | ERFÜLLT |
-| Jeder Bereich und Inhalt | `-interiors` 085511-377025 mit 23 Ein- und Ausstiegen an allen 20 Verstecken ohne Wandkontakt. `-test` prüft beide Radien, neun verbundene Wegenetze und 96 Zwischenstände des Wasserlichts. 090814-571979 prüft 28.955 Raumflächen, 64 Schilder und Gegenproben zu den Aufgaben. | ERFÜLLT |
+| Jeder Bereich und Inhalt | `-interiors` 134618-384909 mit 23 Ein- und Ausstiegen an allen 20 Verstecken ohne Wandkontakt. `-test` prüft beide Radien, neun verbundene Wegenetze und 96 Zwischenstände des Wasserlichts. 090814-571979 prüft 28.955 Raumflächen, 64 Schilder und Gegenproben zu den Aufgaben. | ERFÜLLT |
 | Wiederholbarkeit | 085655-374930 und 085727-794518. Alle 52.416 Bilder des zweiten Laufs gezeichnet. 146 Vergleichsbilder, Ton und acht Spielprotokolle bytegleich. Die 184,4 Bilder/s auf der Speicherfläche zählen allein als Rechenmessung. | ERFÜLLT |
-| E1 erneut | 085438-954718 prüft Menüs. 085549-153275 nach 3.489 Lauftakten gefasst. 085546-657250 nach beobachtetem Einstieg gefasst. 085552-325505 und 085623-853931 zeigen bei gleicher Bewegung veränderte Schrecke. Neue Bildpaare gegen 085457-300593 bytegleich mit den hinterlegten PNG. Spindversuche auch in Rufanlage, Maschinenhaus und Archiv jeweils mit und ohne Lampe. | ERFÜLLT |
+| E1 erneut | 134545-371644 prüft Menüs. 134657-582511 nach 3.489 Lauftakten gefasst. 134655-096075 nach beobachtetem Einstieg gefasst. 134700-821228 und 134732-261232 zeigen bei gleicher Bewegung veränderte Schrecke. Neue Bildpaare gegen 134425-618957 bytegleich mit den hinterlegten PNG. Spindversuche auch in Rufanlage, Maschinenhaus und Archiv jeweils mit und ohne Lampe. | ERFÜLLT |
 | Vollständiger Durchgang mit Windows-Eingaben | Auslieferung offen. 26 Vorproben des zweiten Wegs inklusive R und Enter aus dem Bewegungsbad erfolgreich. Auswerter mit den 191 Eingabepaketen der realen E2-Partie geprüft (134837-971273). | NICHT GEPRÜFT |
 | Diskette, Quellen und Anleitung | 134500-924241 aus 120 Git-Dateien von `276ec46` ohne Cache neu gebaut. EXE und IMG bytegleich. 134503-917977 mit 7-Zip als FAT12 erkannt, genau eine Datei extrahiert und gestartet, Bilder angesehen und Ton gehört. Beide v1-Dateien stimmen mit der Marke überein. [Anleitung](../README.md) und Größenbilanz aktualisiert. | ERFÜLLT |

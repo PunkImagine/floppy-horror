@@ -46,15 +46,21 @@ def verify_pe(raw, content=False):
     return imports
 
 
-def sizes(raw, text):
+def ranges(text):
     marks = {name:int(value,16) for value,name in re.findall(
         r"^\s*000[13]:(\w+)\s+_(\w+(?:Code|Data))\s",text,re.M)}
     areas = ("Framework","Shared","Target","Rules","Prints","Tracks","Skins","Fields",
              "Artwork","Image","Geometry","Light","World","Movement","Sound","Enemy",
              "Actors","Journey","Play","Overlay","Host","Diagnostics","Entry","Last")
-    parts = {}
+    result = {}
     for before, after in zip(areas, areas[1:]):
-        parts[before] = sum(marks[after+t]-marks[before+t] for t in ("Data","Code"))
+        result[before] = tuple(marks[after+t]-marks[before+t] for t in ("Code","Data"))
+        check(min(result[before])>=0, "Rückläufige Bereichsmarken bei "+before)
+    return result
+
+
+def sizes(raw, text):
+    parts = {key:sum(value) for key,value in ranges(text).items()}
     parts["Rest"] = len(raw)-sum(parts.values())
     check(min(parts.values()) >= 0, "Ungültige Bereichsmarken")
     return parts
