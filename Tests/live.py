@@ -121,6 +121,25 @@ def guarded(ours,active,user,allowed):
     check(ours and active and user in allowed,"Eingriff oder Fokusverlust, Eingabeprüfung abgebrochen")
 
 
+class TickWindow:
+    """Only submit a new batch early in a sampled GetTickCount period."""
+    def __init__(self):
+        self.tick=None
+        self.sampled=0
+        self.until=0
+
+    def observe(self,before,tick):
+        if self.tick!=tick:
+            # The edge occurred after the previous observation. A long gap
+            # invalidates this period, even if the current stamp is new.
+            self.until=self.sampled+10_000_000 if self.tick is not None else before
+            self.tick=tick
+        self.sampled=before
+
+    def fresh(self,now):
+        return now<self.until
+
+
 def clear_client(wnd,origin,size,at,window_at):
     # Never move the pointer to acquire focus. Check both the current hit
     # and a grid across the whole game before a single title-bar-free click.
@@ -175,6 +194,16 @@ def self_test():
           and not clear_client(*region,Point(9,20),lambda pt:7)
           and not clear_client(*region,Point(12,21),lambda pt:8 if pt.x==12 else 7),
           "Verdeckter Titel würde angeklickt")
+    window=TickWindow()
+    window.observe(0,0xfffffff0)
+    check(not window.fresh(0),"Unbekannter Beginn des Zeitabschnitts")
+    window.observe(1_000_000,0xfffffff0)
+    window.observe(2_000_000,0)
+    check(window.fresh(2_005_000),"Zeitwechsel nicht erkannt")
+    window.observe(5_000_000,0)
+    check(not window.fresh(11_000_000),"Verlängerte Sendezeit ohne Zeitwechsel")
+    window.observe(24_000_000,16)
+    check(not window.fresh(24_000_000),"Sendefreigabe trotz Messlücke")
     guarded(True,True,55,{55})
     for args in [(False,True,55,{55}), (True,False,55,{55}), (True,True,56,{55})]:
         must_fail(lambda case:guarded(*case),args)
@@ -207,6 +236,7 @@ class Game:
         self.raw = (self.work/"presents.bin").open("xb")
         self.sent = (self.work/"inputs.txt").open("x",encoding="ascii",newline="\n")
         self.log("Spiel ohne Schalter",hashlib.sha256(EXE.read_bytes()).hexdigest())
+        self.window=TickWindow()
         self.held = set()
         self.ptr = self.file = self.wnd = self.proc = None
         self.n = 0
@@ -270,6 +300,7 @@ class Game:
             print(clock()-self.start,n,0,0,"title-focus",file=self.sent,flush=True)
 
     def guard(self):
+        self.window.observe(time.perf_counter_ns(),millis())
         current = last()
         owned=self.owned()
         focused=owned and self.active()
@@ -386,17 +417,18 @@ class Game:
             events.append(Input(0,Packet(mouse=Mouse(dx,-dy,0,1,0,TAG))))
         events += [packet(k,True,0) for k in keys if k not in self.held]
         batch = (Input*len(events))(*events)
-        # Keep each batch distinct. If a clock boundary falls inside the
-        # preflight, refresh the unsent packet. Never accept a nearby stamp.
+        # Use the first part of the observed 15/16 ms tick. In particular,
+        # allow time for Windows to deliver a mouse and key change together.
+        # This never accepts a different stamp after submission.
         while True:
-            now=millis()
-            if now==self.recent:
-                self.guard()
+            self.guard()
+            now=self.window.tick
+            if now==self.recent or not self.window.fresh(time.perf_counter_ns()):
                 time.sleep(.0005)
                 continue
             stamp(batch,now)
             self.guard()
-            if millis()==now:
+            if self.window.tick==now and self.window.fresh(time.perf_counter_ns()) and millis()==now:
                 break
         check(send(len(events),batch,c.sizeof(Input))==len(events),"Windows hat Eingaben abgewiesen")
         self.expected={self.recent,now}
