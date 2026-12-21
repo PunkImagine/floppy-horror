@@ -4,7 +4,7 @@ Voraussetzung: Auftrag 1 ist abgenommen (Commit `b802985`, Git-Marke `v1-95kb`).
 
 ## Ziel
 
-Du baust dasselbe Spiel weiter aus, in reinem Assembly und ohne Grafikkarte, bis es den Platz der Diskette nutzt. Am Ende hat die `.exe` **mindestens 1.384.781 Bytes** (95 % des Platzes) und **höchstens 1.457.664 Bytes**. Bis zur Mindestgröße fehlen 1.289.037 Bytes, das 13,5-Fache des bisherigen Spiels. Der Platz ist dafür da, das Spiel größer, schöner, unheimlicher und reicher zu machen. Wohin er fließt, entscheidest du: Bild, Welt, Ton, Geschichte, Gegner, Mechaniken.
+Du baust dasselbe Spiel weiter aus, in reinem Assembly und ohne Grafikkarte, bis es den vollen Platz der Diskette nutzt. Am Ende hat die `.exe` **mindestens 1.384.781 Bytes** (95 % des Platzes) und **höchstens 1.457.664 Bytes**. Bis zur Mindestgröße fehlen 1.289.037 Bytes, das 13,5-Fache des bisherigen Spiels. Der Platz ist dafür da, das Spiel größer, grafisch aufwendiger, unheimlicher (stärkerer Horror faktor) und reicher an möglichenkeiten zu machen. Wohin er fließt, entscheidest du: Bild, Welt, Ton, Geschichte, Gegner, Mechaniken.
 
 Die Größe ist das Maß, nicht der Zweck. Zwei Bedingungen gelten zusammen, und für beide gibt es nur das Urteil `ERFÜLLT`:
 
@@ -24,7 +24,7 @@ Prüfschalter und ihre Daten sind erlaubt, zählen aber nicht zum Inhalt: Die Mi
 Es gelten die Regeln und die Abnahme aus `Auftrag\REGELN.md`. Regel 6 gilt in diesem Auftrag so:
 
 - In der `.exe` darf auch liegen, was du selbst für dieses Spiel gemacht hast, von Hand oder mit eigenen Hilfsskripten: Texte, Pläne, Formen, Bilder, Klänge, Noten, vorab berechnetes Licht. Hilfsskripte erzeugen Daten, keine Befehle (Regel 4).
-- Nichts Fremdes: keine Aufnahmen, keine Fotos, keine Inhalte aus Bild-, Ton- oder Sprachmodellen.
+- Nichts Fremdes: keine Aufnahmen, keine Fotos.
 - Die Quelle jedes abgelegten Inhalts liegt im Projekt, und der eine Baubefehl erzeugt die `.exe` daraus neu. Wie die Daten in die `.exe` kommen, ist frei, solange du die Dateien dafür selbst erzeugst.
 - Was das Spiel innerhalb der Startzeit aus Meilenstein E3 ebenso gut selbst errechnen kann, bleibt Code und wird nicht als Daten abgelegt.
 
