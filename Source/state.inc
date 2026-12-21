@@ -130,8 +130,10 @@ uBuffer real4 NPIX dup(?)
 vBuffer real4 NPIX dup(?)
 edgeA real4 SHEIGHT*4 dup(?)
 edgeB real4 SHEIGHT*4 dup(?)
-startEvents dd NWORK dup(?)
-doneEvents dd NWORK dup(?)
+startEvents dd (NWORK-1) dup(?)
+passReady dd ?
+openBands dd ?
+pendingBands dd ?
 ; Additional materials
 T_ENAMEL equ 8
 T_WOOD equ 9

@@ -50,7 +50,7 @@ Die zweite Linkkarte enthält 25.598 Bytes für den Abzug (`negative.bmp`) und 6
 | Spiel ohne Prüfungen, `GAME_ONLY` | 1.422.336 | 97,58 % | 69 |
 | Auslieferung mit Prüfungen | **1.444.864** | **99,12 %** | **25** |
 
-Die 1.384.781 Bytes Mindestgröße sind bereits mit den 1.410.997 Bytes zwischen den Marken des reinen Spiels erreicht. Dazu kommen 11.339 Bytes für die Windows-Datei. Die Prüffunktionen mit allen Folgekosten belegen 22.528 Bytes. Auf dem Datenträger bleiben 12.800 Bytes frei. Beide EXE-Dateien werden aus derselben Quelle gelinkt. Die zweite Linkkarte verhindert, dass Messanweisungen im Spiel als Inhalt mitgezählt werden.
+Die 1.384.781 Bytes Mindestgröße sind bereits mit den 1.411.045 Bytes zwischen den Marken des reinen Spiels erreicht. Dazu kommen 11.291 Bytes für die Windows-Datei. Die Prüffunktionen mit allen Folgekosten belegen 22.528 Bytes. Auf dem Datenträger bleiben 12.800 Bytes frei. Beide EXE-Dateien werden aus derselben Quelle gelinkt. Die zweite Linkkarte verhindert, dass Messanweisungen im Spiel als Inhalt mitgezählt werden.
 
 ### Linkerkarten
 
@@ -67,12 +67,12 @@ Die 1.384.781 Bytes Mindestgröße sind bereits mit den 1.410.997 Bytes zwischen
 | Skins | 0 | 208.621 | 208.621 | 0 |
 | Fields | 0 | 202.515 | 202.515 | 0 |
 | Artwork | 5.531 | 1.554 | 7.085 | 0 |
-| Image | 4.741 | 110 | 4.851 | 0 |
+| Image | 4.784 | 110 | 4.894 | 0 |
 | Geometry | 1.573 | 44 | 1.617 | 0 |
 | Light | 1.054 | 76 | 1.130 | 0 |
 | World | 44.416 | 902 | 45.318 | 0 |
 | Movement | 915 | 48 | 963 | 18 |
-| Sound | 8.293 | 218 | 8.511 | 62 |
+| Sound | 8.298 | 218 | 8.516 | 62 |
 | Enemy | 4.321 | 492 | 4.813 | 45 |
 | Actors | 6.228 | 52 | 6.280 | 9 |
 | Journey | 11.396 | 248 | 11.644 | 180 |
@@ -81,13 +81,13 @@ Die 1.384.781 Bytes Mindestgröße sind bereits mit den 1.410.997 Bytes zwischen
 | Host | 2.504 | 43 | 2.547 | 600 |
 | Diagnostics | 0 | 0 | 0 | 19.501 |
 | Entry | 82 | 0 | 82 | 21 |
-| **Markierte Bereiche** | **102.259** | **1.308.738** | **1.410.997** | **20.603** |
-| Rest der PE-Datei | | | 11.339 | 1.925 |
+| **Markierte Bereiche** | **102.307** | **1.308.738** | **1.411.045** | **20.603** |
+| Rest der PE-Datei | | | 11.291 | 1.925 |
 | **Gesamtsumme** | | | **1.422.336** | **22.528** |
 
-**Bildberechnung auf der CPU.** Der reine Kern umfasst 208.548 Bytes. `Target` legt Bildformat und Projektion fest, `Image` projiziert, rastert und schattiert einschließlich Spiegelung, Tiefentest und Bildfiltern. `Light` berechnet die Raumbeleuchtung beim Start. `Fields` sind 202.515 Bytes ausschließlich für das vorab berechnete Wasserlicht. Die 96 Zwischenstände, Nebel-, Tiefen- und Lichttabellen, die Raumlichtkarten und die Bildpuffer liegen nur im Arbeitsspeicher. `Artwork` ergänzt 7.085 Bytes für das Zeichnen von Schrift, Schildern und Materialien, einschließlich Schildertexten und der Leser für die Bildformate. Mit dieser Gruppe sind es 215.633 Bytes. Die 1.617 Bytes `Geometry` dienen zugleich Schatten, Körpern und der Kollision. Die in `AUSBAU.md` zusammengefassten 14.735 Bytes ergeben sich mit `Geometry` und ohne die dort separat aufgeführten Lichtfelder. Abzüge und Oberflächen sind die eigentlichen Bildinhalte. Welt, Akteure und Anzeigen sind getrennt gezählt.
+**Bildberechnung auf der CPU.** Der reine Kern umfasst 208.591 Bytes. `Target` legt Bildformat und Projektion fest, `Image` projiziert, rastert und schattiert einschließlich Spiegelung, Tiefentest und Bildfiltern. `Light` berechnet die Raumbeleuchtung beim Start. `Fields` sind 202.515 Bytes ausschließlich für das vorab berechnete Wasserlicht. Die 96 Zwischenstände, Nebel-, Tiefen- und Lichttabellen, die Raumlichtkarten und die Bildpuffer liegen nur im Arbeitsspeicher. `Artwork` ergänzt 7.085 Bytes für das Zeichnen von Schrift, Schildern und Materialien, einschließlich Schildertexten und der Leser für die Bildformate. Mit dieser Gruppe sind es 215.676 Bytes. Die 1.617 Bytes `Geometry` dienen zugleich Schatten, Körpern und der Kollision. Die in `AUSBAU.md` zusammengefassten 14.778 Bytes ergeben sich mit `Geometry` und ohne die dort separat aufgeführten Lichtfelder. Abzüge und Oberflächen sind die eigentlichen Bildinhalte. Welt, Akteure und Anzeigen sind getrennt gezählt.
 
-**Betriebssystem und Prüfungen.** Der Rest im reinen Spiel setzt sich aus 1.024 Bytes Kopf, 2.048 Bytes `.rdata` mit Importen, 7.168 Bytes `.reloc`, 653 Bytes außerhalb der Codemarken in `.text` und 446 Bytes hinter der letzten Datenmarke zusammen. Für die Auslieferung sind es in derselben Reihenfolge 1.024, 2.560, 8.704, 578 und 398 Bytes. Der Linker erzeugt die Sprungziele, Adresskorrekturen und die Ausrichtung. Ohne diese Einträge könnte Windows die Datei nicht so laden und verschieben. `Diagnostics` enthält 4.613 Bytes Code und 14.888 Bytes Daten, darunter die wiederverwendeten Eingabefolgen, Bildnamen und die Ausgabeprotokolle. Dazu kommen 1.102 Bytes verteilte Schalter, Aufrufe und Zähler und die PE-Differenz. Der Versuch ohne diese Teile liefert den vollständigen Spielumfang, aber keine Prüfaufnahmen.
+**Betriebssystem und Prüfungen.** Der Rest im reinen Spiel setzt sich aus 1.024 Bytes Kopf, 2.048 Bytes `.rdata` mit Importen, 7.168 Bytes `.reloc`, 605 Bytes außerhalb der Codemarken in `.text` und 446 Bytes hinter der letzten Datenmarke zusammen. Für die Auslieferung sind es in derselben Reihenfolge 1.024, 2.560, 8.704, 530 und 398 Bytes. Der Linker erzeugt die Sprungziele, Adresskorrekturen und die Ausrichtung. Ohne diese Einträge könnte Windows die Datei nicht so laden und verschieben. `Diagnostics` enthält 4.613 Bytes Code und 14.888 Bytes Daten, darunter die wiederverwendeten Eingabefolgen, Bildnamen und die Ausgabeprotokolle. Dazu kommen 1.102 Bytes verteilte Schalter, Aufrufe und Zähler und die PE-Differenz. Der Versuch ohne diese Teile liefert den vollständigen Spielumfang, aber keine Prüfaufnahmen.
 
 ### Was größere Codebereiche leisten
 
@@ -96,7 +96,7 @@ Die 1.384.781 Bytes Mindestgröße sind bereits mit den 1.410.997 Bytes zwischen
 | World, 45.318 | [Ventil A](Belege/valve-a.png), [Kesselgang](Belege/boiler.png) | Neun begehbare Bereiche mit unterschiedlichen Sperren, Leitungen, Geräten und Sichtachsen. Aus Grundkörpern entstehen 28.955 statische Flächen und 331 feste Hindernisse. Spinde, Flansche, Schubladen und Streben teilen sich Schleifen. Eine erste Umstellung von Wiederholungen auf gemeinsame Routinen sparte 41.472 Bytes bei gleicher Geometrie. |
 | Journey, 11.644 | [Ringwurf](Belege/flight.png), [Wachbild](Belege/cut.png) | Eigene Regeln für Lichtweg im Spiegel, Motor und Pumpe, Wellen, Leinenzug, Abdruck, Uhr und vier verschiebbare Streifen. Dieselben Prüfungen entscheiden sichtbar über Erfolg, Fehlschlag und erneuten Versuch. |
 | Overlay, 15.344 | [Titel](Belege/title.png), [Lageplan](Belege/ward-map.png), [Schlussmenü](Belege/won.png) | Bedienung, erklärende Texte, situationsabhängige Hilfe bei Gefahr und Plan mit aktueller Position. Ein gemeinsamer Zeichensatz und gemeinsame Zeichenroutinen bedienen die Menüs und alle neun Bereiche. |
-| Bildaufbau und Licht | [Patientin](Belege/ward-close.png), [Spiegel](Belege/silver.png), [Wasser](Belege/ripples.png) | Acht Rechenstreifen teilen denselben Rastercode. Raumlicht und Wasser verwenden denselben Interpolationskern. Ein zweiter Blick in den Spiegel und die bewegten Lichtkanten geben Hinweise für die nächste Handlung. |
+| Bildaufbau und Licht | [Patientin](Belege/ward-close.png), [Spiegel](Belege/silver.png), [Wasser](Belege/ripples.png) | Freie Threads übernehmen die acht Streifen mit demselben Rastercode. Raumlicht und Wasser verwenden denselben Interpolationskern. Ein zweiter Blick in den Spiegel und die bewegten Lichtkanten geben Hinweise für die nächste Handlung. |
 
 ### Vergleich mit halbem Platz
 

@@ -1,10 +1,10 @@
 # Floppy Horror · Auftrag 1B · Die letzte Marke
 
-**E3 läuft.** Der Neubau von `276ec46` ist bytegleich. `build.bat --all` ist mit allen 19 Wegen abgeschlossen. Für die Abnahme fehlen die Bedienung und die Zeitmessung des aktuellen Spiels im sichtbaren Vollbild. Die Arbeitsplatzprüfung meldet `fragen`.
+**E3 läuft.** Der Renderer verteilt acht feste Streifen auf die jeweils freien Threads. Die neue Auslieferung (`b6f6aeb6…`) ist bytegleich mit dem Vergleichsbau ohne künstliche Verzögerung. 143054-708045 brach am dritten Steg bei einer unbekannten Eingabe ab. Das Spiel schloss regulär. Die bisherigen E4-Nachweise zu den automatischen Läufen beziehen sich auf `276ec46`.
 
-1. 140442-901376 zeigt gleichbleibende CPU-Arbeit je Bild bei geringerer verfügbarer Zeit. 141257-832418 wiederholt den Test. In `Build/20261221-141439-954696` wird eine andere Verteilung der acht Bildstreifen separat geprüft.
-2. Nur bei `frei` die positive Zeile der aktuellen Anwesenheitsprüfung an `python -B Tests/live.py full` übergeben. Ohne weitere Last durch Tests laufen lassen, mit `Tests/presentation.py` auswerten.
-3. Abschnittsneustart, anderen Ausgang und Menüausstieg mit echten Eingaben prüfen. Offene Befunde klären. Danach E3 und E4 abschließen. Kein weiterer Auftrag.
+1. Vollbildlauf wiederholen. Nur bei `frei` die positive Zeile der aktuellen Anwesenheitsprüfung an `python -B Tests/live.py full` übergeben. Schutz bei anderer Eingabe oder Fokusverlust beibehalten.
+2. Neubau aus Git, `build.bat --all`, Bildpaare, Größenprüfung und Bildvergleich mit der bisherigen Verteilung wiederholen. Keine parallele Messlast beim Vollbildlauf.
+3. `alternate`, `smoke` und `quit` prüfen für Neustarts, zweiten Ausgang und Beenden in allen Menüs. Erst danach E3 und E4 abschließen. Kein weiterer Auftrag.
 
 [Auftrag 1](AUFTRAG_1_BILANZ.md) ist mit `b802985` und der Marke `v1-95kb` abgeschlossen. [Zwischenstände](HISTORY.md), [Ausbauplan](AUSBAU.md), [Größenbilanz mit Bildern und Ton](GROESSE.md) und [offene Befunde](FEHLLISTE.md) liegen hier im Ordner. Zahlenfolgen sind Namen der Rohdatenordner in `Build`. Die Kurzformen für die Schlussprüfung beginnen mit `20261221-`.
 
@@ -27,12 +27,12 @@
 
 | Kriterium | Nachweis | Urteil |
 |---|---|---|
-| 1.384.781 bis 1.457.664 Bytes | 1.444.864 Bytes mit Prüfschaltern, 1.422.336 ohne diese. Schon vor der PE-Struktur 1.410.997 Bytes. Beide Karten gemessen. `Tests/report.py` gleicht den Ausbauplan, die Bildberechnung und alle 30 Datensätze ab. 135256-156035 bestätigt die 38 Belege bytegenau. | ERFÜLLT |
+| 1.384.781 bis 1.457.664 Bytes | 1.444.864 Bytes mit Prüfschaltern, 1.422.336 ohne diese. Schon vor der PE-Struktur 1.411.045 Bytes. Beide Karten gemessen. `Tests/report.py` gleicht den Ausbauplan, die Bildberechnung und alle 30 Datensätze ab. 135256-156035 bestätigt die 38 Belege bytegenau. | ERFÜLLT |
 | Kein Füllmaterial | Neun Abzüge, neun Tonfolgen, acht Oberflächen und vier Lichtfelder in einem Durchgang erreicht. [Vergleich bei halber Größe](GROESSE.md) mit 29 Bildern und neun Tonpaaren. Gemeinsame Geometrie statt wiederholter Anweisungen spart 41.472 Bytes. | ERFÜLLT |
 | Mindestens acht Minuten mit Ortskenntnis | 140413-909711, B–A–C. 32.282 echte Simulationstakte, 8:58,033 bis zum ersten Einwurf. Ohne Tode, Fehler, Wandkontakt oder Menüs. 8:33,8 allein in Bewegung. In `motion.inc` gegenüber v1 nur die Messzähler geändert. 3,65 / 5,85 / 1,80 cm und 126 Takte am Ventil unverändert. | ERFÜLLT |
 | Ein Ort und eine Geschichte | Das Protokoll behauptet um 03:15, alle seien draußen. Der Hilferuf von Bahn 17 kommt um 03:17. Dunkelkammer, Rufanlage, Lichttherapie, Stromverteilung, Wasser, Leine, Abdruck, Uhr und Wachbild klären den Widerspruch. Beide Entscheidungen gespielt, angesehen und angehört. | ERFÜLLT |
 | Erste Partie | Der geplante Weg mit allen Verstecken dauert 17:52 bis zur Wahl. Die Zeit einer Person ohne Vorwissen lässt sich daraus nur schätzen. | ERFÜLLT MIT ANMERKUNG |
-| Start, Spielen und sichtbares Vollbild | Messung der aktuellen Auslieferung steht aus. | NICHT GEPRÜFT |
+| Start, Spielen und sichtbares Vollbild | 143054-708045, bedienbar nach 925,58 ms und erstes Spielbild nach 15,638 ms. Bis zum Abbruch in 631 vollen Sekunden mindestens 119 Bilder/s, auch gleitend. Median/P95/Maximum 8,285/9,696/11,993 ms. Nur die ersten sechs Bereiche erreicht. | NICHT GEPRÜFT |
 
 ## E4 · Abschlussprüfungen
 

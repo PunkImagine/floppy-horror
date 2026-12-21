@@ -9,7 +9,6 @@ CreateThread proto :dword,:dword,:dword,:dword,:dword,:dword
 CreateEventA proto :dword,:dword,:dword,:dword
 SetEvent proto :dword
 WaitForSingleObject proto :dword,:dword
-WaitForMultipleObjects proto :dword,:dword,:dword,:dword
 CreateFileA proto :dword,:dword,:dword,:dword,:dword,:dword,:dword
 WriteFile proto :dword,:dword,:dword,:dword,:dword
 CloseHandle proto :dword

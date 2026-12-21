@@ -1,4 +1,4 @@
 # Offene Befunde
 
-- Die alte sichtbare Messung mit `DwmFlush` hatte 27,8 ms am 95. Perzentil. Für E3 sind höchstens 16,7 ms über einen vollständigen Durchgang gefordert.
-- 134836-531259, `-replay` ohne Fenster. P95 27,126 ms, Maximum 115,084 ms und längere langsame Abschnitte ab etwa Bild 24.000. Vorlauf 085727-794518 auf demselben Weg mit P95 6,357 ms. 140442-901376 zeigt Fremdlast. Prüfen, ob ein verspäteter Arbeitsfaden das ganze Bild aufhält. Der Vergleich benutzt weder die Freigabe noch ein sichtbares Fenster.
+- 143054-708045, aktives Vollbild. Abbruch beim Loslassen von Shift und W am dritten Steg. Der Eingabezeitstempel liegt 16 ms nach der Sendemarke. Es ist nicht feststellbar, woher die Eingabe kam. Der Prüfer schloss das Spiel sofort. Für Bedienung und Bildzeiten steht der vollständige Lauf aus.
+- Die langsamen Abschnitte im Hintergrund unter hoher Fremdlast sind im Verlauf dokumentiert. Die neue Streifenverteilung verkürzt die Wartezeit. Messung im aktiven Vollbild über alle Bereiche wiederholen.

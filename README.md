@@ -48,7 +48,7 @@ The original 95,744-byte release remains available as [FloppyHorror-v1.exe](Rele
 
 The project rules require one unpacked PE32 executable, original assembly code and Windows system libraries only. There is no C runtime, network access or external game data. The diagnostic routes count toward the same size limit.
 
-* Assembly builds the rooms, lettering, character meshes, common materials and room lighting at startup. Eight workers, including the main thread, rasterize a 960 × 540 image and a half-resolution reflection. Windows GDI displays the finished pixels.
+* Assembly builds the rooms, lettering, character meshes, common materials and room lighting at startup. Eight workers, including the main thread, take turns claiming bands of a 960 × 540 image and its half-resolution reflection. Windows GDI displays the finished pixels.
 * The game advances at 60 simulation steps per second. Each step synthesizes 800 stereo sample pairs at 48 kHz. The live game sends them to `waveOut`.
 * The attendant pursues by sight and sound. Its routes and the floor plan come from the same collision geometry.
 * The [content tools](Content/) draw the nine documents, model eight surface finishes, trace four animated light fields through water and synthesize nine sound cues. Everything is original. The assembler reads the results as data. The game decodes the palette indices with edge prediction and Huffman coding and streams four-bit audio differences into the stereo mix.

@@ -11,7 +11,7 @@
 - `project.inc` – Projektion und Zuschnitt an der Nahgrenze.
 - `raster.inc` – Abtastung und Tiefentest.
 - `shade.inc` – Pixel, Tiefe und Dunst.
-- `render.inc` – Arbeitsfäden und Bildablauf.
+- `render.inc` – Bildablauf und gemeinsame Verteilung der acht Streifen auf freie Arbeitsfäden.
 - `geometry.inc` – Flächen, Quader und Lichtquellen.
 - `bake.inc` – Vorbereitung der Beleuchtung.
 - `baths.inc` – Grundriss und Einrichtung.

@@ -16,12 +16,27 @@ DrawBand proc uses ebx,workerID:dword
     ret
 DrawBand endp
 
+; A single late wake-up must not hold up the whole pass. Keep the eight
+; original band boundaries so edge interpolation rounds identically.
+DrawAvailable proc
+anotherBand:
+    mov eax,-1
+    lock xadd openBands,eax
+    dec eax
+    js noBand
+    invoke DrawBand,eax
+    lock dec pendingBands
+    jnz anotherBand
+    invoke SetEvent,passReady
+noBand:
+    ret
+DrawAvailable endp
+
 Worker proc uses esi,workerID:dword
     mov esi,workerID
     .repeat
         invoke WaitForSingleObject,startEvents[esi*4],-1
-        invoke DrawBand,esi
-        invoke SetEvent,doneEvents[esi*4]
+        call DrawAvailable
     .until 0
     xor eax,eax
     ret
@@ -30,16 +45,16 @@ Worker endp
 StartWorkers proc uses esi
     call MakeFog
     call MakeFilm
+    invoke CreateEventA,0,0,0,0
+    test eax,eax
+    jz Fatal
+    mov passReady,eax
     xor esi,esi
     .repeat
         invoke CreateEventA,0,0,0,0
         test eax,eax
         jz Fatal
         mov startEvents[esi*4],eax
-        invoke CreateEventA,0,0,0,0
-        test eax,eax
-        jz Fatal
-        mov doneEvents[esi*4],eax
         invoke CreateThread,0,0,offset Worker,esi,0,0
         test eax,eax
         jz Fatal
@@ -52,13 +67,16 @@ StartWorkers endp
 DrawPass proc uses esi
     call MakeCamera
     call ProjectWorld
+    ; Publish the work only after the scene and completion count are ready.
+    mov pendingBands,NWORK
+    mov openBands,NWORK
     xor esi,esi
     .repeat
         invoke SetEvent,startEvents[esi*4]
         inc esi
     .until esi >= NWORK-1
-    invoke DrawBand,NWORK-1
-    invoke WaitForMultipleObjects,NWORK-1,offset doneEvents,1,-1
+    call DrawAvailable
+    invoke WaitForSingleObject,passReady,-1
     ret
 DrawPass endp
 
