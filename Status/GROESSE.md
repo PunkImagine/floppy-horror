@@ -45,6 +45,8 @@ Die zweite Linkkarte enthält 25.598 Bytes für den Abzug (`negative.bmp`) und 6
 
 ## Auftrag 1B · Die letzte Marke
 
+E3 und E4 verwenden dieselbe Auslieferung aus `c8b555c`. Bei der Abnahme wurden nur noch die Prüfprogramme außerhalb des Spiels und die Nachweise ergänzt. Die SHA-256-Prüfsummen beginnen mit `b6f6aeb615934ca8` für die EXE und `9733c41c9d15a9fd` für das Diskettenabbild.
+
 | Fassung | Bytes | Anteil an 1.457.664 | Freie Sektoren |
 |---|---:|---:|---:|
 | Spiel ohne Prüfungen, `GAME_ONLY` | 1.422.336 | 97,58 % | 69 |
