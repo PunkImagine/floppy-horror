@@ -96,6 +96,15 @@ def packet(key, down, t):
     return Input(1,Packet(key=Key(KEYS[key],0,extended | (0 if down else 2),t,TAG)))
 
 
+def stamp(batch,when):
+    # Write both union layouts only after constructing the complete batch.
+    for event in batch:
+        if event.kind:
+            event.packet.key.when=when
+        else:
+            event.packet.mouse.when=when
+
+
 def clock():
     q = c.c_longlong()
     check(counter(c.byref(q)),"Kein Leistungszähler")
@@ -179,6 +188,11 @@ def self_test():
     smooth(*fps(sample,1000),100)
     for case in [([59,75],(10,12,100),59),([80,92],(10,16.71,30),70),([70],(9,12,90),59)]:
         must_fail(lambda bad:smooth(*bad),case)
+    pair=(Input*2)(packet("shift",False,3),packet("click",True,3))
+    stamp(pair,19)
+    check(pair[0].packet.key.when==pair[1].packet.mouse.when==19 and
+          pair[0].packet.key.flags==pair[1].packet.mouse.flags==2,"Falscher Eingabezeitpunkt")
+    must_fail(lambda t:guarded(True,True,t,{19}),35)
     check(packet("left",False,3).packet.key.flags==3 and packet("click",True,5).packet.mouse.flags==2,
           "Tastenzuordnung")
 
@@ -367,19 +381,23 @@ class Game:
         pressed = set(keys)
         if self.held==pressed and not (dx or dy):
             return
-        # A release and a following turn must have distinct input times.
-        # Otherwise a stale stamp can count as a delivery acknowledgement.
-        now=millis()
-        while now==self.recent:
-            self.guard()
-            time.sleep(.0005)
-            now=millis()
-        events = [packet(k,False,now) for k in sorted(self.held-pressed)]
+        events = [packet(k,False,0) for k in sorted(self.held-pressed)]
         if dx or dy:
-            events.append(Input(0,Packet(mouse=Mouse(dx,-dy,0,1,now,TAG))))
-        events += [packet(k,True,now) for k in keys if k not in self.held]
+            events.append(Input(0,Packet(mouse=Mouse(dx,-dy,0,1,0,TAG))))
+        events += [packet(k,True,0) for k in keys if k not in self.held]
         batch = (Input*len(events))(*events)
-        self.guard()
+        # Keep each batch distinct. If a clock boundary falls inside the
+        # preflight, refresh the unsent packet. Never accept a nearby stamp.
+        while True:
+            now=millis()
+            if now==self.recent:
+                self.guard()
+                time.sleep(.0005)
+                continue
+            stamp(batch,now)
+            self.guard()
+            if millis()==now:
+                break
         check(send(len(events),batch,c.sizeof(Input))==len(events),"Windows hat Eingaben abgewiesen")
         self.expected={self.recent,now}
         self.recent = now
