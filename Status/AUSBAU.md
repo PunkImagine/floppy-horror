@@ -8,21 +8,21 @@ Alle geplanten Abschnitte sind gebaut. Die Schätzung von 1.398.472 Bytes aus E2
 
 | Inhalt | Nutzen und Ort im Spiel | Gebaut in Bytes |
 |---|---|---:|
-| Grundrisse und Einrichtung | Das Bad und acht weitere Bereiche mit eigenen Sichtachsen, Durchgängen, Maschinen und Verstecken | 44.971 |
+| Grundrisse und Einrichtung | Das Bad und acht weitere Bereiche mit eigenen Sichtachsen, Durchgängen, Maschinen und Verstecken | 45.318 |
 | Spiel, Figuren und Erzählung | Verfolger, Ruf und Antwort, Wache, Stromführung, Rettung und die letzte Entscheidung | 25.422 |
 | Bildaufbau und Licht | Perspektive, Verdeckung, Materialerzeugung, Spiegel, Licht und Schatten auf den Raumflächen, gemeinsame Formkonstruktion | 14.735 |
-| Bedienung und Orientierung | Menüs, Plan, Aufgabenhinweise, Zustandsanzeigen und die Gründe für eine Niederlage | 15.327 |
-| Tonerzeugung und Mischung | Ortung, Pfiffe, Wasser, Atem, Schritte, Stimmen und Nachhall | 8.506 |
+| Bedienung und Orientierung | Menüs, Plan, Aufgabenhinweise, Zustandsanzeigen und die Gründe für eine Niederlage | 15.344 |
+| Tonerzeugung und Mischung | Ortung, Pfiffe, Wasser, Atem, Schritte, Stimmen und Nachhall | 8.511 |
 | Start, Fenster und gemeinsame Funktionen | Direkt spielbar, mit Maus, Tastatur und Vollbild | 2.869 |
 | Gezeichnete Fundstücke | Neun lesbare Motive einschließlich eines zerschnittenen Wachbilds. Im Detail sind Nummern, falsche Einträge, Symbole und Wege zu erkennen. Je 384 × 256 Bildpunkte mit eigener Farbpalette | 217.424 |
 | Akustische Ereignisse | Neun ortsbezogene Klangfolgen mit eigenen Resonanzen, Geräuschverläufen und Stimmen aus synthetischen Formanten. Die Unterscheidung ist Teil der Orientierung und der Aufgaben | 670.236 |
 | Oberflächen | Reliefs aus Emaille, gelochter Akustikverkleidung, Mosaik, Gummibahn, Verbandstoff, Rost, Sinter und blinden Spiegeln | 208.621 |
 | Licht unter dem Becken | Vier berechnete Lichtfelder an Wasser, Glas und Gittern machen den wechselnden Weg und den Griff aus der Tiefe lesbar | 202.515 |
-| **Anweisungen und Inhalte** | **Ohne Prüfroutinen und Dateistruktur** | **1.410.626** |
-| Windows-Dateistruktur | Vom Linker erzeugte Imports, Adresskorrekturen, Kopf und Ausrichtung | 10.686 |
-| **Spiel** | **Ohne Prüfer** | **1.421.312** |
+| **Anweisungen und Inhalte** | **Ohne Prüfroutinen und Dateistruktur** | **1.410.995** |
+| Windows-Dateistruktur | Vom Linker erzeugte Imports, Adresskorrekturen, Kopf und Ausrichtung | 11.341 |
+| **Spiel** | **Ohne Prüfer** | **1.422.336** |
 
-Die fertige Datei belegt mit Prüfern 1.443.328 Bytes. Auf die 1,44-MB-Diskette passen danach noch 14.336 Bytes. Der erste vollständige Abschnitt kostete 102.400 Bytes, der zweite weitere 108.032. Die erste Zeichnung brauchte weniger Platz als geschätzt. Wiederholte Bauanweisungen in Schleifen und gemeinsame Figurenprofile sparten im Verlauf 41.472 Bytes. Das gab Raum für das Wachbild und für insgesamt rund 56 Sekunden eigens erzeugte Klangereignisse. Berechnungen, die in die Startzeit passen, bleiben in Assembly. Sämtliche Quellen liegen im Projekt. Es gibt keine Aufnahmen, Fotos, Schriften oder Samples von außen.
+Die fertige Datei belegt mit Prüfern 1.444.864 Bytes. Auf die 1,44-MB-Diskette passen danach noch 12.800 Bytes. Der erste vollständige Abschnitt kostete 102.400 Bytes, der zweite weitere 108.032. Die erste Zeichnung brauchte weniger Platz als geschätzt. Wiederholte Bauanweisungen in Schleifen und gemeinsame Figurenprofile sparten im Verlauf 41.472 Bytes. Das gab Raum für das Wachbild und für insgesamt rund 56 Sekunden eigens erzeugte Klangereignisse. Berechnungen, die in die Startzeit passen, bleiben in Assembly. Sämtliche Quellen liegen im Projekt. Es gibt keine Aufnahmen, Fotos, Schriften oder Samples von außen.
 
 ## Weg durch das Bad
 

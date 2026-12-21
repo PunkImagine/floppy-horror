@@ -179,7 +179,16 @@ MakeEngine proc uses ebx
         inc ebx
     .until ebx > 4
     ; A red overhead bus runs directly from the carrier to the motor.
-    pipe -1600,1978,478,-1600,624,478,12,T_RED
+    ; The red feeder terminates at the west junction box. Its warning
+    ; lamp gives the swimmer a landmark through the first locker door.
+    pipe -1600,1978,478,-1600,25,478,12,T_RED
+    pipe -1600,25,478,-1830,25,478,12,T_RED
+    pipe -1830,25,478,-1830,25,250,12,T_RED
+    brick -1954,1,59,-1706,19,252,T_PIPE
+    brick -1945,19,68,-1715,21,241,T_RED
+    invoke Notice,-1830,22,82,-1,T_CURRENT,1
+    alarm -1830,44,199
+    lamp -1737,169,215,532,220,154,93
     pipe -1600,624,478,1530,624,478,12,T_RED
     pipe 1530,624,478,1530,1528,478,12,T_RED
     pipe -1640,4418,478,1510,4418,478,12,T_WHITE
@@ -214,6 +223,7 @@ MakeEngine proc uses ebx
     lamp 1633,685,358,770,123,136,188
     lightBar -387,2191,359
     lightBar 555,2171,349
+    lamp 231,1785,198,469,220,87,36
     alarm -855,2690,236
     alarm 814,2587,223
     alarm 1179,3277,293

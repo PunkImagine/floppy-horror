@@ -14,7 +14,7 @@ import works
 from measure import PROJECT, EXE, LIMIT, measure, must_fail, check
 
 HALL = {"-hall", "-screen", "-pace", "-vsync"}
-STORIES = {"-finish", "-journey", "-loss", "-bounds", "-corner", "-dive", "-ambush", "-kiting"}
+STORIES = {"-interiors", "-finish", "-journey", "-loss", "-bounds", "-corner", "-dive", "-ambush", "-kiting"}
 WINGS = {"-west": (-1776,2522), "-east": (1399,2313), "-north": (631,3847)}
 ROUTES = HALL | STORIES | set(WINGS) | {"-test", "-replay", "-marathon", "-ui", "-off", "-ghost", "-interiors"}
 SUITE = ["-test", "-off", "-ui", "-hall", "-west", "-east", "-north", "-corner", "-dive", "-bounds",
@@ -110,7 +110,7 @@ def verify_story(rows, game, flag):
     check(any(g[3]==2 and g[6]<650 for g in game), "Verfolgung fehlt")
     check(states[-2]==4 and game[-1][8:10]==(1,0) and game[-2][0]==7,
           "Kein gültiger Sieg")
-    expected = [0,2,6,7] if flag=="-journey" else [0,1,3,7]
+    expected = {"-journey":[0,2,6,7],"-interiors":[0,4,6,7]}.get(flag,[0,1,3,7])
     check(list(dict.fromkeys(g[0] for g in game)) == expected, "Falsche Ventilfolge")
     check(sum(g[1]==72 for g in game)==3, "Drehen der Handräder fehlt")
     if flag=="-journey":
@@ -178,6 +178,8 @@ def verify_run(work, flag):
         names += ["title","focus","help","quit"]
     if flag=="-interiors":
         names += [f"cover{i}" for i in range(1,12)]
+        names += [f"{area}-{i}" for area in ("relay","machine","file") for i in (1,3)]
+        names += "listen cage file-hide title won reset".split()
     if flag in WINGS:
         names += ["door","room","near","far"]
     if flag in HALL:
@@ -237,12 +239,33 @@ def verify_run(work, flag):
     if flag in ("-test","-off"):
         check(all(e[2] == (flag == "-test") for e in events), "Lampenumschaltung")
     if flag=="-interiors":
-        def all_doors(log):
-            check(sorted(e[3] for e in log if e[6]==1)==list(range(1,12))
-                  and not any(e[4] or (e[2] and e[3]) for e in log)
-                  and not log[-1][3] and path[-1][7]==1,"Fehlendes oder unsicheres Versteck")
+        zones=list(endurance.ZONE.iter_unpack((work/"zones.bin").read_bytes()))
+        keys = [m[2] for m in endurance.POSE.iter_unpack((work/"motion.bin").read_bytes())]
+        def all_doors(log,buttons=keys):
+            visited = set()
+            expected = {(0,k) for k in range(1,12)} | {(n,k) for n in (2,4,7) for k in (1,2,3)}
+            prev = hold = last = 0
+            for e,z,k in zip(log,zones,buttons,strict=True):
+                door = e[3]
+                if prev!=door:
+                    check((k & ~last & 4096) and (not prev or not door),"Wechsel ohne Q")
+                    if prev:
+                        check(hold>=52 and e[5]==prev,"Ausstieg an der falschen Tür")
+                        visited.add((z[0],prev))
+                hold = hold+1 if door else 0
+                check(e[6]==hold and not e[4] and (not door or (e[5]==door and not e[2])),
+                      "Unstimmige Versteckzeit, Tür, Lampe oder Sichtkontakt")
+                prev,last=door,k
+            check(visited==expected and not prev and path[-1][7]==1 and not path[-1][4],
+                  "Fehlendes Versteck, Wandkontakt oder Neustart")
         all_doors(events)
-        must_fail(all_doors, [e for e in events if e[3]!=4])
+        release = next(i for i in range(1,len(events)) if events[i-1][3] and not events[i][3])
+        must_fail(lambda bad:all_doors(events,bad),keys[:release]+[0]+keys[release+1:])
+        for area in (0,2,4,7):
+            must_fail(all_doors,[e[:3]+(0,)+e[4:] if e[3]==1 and z[0]==area else e
+                                 for e,z in zip(events,zones,strict=True)])
+        works.inspect(work)
+        print("20 Verstecke samt Ausstieg, neun Bereiche und Schlussmenü in einem Durchgang")
     if flag == "-ui":
         def verify_menu(samples):
             picks = [samples[r[0]-1][:2] for r in path]

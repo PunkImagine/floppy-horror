@@ -111,6 +111,8 @@ MakeRecords proc uses ebx esi edi
     invoke Notice,1730,3184,164,1,T_FILES,3
     brick 1610,3173,118,1850,3186,148,T_INK
     pipe 1616,3169,127,1844,3169,127,8,T_FERRIC
+    invoke Notice,-1930,1304,90,-1,T_FILES,6
+    lamp -1948,1466,213,511,134,178,196
     lamp -451,1786,228,461,184,147,92
     lamp 0,2080,288,688,187,94,46,8
     lamp 0,2522,172,510,252,31,20

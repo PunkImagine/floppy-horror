@@ -166,6 +166,9 @@ serviceRoute label dword
     stepInput 219,1,-665
     stepInput 280,1,-645
     stepInput 256,1,647,0,trapName
+hookRelay label dword
+    stepInput 65535,0,0,0,resumeRelay
+resumeRelay label dword
     stepInput 251,1,82,0,bridgeName
     stepInput 105,1,-532
     stepInput 148,1,449,0,westBellName
@@ -248,6 +251,9 @@ serviceRoute label dword
     stepInput 141,1
     stepInput 1,0
     stepInput 1,16,0,0,circuitName
+hookPower label dword
+    stepInput 65535,0,0,0,resumePower
+resumePower label dword
     stepInput 433,1,-691
     stepInput 309,1,683,0,fuseName
     stepInput 1,0,8
@@ -391,6 +397,9 @@ serviceRoute label dword
     stepInput 283,1,-669
     stepInput 131,1,-487
     stepInput 1,0,487,-62,pressName
+hookFiles label dword
+    stepInput 65535,0,0,0,resumeFiles
+resumeFiles label dword
     stepInput 1,0
     stepInput 1,16,0,0,placedName
     stepInput 1,0,0,62

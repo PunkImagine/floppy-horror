@@ -39,6 +39,7 @@ roomName db "room.bmp",0
 nearName db "near.bmp",0
 farName db "far.bmp",0
 include workroute.inc
+include visit.inc
 align 4
 shortRoute label dword
     stepInput 30,0,0,0,standName
@@ -334,7 +335,18 @@ insideRoute label dword
     stepInput 1,4096
     stepInput 52,0,0,0,cover9Name
     stepInput 1,4096
-    dd 0
+    ; Keep playing the same session through all nine areas and the ending.
+    stepInput 116,1,-19
+    stepInput 124,1,-647
+    stepInput 181,1,-670
+    stepInput 23,1,675
+    stepInput 1,0,-7,0,cName
+    stepInput 72,16,0,0,spinCName
+    stepInput 60,16,0,0,doneCName
+    stepInput 99,33,1158
+    stepInput 1,4096
+    stepInput 1520,0
+    stepInput 65535,0,0,0,leaveNorth
 lossRoute label dword
     stepInput 58,0,0,0,titleName
     stepInput 1,ENTER_KEY
@@ -411,6 +423,9 @@ SelectRoute proc
         mov eax,offset finishRoute
         mov sampleOnly,1
     .elseif mode == 'i'
+        mov hookRelay[8],offset visitRelay
+        mov hookPower[8],offset visitPower
+        mov hookFiles[8],offset visitFiles
         mov eax,offset insideRoute
         mov sampleOnly,1
     .elseif mode == 'a'

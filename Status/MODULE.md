@@ -118,3 +118,4 @@
 - `Tests/budget.py` · Vergleichsmotive im halben Speicher, Frequenz- und Bildvergleich und isolierte Prüfläufe.
 - `Tests/contrast.bat` · baut nur im Vergleichsordner die Prüffassung mit eingelesenen Gegenmotiven und 12-kHz-Spuren.
 - `Tests/evidence.py` · übernimmt identische Ausschnitte der beiden Kamerabilder und der Stereoausgabe ohne Änderung der Lautstärke.
+- `Source/visit.inc` – Abstecher von der durchgehenden Prüfroute in die weiteren Spinde der Rufanlage, des Maschinenhauses und des Archivs.

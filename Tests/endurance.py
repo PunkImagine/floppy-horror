@@ -77,7 +77,7 @@ def clearance(bins, point, radius, inside=in_baths):
 
 def confirm_sequence(rounds, flag):
     expected = {"-finish": ROUND[:1], "-loss": ROUND[1:2], "-journey": ROUND[2:3],
-                "-ambush": [(LOSS,(1,))], "-kiting": ROUND[1:2],
+                "-ambush": [(LOSS,(1,))], "-kiting": ROUND[1:2], "-interiors":[(WIN,(4,6,7))],
                 "-bounds": ROUND[3:], "-corner": ROUND[3:], "-dive": ROUND[3:], "-marathon": MARATHON}
     check(rounds == expected.get(flag, []), f"Unerwartete Spielenden oder Ventilfolge in {flag}")
 

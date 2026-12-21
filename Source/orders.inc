@@ -177,6 +177,7 @@ routeCBA label dword
     stepInput 99,33,1158
     stepInput 1,4096
     stepInput 345,0
+leaveNorth label dword
     stepInput 1,4096
     stepInput 124,1,-1159
     stepInput 127,1,670

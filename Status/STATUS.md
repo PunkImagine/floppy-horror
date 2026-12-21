@@ -1,10 +1,10 @@
 # Floppy Horror · Auftrag 1B · Ausbau
 
-**Auftrag 1B · E3 im Bau.** 1.443.328 Bytes, 1.421.312 ohne Prüfer. Die neuen Aufnahmen sind geprüft. E1 und E2 vollständig mit Windows-Eingaben gespielt.
+**Auftrag 1B · E3 im Bau.** 1.444.864 Bytes, 1.422.336 ohne Prüfer. Alle 20 Verstecke und alle neun Räume mit ihren Aufgaben in einem Spielweg geprüft. E1 und E2 mit Windows-Eingaben gespielt.
 
-1. `-interiors` auf alle neun Teile ausdehnen. Erprobte Eingaben für die weiteren Spinde liegen als nächster Arbeitsschritt vor.
-2. Die Beiträge zum Bild und den Platzbedarf bei halber Größe belegen, alle neuen Verstecke und Räume nachweisen.
-3. Am fertigen Stand vollständige Bildzeitreihe im aktiven Vollbild, alle Inhalte nachweisen, E4 und Schlussbilanz.
+1. Bild- und Tonvergleich mit halbem Speicherplatz für die endgültige Fassung abschließen.
+2. Dauerlauf, Bildpaare und vollständige Messung im aktiven Vollbild mit Windows-Eingaben.
+3. Größenbilanz, Neubau und FAT12 prüfen, E4 und Schlussbilanz.
 
 Auftrag 1 ist abgeschlossen (Commit `b802985`, Marke `v1-95kb`). Seine Tabellen und Schlussbilanz stehen in `Status\AUFTRAG_1_BILANZ.md`.
 
@@ -55,3 +55,4 @@ Auftrag 1 ist abgeschlossen (Commit `b802985`, Marke `v1-95kb`). Seine Tabellen 
 | Platz und Beschilderung | `212421-997687` und `212508-515476`. Alle 64 Schildzeilen, neun Abzüge und 28.911 Raumflächen geprüft. Westpfeil und Therapieschild in `relay.bmp` und `ward.bmp` angesehen, Ton bei 374 s gehört. `-finish` 212428-037239, `-journey` 212506-545270, `-ghost` 212544-144550. Je neun korrekte Bild- und Tonfolgen und 0 Wandkontakte. Zweite Linkfassung ohne Messzähler 1.420.800 Bytes. | ERFÜLLT |
 | Gegenversuch mit halbem Platz | `Tests/budget.py` mit Gut- und Gegenproben, Pilot 213106-864449. 213123-247964 enthält 30 erneut kodierte, zurückgelesene Gegenstücke. Abzüge und Oberflächen angesehen, alle neun Tonpaare gehört. Zu 213251-543732 die Vergleichswege 213501-451558, 213539-262804, 213617-356260 und 213655-626854. Bewegungen und sichtbare Flächen bytegleich. Die Änderung am Sicherungskasten trifft 26.159 Bildpunkte im zentralen Ausschnitt. Bei den Wasserbahnen wird das Licht getrennt von der Wand geprüft. | ERFÜLLT |
 | Licht, Oberflächen und Ton | 214439-521835 und 083551-007372 prüfen 96 Zwischenstände aller vier Lichtfelder samt Rändern. In den Vergleichen 214525-365738 und 214604-324032 zeigen 7.655 Pixel bei Glas und 5.050 am Mosaik mindestens zwölf Stufen Unterschied in einem Kanal. Tafelrahmen, Gummi, alle Wasserbahnen und neun Klangpaare im Spiel geprüft (083122-482555). Abzug 06 zeigte Uhrzeit und Bahnnummer übereinander. Die Textprüfung verwirft Kollisionen und Beschnitt. Tafel neu gezeichnet und im Spiel geprüft (083557-169428). | ERFÜLLT |
+| Verstecke im gesamten Bad | `-interiors` 20261221-084931-867813. C–B–A, 23 Ein- und Ausstiege mit Q an 20 Orten. 64.460 Takte durch neun Bereiche mit 0 Wandkontakten, neun Abzügen und neun Klängen bis zum Neustart. Alle Innenansichten angesehen, Ton bei 373,5 s, 601,6 s und 1001,56 s geprüft. `machine-1.bmp` und `file-1.bmp` nach der Korrektur der Schilder durch die Lamellen lesbar. `-finish` 085008-561737, `-test` 085040-898948, 28.955 Raumflächen und Gegenproben in 085043-326666. | ERFÜLLT |

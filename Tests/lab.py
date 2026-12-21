@@ -18,10 +18,10 @@ def build():
     subprocess.run(["cmd.exe", "/d", "/c", "Tests\\lab.bat"], cwd=ROOT, check=True)
 
 
-def controls(label):
+def controls(label,visiting=False):
     """Read an input sequence, never a position or a state override."""
     data = "\n".join((ROOT/"Source"/name).read_text(encoding="utf-8")
-                     for name in ("routes.inc","orders.inc","endurance.inc","workroute.inc"))
+                     for name in ("routes.inc","orders.inc","endurance.inc","workroute.inc","visit.inc"))
     raw = data.split(label+" label dword",1)[1].split("    dd 0",1)[0]
     locker = data.split("firstLocker macro lampKey")[1].split("endm")[0]
     for light in ("TORCH_KEY","0"):
@@ -35,7 +35,10 @@ def controls(label):
         for name in args[1].split(" or "):
             keys |= masks[name] if name in masks else int(name)
         if args[0]=="65535":
-            yield from controls(args[4])
+            target=args[4]
+            if visiting and label not in ("visitRelay","visitPower","visitFiles") and target.startswith("resume"):
+                target="visit"+target[6:]
+            yield from controls(target,visiting or label=="insideRoute")
             return
         yield int(args[0]), keys, int(args[2]), int(args[3]), args[4] if args[4]!="0" else ""
 

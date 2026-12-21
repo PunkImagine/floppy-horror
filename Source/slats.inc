@@ -13,7 +13,14 @@ tipRun db "BRICH DIE SICHTLINIE. GEH MIT STRG LEISE WEITER.",0
 tipDark db "DR",93,"CKE F. IM DUNKELN SIEHT ER DICH ERST AUS DER N",91,"HE.",0
 .code
 Slats proc uses ebx esi edi
-    invoke DimScene,104,020409h
+    ; Eyes adjust to the light through the slits. This changes neither
+    ; the torch nor the attendant's view of the swimmer entering cover.
+    mov eax,coverTime
+    .if eax > 92
+        mov eax,92
+    .endif
+    add eax,104
+    invoke DimScene,eax,020409h
     .if hiddenIn > 3
         invoke RectFill,211,444,538,44,darkInk
         jmp coverStatus
