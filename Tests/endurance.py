@@ -82,6 +82,15 @@ def confirm_sequence(rounds, flag):
     check(rounds == expected.get(flag, []), f"Unerwartete Spielenden oder Ventilfolge in {flag}")
 
 
+def confirm_gates(finishes, flag):
+    # The route mirrors mouse motion at the fork, never the gate state.
+    order = [2,3]*5 if flag=="-marathon" else [3] if flag=="-journey" else [2]
+    check([f[0] for f in finishes] == order,"Falscher Ausgang oder Reihenfolge")
+    for gate,areas,prints,started,stations,errors,heard in finishes:
+        check(areas==prints==started==heard==511 and not errors
+              and stations==(19 | 1<<gate), "Schluss ohne vollständige Belege oder Klänge")
+
+
 def appearance(player, hunter):
     x, y = player
     expected_x = 219 if round(hypot(x+219, y-2738)) < 219 else -219
@@ -125,6 +134,10 @@ def self_test():
     must_fail(lambda seq: confirm_sequence(seq, "-marathon"), ROUND*5)
     must_fail(lambda seq: confirm_sequence(seq, "-marathon"), MARATHON[:-1])
     must_fail(lambda seq: confirm_sequence(seq, "-marathon"), MARATHON[::-1])
+    pair = [(2,511,511,511,23,0,511),(3,511,511,511,27,0,511)]
+    confirm_gates(pair*5,"-marathon")
+    must_fail(lambda bad: confirm_gates(bad,"-marathon"),pair[::-1]*5)
+    must_fail(lambda bad: confirm_gates(bad,"-finish"),[pair[0][:-1]+(255,)])
     appearance((-217.5, 2738.94), (219, 2738))
     appearance((219, 2738), (-219, 2738))
     must_fail(lambda h: appearance((-217.5, 2738.94), h), (-219, 2738))
@@ -149,7 +162,7 @@ def audit(work, flag, path, game):
     old_state = None
     locked = False
     last_mask = restarts = openings = pursuit_ticks = 0
-    rounds, valves = [], []
+    rounds, valves, finishes = [], [], []
     prior_hide = prev_level = 0
     details = (work/"events.bin").read_bytes()
     for i, record in enumerate(POSE.iter_unpack(data), 1):
@@ -184,6 +197,7 @@ def audit(work, flag, path, game):
                           and z[5]==(2<<level)-1, "Falsche Schleuse")
                 else:
                     check(prev_level==len(rooms)-1 and state==WIN and p==START and prior_zone[2]==7, "Falscher Ausgang")
+                    finishes.append((prior_zone[3], *prior_zone[5:11]))
                     rounds.append((state,tuple(valves)))
                 locked = False
             else:
@@ -236,6 +250,8 @@ def audit(work, flag, path, game):
           and len(rounds) == wins + losses == resets == restarts
           and (wins, losses, resets) == game[-1][8:11] and turns == openings,
           "Abweichende Gesamtzahlen")
+    if wins:
+        confirm_gates(finishes,flag)
     if rounds:
         check(steps and events and pursuit_ticks, "Kein aktiver Gegner")
     if flag == "-marathon":
