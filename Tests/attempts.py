@@ -2,7 +2,7 @@
 from datetime import datetime
 import hashlib
 from math import pi, sin, cos, atan2, hypot
-from lab import Walk, ROOT, E, F, ENTER, R, controls
+from lab import Walk, ROOT, E, F, ENTER, R, Q, controls
 from measure import check, must_fail
 from mesh import inventory
 
@@ -89,6 +89,51 @@ def machine(note):
         check(w.s.jobs==3,"Zwei Sicherungen getragen")
         note("one hand",w.s)
     print("Gitter, Tragegrenze, Rückgabe und Fluchtversuch geprüft")
+
+
+def cover_trial(w,area,delay,key):
+    # Reuse the escape up to the open locker. The only changed key is F.
+    for action in controls("finishRoute"):
+        if w.s.area==area and action[1]==Q and not w.s.hide:
+            break
+        w.step(*action)
+    start=w.s
+    check((start.area,start.door,start.lamp,start.state)==(area,2,0,1),"Versteck verfehlt")
+    sound=w.step(1,key)
+    outside=w.step(delay-1)
+    inside=w.step(1,Q)
+    result=w.step(440)
+    check(not (outside.stun or inside.lamp or result.bumps or result.faults)
+          and inside.hide==start.door and (result.x,result.y)==(start.x,start.y),
+          "Unzulässige Bewegung oder Schutz am Spind")
+    if result.state==1:
+        s=w.step(1,Q)
+        check(s.state==1 and not s.hide and (s.x,s.y)==(start.x,start.y),"Kein sicherer Ausstieg")
+    return start,sound,outside,inside,result
+
+
+def outcomes(pair):
+    check(pair==[(0,0,0,1,2),(1,1,1,3,0)],"Licht, Sichtkontakt oder Zugriff am Versteck fehlt")
+
+
+def lockers(note):
+    outcomes([(0,0,0,1,2),(1,1,1,3,0)])
+    must_fail(outcomes,[(0,0,0,1,2),(1,1,0,1,2)])
+    for area,delay in ((2,109),(4,84),(7,12)):
+        pair=[]
+        for key in (0,F):
+            with Walk(False) as w:
+                result=cover_trial(w,area,delay,key)
+                note("locker",area,delay,key,*result)
+                start,sound,outside,inside,end=result
+                if not key:
+                    origin=start
+                check(start==origin,"Verschiedene Ausgangspunkte")
+                if area==2:
+                    check(sound.heard==bool(key) and not sound.seen,"Sucher hört den Schalter nicht")
+                pair.append((outside.lamp,outside.seen,inside.witnessed,end.state,end.hide))
+        outcomes(pair)
+    print("Gleicher Spind und Zeitpunkt mit und ohne Lampe in Rufanlage, Maschinenhaus und Archiv")
 
 
 def water(note):
@@ -262,6 +307,7 @@ def main():
         note(hashlib.sha256((ROOT/"Build/lab.exe").read_bytes()).hexdigest())
         ward(note)
         machine(note)
+        lockers(note)
         water(note)
         rope(note)
         files(note)

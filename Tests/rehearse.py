@@ -27,7 +27,7 @@ class Rehearsal(Game):
         if self.rand.random()<self.delay:
             self.advance()
         self.held=sum({"w":1,"a":4,"s":2,"d":8,"ctrl":CTRL,"shift":SHIFT,"q":Q,
-                       "f":F,"e":E,"click":E,"space":SPACE,"tab":TAB}[k] for k in keys)
+                       "f":F,"e":E,"click":E,"space":SPACE,"tab":TAB,"enter":ENTER}[k] for k in keys)
         self.dx+=dx
         self.dy+=dy
 
@@ -47,25 +47,28 @@ class Rehearsal(Game):
         raise ValueError((reason,self.s))
 
 
-def test(seed,delay,init):
+def test(seed,delay,init,alternate=False):
     with Walk(False) as w:
         r=Rehearsal(w,seed,delay)
         r.for_ticks(init)
         r.baths()
-        r.archive(seed%2==0)
+        r.archive(not alternate and seed%2==0)
         r.relay()
+        if alternate:
+            r.retry_ward()
         r.ward()
         r.machine()
         r.tanks()
         r.rescue()
         r.records()
-        r.till(1 if seed%2==0 else -1)
+        r.till(1 if not alternate and seed%2==0 else -1,alternate)
         check(r.s.state==4 and not r.s.faults,"Keine Flucht in der Vorprobe")
         return r.s.time
 
 
 if __name__=="__main__":
     build()
-    for delay,ini in [(0,3),(0,88),(.02,96),(.04,114),(.1,128),(.05,71)]:
-        result=[test(seed,delay,ini) for seed in range(1 if delay==0 else 6)]
-        print("Verzögerung, Beginn, Spielschritte",delay,ini,result,flush=True)
+    for alternate in (False,True):
+        for delay,ini in [(0,3),(0,88),(.02,96),(.04,114),(.1,128),(.05,71)]:
+            result=[test(seed,delay,ini,alternate) for seed in range(1 if delay==0 else 6)]
+            print("Wiederholung, Verzögerung, Beginn, Spielschritte",alternate,delay,ini,result,flush=True)

@@ -2,9 +2,9 @@
 
 **Auftrag 1B · E3 im Bau.** 1.444.864 Bytes, 1.422.336 ohne Prüfer. Alle neun Bereiche und 20 Verstecke erreicht. Größenbilanz mit Bildern und Ton liegt vor. E1 und E2 mit Windows-Eingaben gespielt.
 
-1. `build.bat --all` läuft seit 20261221-085429-897124. Bildpaare neu erzeugt und bytegleich. Wiedergabe und Dauerlauf auswerten.
+1. `build.bat --all` läuft seit 20261221-085429-897124. Bildpaare neu erzeugt und bytegleich. Wiedergabe mit 52.416 Bildern durchgelaufen. Dauerlauf und Vergleiche noch offen.
 2. Eingaben und vollständige Bildzeitreihe im aktiven Vollbild, sobald der Rechner frei ist.
-3. Anleitung, Neubau und FAT12 prüfen, E4 und Schlussbilanz.
+3. Unabhängiger Neubau aus Git, FAT12 auslesen und testen, E4 und Schlussbilanz.
 
 Auftrag 1 ist abgeschlossen (Commit `b802985`, Marke `v1-95kb`). Seine Tabellen und Schlussbilanz stehen in `Status\AUFTRAG_1_BILANZ.md`.
 
@@ -57,3 +57,4 @@ Auftrag 1 ist abgeschlossen (Commit `b802985`, Marke `v1-95kb`). Seine Tabellen 
 | Licht, Oberflächen und Ton | 214439-521835 und 083551-007372 prüfen 96 Zwischenstände aller vier Lichtfelder samt Rändern. In den Vergleichen 214525-365738 und 214604-324032 zeigen 7.655 Pixel bei Glas und 5.050 am Mosaik mindestens zwölf Stufen Unterschied in einem Kanal. Tafelrahmen, Gummi, alle Wasserbahnen und neun Klangpaare im Spiel geprüft (083122-482555). Abzug 06 zeigte Uhrzeit und Bahnnummer übereinander. Die Textprüfung verwirft Kollisionen und Beschnitt. Tafel neu gezeichnet und im Spiel geprüft (083557-169428). | ERFÜLLT |
 | Verstecke im gesamten Bad | `-interiors` 20261221-084931-867813. C–B–A, 23 Ein- und Ausstiege mit Q an 20 Orten. 64.460 Takte durch neun Bereiche mit 0 Wandkontakten, neun Abzügen und neun Klängen bis zum Neustart. Alle Innenansichten angesehen, Ton bei 373,5 s, 601,6 s und 1001,56 s geprüft. `machine-1.bmp` und `file-1.bmp` nach der Korrektur der Schilder durch die Lamellen lesbar. `-finish` 085008-561737, `-test` 085040-898948, 28.955 Raumflächen und Gegenproben in 085043-326666. | ERFÜLLT |
 | Größenbilanz und Vergleich im Spiel | `GROESSE.md` mit beiden Linkerkarten, 30 Beiträgen und `Belege/` mit 29 PNG- und neun WAV-Dateien. Referenz 20261221-085008-561737, Gegenproben 085129-484645, 085203-594254, 085237-258322 und 085311-289998. Bilder und Ton geprüft. Alle 26 verzögerten Vorproben erreichen einen Ausgang in 51.296 bis 52.871 Takten. | ERFÜLLT |
+| Licht und Verstecken in neuen Bereichen | 20261221-090421-198742, jeweils Spind 2 nach identischem Weg und identischer Wartezeit. Einstieg ohne Lampe und Ausstieg nach 440 Takten gelingt. Mit Lampe folgen Sichtkontakt, verratener Einstieg und Niederlage. Der Sucher der Rufanlage hört zuerst den Schalter. In 26 weiteren Vorproben mit Abschnittsneustart, falscher Uhrzeit und Korrektur gelingt auch der andere Ausgang. | ERFÜLLT |

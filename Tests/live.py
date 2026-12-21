@@ -615,6 +615,22 @@ class Game:
         self.send()
         self.mark("Bewegungsbad")
 
+    def retry_ward(self):
+        # Let the patient reach the reader. Enter retries just this wing.
+        self.walk(0,674)
+        self.aim(0)
+        self.tap("e")
+        check(self.s.jobs==1 and self.s.hunt,"Patientin fehlt")
+        self.wait(lambda s:s.state==3,"Zugriff am Patientenblatt",15)
+        self.mark("Niederlage im Bewegungsbad")
+        elapsed=self.s.time
+        self.tap("enter")
+        s=self.s
+        check(s.state==1 and s.area==3 and s.mask==7 and (s.x,s.y)==(0,160) and s.lamp
+              and not (s.hunt or s.jobs) and elapsed<=s.time<elapsed+20,
+              "Neustart am Abschnitt hat den Fortschritt verändert")
+        self.mark("Abschnitt mit Enter neu begonnen")
+
     def ward(self):
         self.tap("tab")
         self.walk(0,674)
@@ -787,7 +803,7 @@ class Game:
         self.aim(atan2(dx,dy),atan2(10+82*cos(a),hypot(dx,dy)))
         self.tap("e")
 
-    def till(self,side):
+    def till(self,side,wrong_minute=False):
         self.tap("tab")
         self.walk(0,660)
         self.aim(0)
@@ -798,6 +814,11 @@ class Game:
         self.along((-581,647),(-581,1394),(0,1648),(0,1900))
         self.aim(0)
         self.for_ticks(6)
+        if wrong_minute:
+            self.clock_face(15)
+            check(self.s.jobs==1,"Falsche Uhrzeit angenommen")
+            self.mark("03:15 abgewiesen")
+            self.for_ticks(21)
         self.clock_face(17)
         check(self.s.jobs==3,"Uhr falsch gestellt")
         self.mark("Stechuhr auf 03:17")
@@ -892,6 +913,8 @@ class Game:
             if self.last_area>=2:
                 self.relay()
             if self.last_area>=3:
+                if mode=="alternate":
+                    self.retry_ward()
                 self.ward()
             if self.last_area>=4:
                 self.machine()
@@ -902,7 +925,14 @@ class Game:
             if self.last_area>=7:
                 self.records()
             if self.last_area>=8:
-                self.till(1 if mode=="full" else -1)
+                self.till(1 if mode=="full" else -1,mode=="alternate")
+            if mode=="alternate":
+                self.for_ticks(24)
+                self.tap("right")
+                check(self.s.choice==1,"Beenden fehlt im Schlussmenü")
+                self.finish_measurement(first,self.s.serial)
+                self.exit_key("enter")
+                return
             self.ending()
         if mode!="route":
             self.lose(mode!="smoke")
@@ -955,7 +985,7 @@ if __name__=="__main__":
                 Frame=namedtuple("Frame",Frame._fields[:38]+("serial",))
                 SIZE=64+256*ROW.size
                 self_test()
-        check(len(sys.argv) in (2,4) and sys.argv[1] in ("full","smoke","route","quit"),"Prüfart fehlt")
+        check(len(sys.argv) in (2,4) and sys.argv[1] in ("full","smoke","route","quit","alternate"),"Prüfart fehlt")
         game=Game()
         try:
             print(game.work.name,flush=True)
