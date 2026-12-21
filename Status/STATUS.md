@@ -1,5 +1,7 @@
 # Floppy Horror · Auftrag 1B · Die letzte Marke
 
+> **Laufender Auftrag: 4 (Linux-Fassung), `Auftrag\AUFTRAG_4_LINUX.md`.** Sein Stand steht in `Status\LINUX.md`. Darunter die abgeschlossene Bilanz von Auftrag 1B.
+
 **Auftrag 1B abgeschlossen.** [FloppyHorror.exe](../Release/FloppyHorror.exe) belegt 1.444.864 Bytes und damit 99,12 % des nutzbaren Platzes. [Das FAT12-Abbild](../Release/FloppyHorror.img) enthält genau diese Datei. Die Fassung aus Auftrag 1 liegt daneben unter dem Zusatz `-v1`.
 
 Neun Bereiche, zwei Ausgänge und 20 Verstecke. Der schnelle fehlerfreie Prüfweg dauert 8:58 Minuten. Der vollständige Durchgang mit Windows-Eingaben erreichte in jeder vollen und jeder gleitenden Sekunde mindestens 119 Bilder. [Sekundenwerte](Belege/seconds.csv) ab dem ersten Spielbild.

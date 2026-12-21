@@ -1,6 +1,6 @@
 # AGENTS.md – FloppyHorror
 
-Diese Datei gilt für jeden Agenten, der in diesem Ordner arbeitet. Im Ordner `Auftrag\` liegen vier Aufträge, die nacheinander und einzeln vergeben werden (`AUFTRAG_1_ASSEMBLY.md`, `AUFTRAG_1B_AUSBAU.md`, `AUFTRAG_2_SHADER.md`, `AUFTRAG_3_C64.md`), und die gemeinsamen Regeln (`REGELN.md`). Du arbeitest nur an dem Auftrag, der dir beim Start genannt wurde; `Status\STATUS.md` hält fest, welcher das ist.
+Diese Datei gilt für jeden Agenten, der in diesem Ordner arbeitet. Im Ordner `Auftrag\` liegen die Aufträge, die einzeln vergeben werden (`AUFTRAG_1_ASSEMBLY.md`, `AUFTRAG_1B_AUSBAU.md`, `AUFTRAG_2_SHADER.md`, `AUFTRAG_3_C64.md`, `AUFTRAG_4_LINUX.md`), und die gemeinsamen Regeln (`REGELN.md`). Du arbeitest nur an dem Auftrag, der dir beim Start genannt wurde; `Status\STATUS.md` hält fest, welcher das ist.
 
 ## Projekt
 
@@ -12,7 +12,7 @@ Diese Datei gilt für jeden Agenten, der in diesem Ordner arbeitet. Im Ordner `A
 
 Die Arbeit läuft in mehreren Sitzungen, weil das Nutzungslimit sie unterbricht. Jede Sitzung beginnt ohne Vorwissen, und jeder mitgeschleppte Text kostet Kontingent.
 
-1. Lies `Status\STATUS.md` und mach dort weiter. Gibt es sie nicht, beginnst du mit Meilenstein 1 des genannten Auftrags.
+1. Lies `Status\STATUS.md` und mach dort weiter. In Auftrag 4 ist die Stand-Datei `Status\LINUX.md`. Gibt es sie nicht, beginnst du mit Meilenstein 1 des genannten Auftrags.
 2. Lies `Auftrag\REGELN.md` und aus dem laufenden Auftrag das Ziel und den Meilenstein, an dem du arbeitest. Die anderen Aufträge liest du nicht.
 3. Lies `Status\FEHLLISTE.md` und, wenn vorhanden, `Status\AUSBAU.md`.
 4. Öffne Quelltext nur, soweit du ihn für den nächsten Schritt brauchst. `Status\MODULE.md` sagt dir, was wo steht.
@@ -22,7 +22,7 @@ Damit das trägt, hältst du diese Dateien so, dass ein Fremder mit ihnen allein
 ## Harte Grenzen
 
 - **Nur in diesem Projektordner schreiben.** Die Programme von Visual Studio und des Windows SDK darfst du starten und ihre Dateien lesen.
-- **Nichts installieren, nichts aus dem Netz laden.** Du arbeitest mit dem, was auf dem Rechner ist. Im Netz lesen (Dokumentation) ist erlaubt.
+- **Nichts installieren, nichts aus dem Netz laden.** Du arbeitest mit dem, was auf dem Rechner ist. Einzige Ausnahme: In Auftrag 4 darfst du im WSL-Ubuntu freie Pakete aus den offiziellen Ubuntu-Quellen installieren. Im Netz lesen (Dokumentation) ist erlaubt.
 - **Keine Käufe, keine Dienste mit Kosten.**
 - **Nichts nach außen:** kein Upload, kein Push, keine Nachricht, kein Konto.
 - **Nichts löschen**, was du nicht selbst in diesem Projekt angelegt hast.
@@ -66,7 +66,7 @@ Urteile sind nur: `ERFÜLLT`, `ERFÜLLT MIT ANMERKUNG`, `NICHT GEPRÜFT`, `BLOCK
 
 ## Versionsstand
 
-- Nach jedem Meilenstein ein lokaler Git-Commit mit der Nachricht `M<nummer>: <kurzer Titel>` (in Auftrag 1B `E<nummer>: <kurzer Titel>`), bei langen Meilensteinen Zwischen-Commits. Die gebaute `.exe` jedes Meilensteins wird mit committet (`Release\`). Kein Push.
+- Nach jedem Meilenstein ein lokaler Git-Commit mit der Nachricht `M<nummer>: <kurzer Titel>` (in Auftrag 1B `E<nummer>: <kurzer Titel>`, in Auftrag 4 `L<nummer>: <kurzer Titel>`), bei langen Meilensteinen Zwischen-Commits. Die gebaute `.exe` jedes Meilensteins wird mit committet (`Release\`). Kein Push.
 
 ## Sprache
 
