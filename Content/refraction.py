@@ -23,10 +23,19 @@ def cover(i,x,y,phase):
         shadow=np.minimum(1,np.maximum(.08,(slit-9)*.69))
         return shadow*np.where((y+5)%64<4,.24,1)
     if i==2:
-        # Coloured glazing in a frame of square panes with round corners.
+        # Reinforced panes. A single impact has opened one side of the
+        # wire grid. Its missing triangular shards throw sharp green slivers.
         u,v=np.abs(x%32-16),np.abs(y%32-16)
-        r=np.maximum(u,v)+.048*np.minimum(u,v)**1.39
-        return np.clip(.15+(16-r)*.64,.08,1.04)
+        frame=np.maximum(u,v)+.065*np.minimum(u,v)**1.39
+        bars=np.clip(.09+(14-frame)*1.48,.018,1.)
+        wire=np.minimum(abs((x+y)%16-8),abs((x-y)%16-8))
+        glass=bars*np.clip(.27+wire*.66,.27,1.)
+        a,b=x-48,y-49
+        r=np.hypot(a,b)
+        direction=np.arctan2(b,a)
+        cracks=np.sin(direction*4.5+.05*r+.24*np.sin(3*direction))
+        shard=np.clip(1.05-np.abs(cracks)*r*.072,0,1)
+        return np.where(r<28+8*np.sin(5*direction),.015+.97*shard,glass)
     # There is a hand spread against the other side of the final inlet.
     x=x-64-4*np.sin(phase)
     y=y-79-3*np.cos(phase)
@@ -69,7 +78,7 @@ def transport(i,frame,samples=6):
     nx,ny,nz=normals(i,x,y,phase)
     total=np.zeros((SIDE,SIDE))
     eta=1/1.334
-    dist=(182,162,130,119)[i]
+    dist=(182,162,144,119)[i]
     # A finite rectangular emitter removes the singularities at ray folds.
     for a,b in [(-.007,-.004),(.007,-.004),(-.007,.004),(.007,.004)]:
         a+=.023*i
@@ -104,6 +113,6 @@ def caustic(name):
     v=1-np.exp(-np.power(hits,1.37)*.42)
     stops=(("010203","0a2737","20899c","6ae0fc"),
            ("020204","0c1a39","294992","b1b8ff"),
-           ("030202","142d28","287868","9de8ad"),
+           ("020503","124439","46ab6c","bafaa8"),
            ("020103","342016","a84b23","ffc97a"))[i]
     return np.rint(v*31).astype(np.uint8),ramp(stops,32)

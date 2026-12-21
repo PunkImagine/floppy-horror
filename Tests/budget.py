@@ -253,8 +253,8 @@ def self_test():
 
 SCENES=({"vitreous":"shaft","baffle":"chart-room","silver":"reflection","matting":"hauled",
          "louvres":"ford0","glass":"ford1","undertow":"ford2"},
-        {"mosaic":"ward","ferric":"fuse","sinter":"ford3"},
-        {"dressing":"rope","ripples":"breaker"})
+        {"mosaic":"patient","ferric":"fuse","sinter":"ford0"},
+        {"dressing":"curtain","ripples":"breaker"})
 
 
 def isolate(seen,scene,target):

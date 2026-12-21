@@ -39,6 +39,31 @@ LightSetting proc
     ret
 LightSetting endp
 
+; EDX points at the upper left texel. ECX is the byte stride, EAX and
+; EBX the vertical and horizontal fractions in units of 1/128. Share the
+; interpolation kernel between room lighting and moving water caustics.
+SampleLight proc
+    movq xmm1,qword ptr [edx]
+    movq xmm2,qword ptr [edx+ecx]
+    punpcklbw xmm1,xmm7
+    punpcklbw xmm2,xmm7
+    movd xmm3,eax
+    pshuflw xmm3,xmm3,0
+    punpcklqdq xmm3,xmm3
+    psubw xmm2,xmm1
+    pmullw xmm2,xmm3
+    psraw xmm2,7
+    paddw xmm1,xmm2
+    movd xmm3,ebx
+    pshuflw xmm3,xmm3,0
+    movhlps xmm2,xmm1
+    psubw xmm2,xmm1
+    pmullw xmm2,xmm3
+    psraw xmm2,7
+    paddw xmm1,xmm2
+    ret
+SampleLight endp
+
 ShadeBand proc uses ebx esi edi,firstRow:dword,pastRow:dword
     local limit:dword,dst:dword,tu:dword,tv:dword,depth:dword,shine:dword
     mov eax,offset frame
@@ -81,7 +106,7 @@ pixelLoop:
     mov tu,ebx
     mov tv,ecx
     mov edx,[esi+F_M]
-    .if edx >= T_SKIN && edx < T_DIAL && edx != T_SILVER
+    .if edx >= T_SKIN && edx < T_DIAL && edx != T_SILVER && edx != T_MOSAIC && edx != T_MATTING
         ; Double before discarding the fraction so that odd texels survive.
         ; Light maps remain in world centimetres.
         add ebx,ebx
@@ -134,28 +159,11 @@ sample:
     mov eax,tu
     shr eax,7
     lea edx,[edx+eax*4]
-    movq xmm1,qword ptr [edx]
-    movq xmm2,qword ptr [edx+ecx]
-    punpcklbw xmm1,xmm7
-    punpcklbw xmm2,xmm7
     mov eax,tv
     and eax,127
-    movd xmm3,eax
-    pshuflw xmm3,xmm3,0
-    punpcklqdq xmm3,xmm3
-    psubw xmm2,xmm1
-    pmullw xmm2,xmm3
-    psraw xmm2,7
-    paddw xmm1,xmm2
-    mov eax,tu
-    and eax,127
-    movd xmm3,eax
-    pshuflw xmm3,xmm3,0
-    movhlps xmm2,xmm1
-    psubw xmm2,xmm1
-    pmullw xmm2,xmm3
-    psraw xmm2,7
-    paddw xmm1,xmm2
+    mov ebx,tu
+    and ebx,127
+    call SampleLight
     jmp lit
 flatLux:
     movd xmm1,dword ptr [esi+F_COLOR]
@@ -196,16 +204,25 @@ emissive:
     shr ecx,6
     and eax,127
     and ecx,127
-    shl ecx,7
+    imul ecx,FLUX_ROW
     add eax,ecx
     mov edx,[esi+F_FLAGS]
-    and edx,30000h
-    movd xmm1,currentLight[edx+eax*4]
-    punpcklbw xmm1,xmm7
+    shr edx,16
+    and edx,3
+    imul edx,FLUX_PAGE*4
+    lea edx,currentLight[edx+eax*4]
+    mov ecx,FLUX_ROW*4
+    mov eax,tv
+    mov ebx,tu
+    and eax,63
+    and ebx,63
+    add eax,eax
+    add ebx,ebx
+    call SampleLight
     mov eax,depth
     shl eax,4
     pmullw xmm1,xmmword ptr distanceGain[eax]
-    psrlw xmm1,8
+    psrlw xmm1,7
     paddw xmm0,xmm1
 noFlux:
     cmp reflected,0

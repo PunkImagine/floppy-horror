@@ -38,6 +38,7 @@ class Press:
     def __init__(self,seed,colors=None,scale=4):
         self.rng = np.random.default_rng(seed)
         self.s = scale
+        self.captions = []
         self.v = np.zeros((H*scale,W*scale),dtype=np.float32)
         self.hot = np.zeros_like(self.v)
         self.pal = palette() if colors is None else colors
@@ -93,6 +94,14 @@ class Press:
         self.paint(box,inside,value,warm)
 
     def word(self,caption,x,y,sx,sy,value,warm=False,space=1):
+        right=x+((len(caption)-1)*(5+space)+5)*sx
+        base=y+7*sy
+        if not (0<=x<right<=W and 0<=y<base<=H):
+            raise ValueError(f"Text außerhalb des Abzugs: {caption}")
+        for old,a,b,c,d in self.captions:
+            if max(a,x)<min(c,right) and max(b,y)<min(d,base):
+                raise ValueError(f"Überlagerte Aufschrift: {old} / {caption}")
+        self.captions.append((caption,x,y,right,base))
         for i,ch in enumerate(caption):
             px=x+i*(space+5)*sx
             for row,pattern in enumerate(glyphs[ord(ch)-32]):

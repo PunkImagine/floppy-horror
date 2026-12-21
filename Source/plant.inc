@@ -146,7 +146,12 @@ LightBox proc uses ebx esi,px:sdword,py:sdword,picture:dword,panel:dword,lineID:
     mov xr,eax
     lea eax,[esi+93]
     mov back,eax
-    brick xl,esi,0,xr,back,315,T_PIPE,3
+    ; Keep the glazed surround in reach of the light at the patient chart.
+    mov eax,T_PIPE
+    .if picture == T_PRINT+2
+        mov eax,T_MOSAIC
+    .endif
+    brick xl,esi,0,xr,back,315,eax,3
     add xl,26
     sub xr,26
     sub esi,4

@@ -216,6 +216,13 @@ def ringer():
         r.strike(at,363,STEEL,.18,.23,-.27,.64)
     r.strike(5.064,86,STEEL,.77,.91,-.044,.48)
     r.strike(5.111,621,GLASS,.23,.49,.018,.96)
+    # Charred contacts snap locally each time the remote voice cuts out.
+    # The clatter of the contact spring bypasses the telephone bandwidth.
+    for at,span in ((.805,.13),(1.957,.082),(3.112,.104),(5.045,.24)):
+        v=seconds(span)
+        contact=r.air(v,2650,11180)*(.15+.85*np.maximum(0,np.cos(917*v+410*v*v))**4)
+        r.put(at,.84*contact*smooth(v,0,.001,span,span*.7))
+        r.put(at+.008,.12*np.sin(2*pi*v*(7260-2170*v))*np.exp(-68*v))
     r.hall([6.7,14.4,4.2],[1.7,5.6,1.7],[3.6,7.9,1.9],.74,.32)
     return r.finish()
 
@@ -278,6 +285,13 @@ def dynamo():
     for i,dt in enumerate((3.47,3.8,4.14,4.83,5.08,5.29)):
         r.strike(dt,158+i*3,(1,1.74,2.5,4.37,5.12),.46+.085*(i%3),.65,.03,1.18)
         r.strike(dt+.021,68,STEEL,.4,.92,-.17,.46)
+    # A bent grille scrapes once a revolution, then shears off. A
+    # compressed-air leak whistles through the break between the knocks.
+    rasp=r.air(t,2170,10740)*np.maximum(0,np.sin(phase+.7))**5
+    r.mix+=.40*rasp*smooth(t,.31,.89,2.526,.035)
+    v=seconds(1.5)
+    jet=.27*r.air(v,3200,11050)+.082*np.sin(2*pi*(3940*v+490*v*v))
+    r.put(2.548,jet*smooth(v,0,.021,1.46,1.27))
     r.hall([16.4,22,6], [9,7,1.5],[6.3,17.4,3.4],.72,.35)
     return r.finish()
 
@@ -347,6 +361,16 @@ def lifeline():
         if s<3:
             x=band(x,100,1120)*(1+.36*np.sin(63*v))
         r.put(s,gain*x*smooth(v,0,secs*.21,secs,secs*.41))
+    # Droplets hit bare tile, with a bright splash as the head breaks
+    # the surface. The little after-spurts now follow the inhalations.
+    for at,span,gain in ((3.124,.69,.79),(3.948,.24,.31),(4.536,.34,.42)):
+        v=seconds(span)
+        spray=r.air(v,970,11420)*(.7+.4*r.air(v,34,136))
+        r.put(at,gain*spray*smooth(v,0,.012,span,.913*span))
+        for _ in range(24):
+            d=seconds(.037)
+            f=r.rng.uniform(3270,7020)
+            r.put(at+r.rng.uniform(.016,span),.062*np.sin(2*pi*f*d*(1+7*d))*np.exp(-105*d))
     r.hall(np.array([18.8,27.1,5.63]),[8.1,3.1,1.1],[9.3,9.3,.96],.78,.42)
     return r.finish()
 
@@ -387,6 +411,11 @@ def impression():
         r.put(s,.50*rasp*smooth(v,.01,.34,length,.29))
     r.strike(6.51,209,BRASS,.42,.52,-.003,.94)
     r.strike(6.73,108,STEEL,.57,.84,-.017,.83)
+    # A perforated strip tears free at the carriage return.
+    for s in (1.55,2.69,3.83):
+        v=seconds(.33)
+        edges=np.maximum(0,np.cos(2*pi*(40*v+196*v**2)))**4
+        r.put(s,.73*(.28+edges)*r.air(v,1800,10900)*smooth(v,0,.025,.32,.11))
     r.hall(np.array([7.4,19.1,3.8]),[3.5,2.9,1.31],[2.67,7.99,.64],.72,.23)
     return r.finish()
 
@@ -426,6 +455,14 @@ def curfew():
     r.put(5.77,.51*r.vocal(1.72,(116,130,148,133,95,84),(I,E,N,U,N),.65,.71)
           *smooth(v,0,.32,1.72,.43))
     r.strike(7.09,71,STEEL,.43,.65,-.08,1.86)
+    # The hammer rebounds against the rim, then the loose token scrapes
+    # a tightening circle on the counter. Only the metal still moves.
+    for s in (.018,1.221,2.423):
+        v=seconds(.32)
+        r.put(s,.63*r.air(v,5270,11520)*np.exp(-27*v))
+    v=seconds(1.19)
+    wobble=.08+np.maximum(0,np.cos(2*pi*(3*v+8*v*v)))**3
+    r.put(4.99,.43*wobble*r.air(v,2900,11300)*smooth(v,0,.031,1.12,.68))
     r.hall(np.array([14.9,18.3,6.2]),[6.1,6.9,1.42],[8.58,10,2.38],.74,.34)
     return r.finish()
 

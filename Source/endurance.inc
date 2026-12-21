@@ -6,6 +6,7 @@ boxName db "walls.bin",0
 gridName db "grid.bin",0
 resultsName db "totals.bin",0
 fluxFileName db "waves.bin",0
+phasesName db "phases.bin",0
 skinFileName db "visible.bin",0
 zoneName db "zones.bin",0
 floorName db "floors.bin",0
@@ -167,6 +168,17 @@ BeginAudit proc uses ebx esi edi
         invoke OpenOutput,addr fluxFileName
         mov ebx,eax
         invoke OutputBytes,ebx,offset fluxFrames,sizeof fluxFrames
+        invoke CloseHandle,ebx
+        invoke OpenOutput,addr phasesName
+        mov ebx,eax
+        push tick
+        mov tick,0
+        .repeat
+            call WaterLight
+            invoke OutputBytes,ebx,offset currentLight,sizeof currentLight
+            inc tick
+        .until tick >= FIELD_FRAMES*8
+        pop tick
         invoke CloseHandle,ebx
     .endif
     invoke OpenOutput,addr gridName

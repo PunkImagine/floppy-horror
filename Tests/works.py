@@ -57,13 +57,26 @@ def coverage(counts):
           "Eine Oberfläche ist auf keinem Bild deutlich sichtbar")
 
 
+def phase_check(pages,actual,step):
+    i,k=divmod(step,8)
+    base=pages[:,i].astype(np.int16)
+    nxt=pages[:,(i+1)%PHASES].astype(np.int16)
+    target=base+(nxt-base)*k//8
+    padded=np.pad(target,((0,0),(0,1),(0,4),(0,0)),mode="wrap")
+    check(np.array_equal(padded,actual),f"Fehler in Lichtphase {step} oder am Kachelrand")
+
+
 def light_maps(work):
     raw=(work/"waves.bin").read_bytes()
     pixels=np.frombuffer(raw,np.uint8).reshape(len(FIELDS),PHASES*SIDE,SIDE,4)
     for i,block in enumerate(records(PROJECT/"Build/fields.inc")):
         ix,pal=decode_print(block,SIDE,PHASES*SIDE)
         check(np.array_equal(pal[ix],pixels[i,:,:,2::-1]),"Lichtfeld falsch gelesen")
-    print(f"{pixels.size//4} Lichtwerte auf allen Phasen rückgelesen")
+    pages=pixels.reshape(len(FIELDS),PHASES,SIDE,SIDE,4)
+    phases=np.memmap(work/"phases.bin",dtype=np.uint8,mode="r").reshape(PHASES*8,len(FIELDS),SIDE+1,SIDE+4,4)
+    for step,actual in enumerate(phases):
+        phase_check(pages,actual,step)
+    print(f"{pixels.size//4} Lichtwerte, {len(phases)} Zwischenstände samt Kachelrändern geprüft")
 
 
 def exposures(work):
@@ -83,6 +96,14 @@ def shutters(rows):
 
 
 def self_test():
+    pair=np.zeros((1,PHASES,8,8,4),np.uint8)
+    pair[:,-1,0,0]=253
+    wrapped=np.zeros((1,9,12,4),np.uint8)
+    wrapped[:,::8,::8]=31
+    phase_check(pair,wrapped,PHASES*8-1)
+    must_fail(lambda bad:phase_check(pair,wrapped,bad),PHASES*8-2)
+    wrapped[0,8,8,0]=0
+    must_fail(lambda bad:phase_check(pair,bad,PHASES*8-1),wrapped)
     shutters([(1,1,3),(2,2,7),(3,1,15)])
     must_fail(shutters,[(1,1,3),(2,1,7),(3,1,15)])
     coverage([(7100,0),(0,9920)])

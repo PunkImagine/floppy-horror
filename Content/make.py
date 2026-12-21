@@ -11,7 +11,7 @@ import zlib
 
 import numpy as np
 from codec import encode_print,decode_print,encode_sound,decode_sound,self_test
-from printshop import ROOT,OUT
+from printshop import ROOT,OUT,Press
 from refraction import FIELDS,caustic,PHASES,SIDE
 
 PRINTS=("negative","switchboard","exposure","circuit","tide","tow","ledger","punch","watch")
@@ -118,8 +118,23 @@ def emit(dest,blocks):
     return sum(map(len,blocks))
 
 
+def check_captions():
+    p=Press(0,scale=1)
+    p.word("RETTUNG / BAHN 17",68,18,2.18,2.38,.98,False,1.25)
+    p.word("03:15",313,21,1.54,1.6,.02)
+    for x in (296,355):
+        other=Press(1,scale=1)
+        other.word("RETTUNG / BAHN 17",68,18,2.18,2.38,.98,False,1.25)
+        try:
+            other.word("03:15",x,21,1.54,1.6,.02)
+        except ValueError:
+            continue
+        raise AssertionError("Ungültige Beschriftung angenommen")
+
+
 def main():
     self_test()
+    check_captions()
     prints=[item(p,draw,("Content/printshop.py","Source/type.inc",f"Content/{p}.py")) for p in PRINTS]
     cues=[item(p,sound,("Content/resonance.py",)) for p in SOUNDS]
     skins=[item(p,skin,("Content/relief.py","Content/printshop.py")) for p in SKINS]

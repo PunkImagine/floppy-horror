@@ -12,7 +12,8 @@ def print_plate():
     p.rect(11,11,373,42,.49,True)
     p.word("06",18,18,2.38,2.4,.09)
     p.line(57,15,57,38,1.3,1)
-    p.word("RETTUNG  /  BAHN 17",68,18,2.26,2.38,.98,False,1.5)
+    p.word("RETTUNG / BAHN 17",68,18,2.18,2.38,.98,False,1.25)
+    p.line(304,15,304,38,1.3,1)
     p.word("03:15",313,21,1.54,1.6,.02)
     p.rect(11,47,208,206,.13)
     for i in range(24):
