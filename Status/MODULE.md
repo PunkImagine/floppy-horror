@@ -54,7 +54,7 @@
 - `Tests/cputime.py` – vergleicht Bildzahl, Prozesszeit des Spiels und übrige CPU-Zeit ohne Abfrage fremder Prozesse.
 - `Tests/live.py` – prüft Fokus und Zeitmarke, schickt Windows-Eingaben an das eigene aktive Spiel und liest den Bildverlauf. Beide Ausgänge, Abschnittsneustart und Menüausstieg.
 - `Tests/presentation.py` – prüft Eingaben, beide Neustarts, die Zeitbasis und die Bildzeiten des sichtbaren Spiels, mit CSV pro Sekunde.
-- `Tests/rehearse.py` – prüft die Wegwahl mit verzögerten Tastenwechseln im Testbau, kein Nachweis echter Eingabe.
+- `Tests/rehearse.py` – prüft die Wege mit verzögerten Tastenwechseln, Lesezeiten und späterem Einstieg im Testbau.
 - `Tests/lab.py` – Eingabefolgen mit der echten Simulation erproben.
 - `Tests/lab.bat` – Testprogramm ohne Fenster, Zeichnen und Ton bauen.
 - `Tests/lab.inc` – Eingaben, Spielzustände, Geometrie und Zeitbasiswechsel im Testprogramm.

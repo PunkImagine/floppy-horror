@@ -81,7 +81,7 @@ KEYS = dict(up=38,down=40,left=37,right=39,enter=13,esc=27,f11=122,tab=9,
 TAG = 0x46484D31
 ROW = struct.Struct("<Q10I6f3Ii19Ii6I")
 Frame = namedtuple("Frame","stamp tick time state choice help active full width height keys "
-                   "x y yaw pitch gx gy gap hunt stamina valve crank mask lamp door hide seen "
+                   "x y yaw pitch gx gy gap hunt stamina valve crank mask lamp door hide witnessed "
                    "stun cooldown bumps dropped overflow scare remain vision heard sprint quiet "
                    "area jobs station page art sound mistakes age serial")
 HEADER = struct.Struct("<IIQQ")
@@ -526,7 +526,7 @@ class Game:
     def hide(self,idx,duration):
         check(self.s.door==idx,"Versteck verfehlt")
         self.tap("q")
-        check(self.s.hide==idx and not self.s.seen,"Kein sicherer Einstieg")
+        check(self.s.hide==idx and not self.s.witnessed,"Kein sicherer Einstieg")
         self.mark("Versteck "+str(idx))
         self.for_ticks(duration)
         self.tap("q")

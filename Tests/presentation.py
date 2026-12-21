@@ -89,7 +89,7 @@ def campaign(frames,last,alternate):
     if last==8:
         expected.update([(2,2),(4,2),(7,2)])
     check({(f.area,f.hide) for f in route if f.hide}==expected,"Versteck ausgelassen")
-    check(all(not f.hide or not (f.lamp or f.seen) for f in route),"Versteck verraten")
+    check(all(not f.hide or not (f.lamp or f.witnessed) for f in route),"Versteck verraten")
     wins=[f for f in frames if f.state==4]
     check(wins and wins[0].mask==7 and wins[0].art==wins[0].sound==(511 if last==8 else 1),
           "Inhalt oder Schlussmenü fehlt")
