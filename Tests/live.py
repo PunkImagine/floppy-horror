@@ -15,6 +15,7 @@ import subprocess
 import sys
 import time
 
+from cputime import Sampler
 from measure import EXE, PROJECT, check, must_fail
 
 K = c.WinDLL("kernel32",use_last_error=True)
@@ -195,6 +196,7 @@ class Game:
         self.held = set()
         self.ptr = self.file = self.wnd = self.proc = None
         self.n = 0
+        self.cpu = None
         self.frames = []
         self.s = None
 
@@ -281,6 +283,7 @@ class Game:
         startup.wShowWindow = 1
         self.start = clock()
         self.proc = subprocess.Popen([EXE],cwd=self.work,startupinfo=startup)
+        self.cpu = Sampler(self.proc,self.work)
         name = f"Local\\FloppyHorror.{self.proc.pid:08X}".encode("ascii")
         t0 = time.perf_counter()
         asked = probed = False
@@ -343,6 +346,7 @@ class Game:
             check(self.s.serial==self.n,"Lücke im Bildprotokoll")
             self.frames.append(self.s)
             self.raw.write(data)
+        self.cpu.sample(self.n)
         return self.s
 
     def wait(self, test, reason, timeout=3):
@@ -979,6 +983,8 @@ class Game:
         self.report.close()
         self.raw.close()
         self.sent.close()
+        if self.cpu:
+            self.cpu.close()
 
 
 if __name__=="__main__":
