@@ -8,7 +8,7 @@ PA_REQUEST equ 61
 PA_OVERFLOW equ 62
 PA_UNDERFLOW equ 63
 PA_STREAM_KILLED equ 64
-PA_VERSION equ 35
+PA_VERSION equ 35               ; protocol version of this client
 PA_TAG_U32 equ 'L'              ; value tags
 PA_TAG_STRING equ 't'
 PA_TAG_NO_STRING equ 'N'
@@ -20,9 +20,17 @@ PA_TAG_MAP equ 'm'
 PA_TAG_VOLUME equ 'v'
 PA_TAG_PROPERTIES equ 'P'
 PA_TAG_U8 equ 'B'
-PA_HEADER equ 20
+PA_HEADER equ 20                ; packet descriptor
+PA_COMMAND_CHANNEL equ -1       ; descriptor channel of all commands
+PA_DEFAULT equ -1               ; let the server choose
+PA_S16LE equ 3                  ; sample format
+PA_RATE equ 48000
+PA_CHANNELS equ 2
+PA_FRONT_LEFT equ 1             ; channel positions
+PA_FRONT_RIGHT equ 2
 PA_VOLUME_FULL equ 10000h
 QUEUEBYTES equ 17700h           ; server side buffer, half a second
+STDERR equ 2
 
 .data
 pulseServerKey db "PULSE_SERVER",0
@@ -52,7 +60,7 @@ pulsePoll dd 4 dup(?)
 pulseCookie db 256 dup(?)
 pulsePacket db 1024 dup(?)
 pulseWrite dd ?
-pulseHeader db 20 dup(?)
+pulseHeader db PA_HEADER dup(?)
 pulseLength dd ?
 pulseReply db 10000h dup(?)
 pulseRead dd ?
@@ -66,269 +74,702 @@ numberText db 32 dup(?)
 .code
 
 ; Append one byte to the packet.
-option prologue:none
 PulsePutU8 proc uses edi,value:dword
-    db 55h,8bh,0ech,57h,8bh,3dh,18h,7eh,09h,18h,8bh,45h,08h,88h,07h,47h
-    db 89h,3dh,18h,7eh,09h,18h,5fh,0c9h,0c2h,04h,00h
+    mov edi,pulseWrite
+    mov eax,value
+    mov [edi],al
+    inc edi
+    mov pulseWrite,edi
+    ret
 PulsePutU8 endp
-option prologue:prologuedef
 
 ; Append one big-endian dword.
-option prologue:none
 PulsePutU32 proc uses edi,value:dword
-    db 55h,8bh,0ech,57h,8bh,3dh,18h,7eh,09h,18h,8bh,45h,08h,0fh,0c8h,89h
-    db 07h,83h,0c7h,04h,89h,3dh,18h,7eh,09h,18h,5fh,0c9h,0c2h,04h,00h
+    mov edi,pulseWrite
+    mov eax,value
+    bswap eax
+    mov [edi],eax
+    add edi,4
+    mov pulseWrite,edi
+    ret
 PulsePutU32 endp
-option prologue:prologuedef
 
 ; Append the tag for a dword and the dword.
-option prologue:none
 PulsePutU32Tagged proc uses edi,value:dword
-    db 55h,8bh,0ech,57h,6ah,4ch,0e8h,0bbh,0ffh,0ffh,0ffh,0ffh,75h,08h,0e8h,0ceh
-    db 0ffh,0ffh,0ffh,5fh,0c9h,0c2h,04h,00h
+    invoke PulsePutU8,PA_TAG_U32
+    invoke PulsePutU32,value
+    ret
 PulsePutU32Tagged endp
-option prologue:prologuedef
 
 ; Append a boolean tag.
-option prologue:none
 PulsePutBool proc uses edi,value:dword
-    db 55h,8bh,0ech,57h,83h,7dh,08h,00h,74h,04h,6ah,31h,0ebh,02h,6ah,30h
-    db 0e8h,99h,0ffh,0ffh,0ffh,5fh,0c9h,0c2h,04h,00h
+    .if value
+        push PA_TAG_TRUE
+    .else
+        push PA_TAG_FALSE
+    .endif
+    call PulsePutU8
+    ret
 PulsePutBool endp
-option prologue:prologuedef
 
 ; Append raw bytes.
-option prologue:none
 PulsePutBytes proc uses esi edi,source:dword,amount:dword
-    db 55h,8bh,0ech,56h,57h,8bh,75h,08h,8bh,3dh,18h,7eh,09h,18h,8bh,4dh
-    db 0ch,0f3h,0a4h,89h,3dh,18h,7eh,09h,18h,5fh,5eh,0c9h,0c2h,08h,00h
+    mov esi,source
+    mov edi,pulseWrite
+    mov ecx,amount
+    rep movsb
+    mov pulseWrite,edi
+    ret
 PulsePutBytes endp
-option prologue:prologuedef
 
 ; Start a new packet behind its descriptor.
 PulseBeginPacket proc
-    db 0b8h,2ch,7ah,09h,18h,0a3h,18h,7eh,09h,18h,0c3h
+    mov eax,offset pulsePacket[PA_HEADER]
+    mov pulseWrite,eax
+    ret
 PulseBeginPacket endp
 
 ; Fill in the descriptor and send the packet on the command channel.
 PulseSendPacket proc uses ebx esi edi
-    db 53h,56h,57h,0a1h,18h,7eh,09h,18h,8bh,0c8h,81h,0e9h,2ch,7ah,09h,18h
-    db 8bh,0d1h,0fh,0cah,89h,15h,18h,7ah,09h,18h,0c7h,05h,1ch,7ah,09h,18h
-    db 0ffh,0ffh,0ffh,0ffh,0c7h,05h,20h,7ah,09h,18h,00h,00h,00h,00h,0c7h,05h
-    db 24h,7ah,09h,18h,00h,00h,00h,00h,0c7h,05h,28h,7ah,09h,18h,00h,00h
-    db 00h,00h,83h,0c1h,14h,51h,68h,18h,7ah,09h,18h,0ffh,35h,0edh,40h,1ah
-    db 08h,0e8h,0ah,0e2h,0ffh,0ffh,5fh,5eh,5bh,0c3h
+    mov eax,pulseWrite
+    mov ecx,eax
+    sub ecx,offset pulsePacket[PA_HEADER]
+    mov edx,ecx
+    bswap edx
+    ; Descriptor: payload length, channel, 64-bit offset and flags.
+    mov dword ptr pulsePacket,edx
+    mov dword ptr pulsePacket[4],PA_COMMAND_CHANNEL
+    mov dword ptr pulsePacket[8],0
+    mov dword ptr pulsePacket[12],0
+    mov dword ptr pulsePacket[16],0
+    add ecx,PA_HEADER
+    invoke WriteAll,pulseSocket,offset pulsePacket,ecx
+    ret
 PulseSendPacket endp
 
 ; Read one descriptor and its payload. Zero means success.
 PulseReadPacket proc uses ebx esi edi
-    db 53h,56h,57h,6ah,14h,68h,1ch,7eh,09h,18h,0ffh,35h,0edh,40h,1ah,08h
-    db 0e8h,33h,0e2h,0ffh,0ffh,85h,0c0h,75h,3ch,0a1h,1ch,7eh,09h,18h,0fh,0c8h
-    db 0a3h,30h,7eh,09h,18h,3dh,00h,00h,01h,00h,77h,29h,85h,0c0h,74h,15h
-    db 50h,68h,34h,7eh,09h,18h,0ffh,35h,0edh,40h,1ah,08h,0e8h,07h,0e2h,0ffh
-    db 0ffh,85h,0c0h,75h,10h,0b8h,34h,7eh,09h,18h,0a3h,34h,7eh,0ah,18h,33h
-    db 0c0h,5fh,5eh,5bh,0c3h,0b8h,0ffh,0ffh,0ffh,0ffh,5fh,5eh,5bh,0c3h
+    invoke ReadExact,pulseSocket,offset pulseHeader,PA_HEADER
+    test eax,eax
+    jnz failed
+    mov eax,dword ptr pulseHeader
+    bswap eax
+    mov pulseLength,eax
+    cmp eax,sizeof pulseReply
+    ja failed
+    test eax,eax
+    .if !zero?
+        invoke ReadExact,pulseSocket,offset pulseReply,eax
+        test eax,eax
+        jnz failed
+    .endif
+    mov eax,offset pulseReply
+    mov pulseRead,eax
+    xor eax,eax
+    ret
+failed:
+    mov eax,-1
+    ret
 PulseReadPacket endp
 
 ; Read a tagged dword, zero for any other tag.
 PulseGetU32 proc uses esi
-    db 56h,8bh,35h,34h,7eh,0ah,18h,80h,3eh,4ch,75h,10h,8bh,46h,01h,0fh
-    db 0c8h,83h,0c6h,05h,89h,35h,34h,7eh,0ah,18h,5eh,0c3h,33h,0c0h,89h,35h
-    db 34h,7eh,0ah,18h,5eh,0c3h
+    mov esi,pulseRead
+    .if byte ptr [esi] == PA_TAG_U32
+        mov eax,[esi+1]
+        bswap eax
+        add esi,5
+        mov pulseRead,esi
+        ret
+    .endif
+    xor eax,eax
+    mov pulseRead,esi
+    ret
 PulseGetU32 endp
 
 ; Connect to the socket in pulsePath. Zero means success.
 PulseTryPath proc uses ebx esi edi
-    db 53h,56h,57h,0bfh,88h,78h,09h,18h,33h,0c0h,0b9h,20h,00h,00h,00h,0f3h
-    db 0abh,66h,0c7h,05h,88h,78h,09h,18h,01h,00h,0beh,84h,77h,09h,18h,0bfh
-    db 8ah,78h,09h,18h,33h,0c9h,8ah,06h,88h,07h,46h,47h,41h,84h,0c0h,75h
-    db 0f5h,83h,0c1h,02h,89h,0dh,84h,78h,09h,18h,83h,0ech,10h,0c7h,04h,24h
-    db 01h,00h,00h,00h,0c7h,44h,24h,04h,01h,00h,00h,00h,0c7h,44h,24h,08h
-    db 00h,00h,00h,00h,0b8h,66h,00h,00h,00h,0bbh,01h,00h,00h,00h,8bh,0cch
-    db 0cdh,80h,83h,0c4h,10h,85h,0c0h,78h,4eh,0a3h,0edh,40h,1ah,08h,83h,0ech
-    db 10h,89h,04h,24h,0c7h,44h,24h,04h,88h,78h,09h,18h,0a1h,84h,78h,09h
-    db 18h,89h,44h,24h,08h,0b8h,66h,00h,00h,00h,8bh,0cch,0bbh,03h,00h,00h
-    db 00h,0cdh,80h,83h,0c4h,10h,85h,0c0h,78h,06h,33h,0c0h,5fh,5eh,5bh,0c3h
-    db 8bh,1dh,0edh,40h,1ah,08h,0b8h,06h,00h,00h,00h,0cdh,80h,0c7h,05h,0edh
-    db 40h,1ah,08h,0ffh,0ffh,0ffh,0ffh,0b8h,0ffh,0ffh,0ffh,0ffh,5fh,5eh,5bh,0c3h
+    mov edi,offset pulseAddress
+    xor eax,eax
+    mov ecx,sizeof pulseAddress/4
+    rep stosd
+    mov word ptr pulseAddress,AF_UNIX
+    mov esi,offset pulsePath
+    mov edi,offset pulseAddress[2]
+    xor ecx,ecx
+    .repeat
+        mov al,[esi]
+        mov [edi],al
+        inc esi
+        inc edi
+        inc ecx
+        test al,al
+    .until zero?
+    ; The size covers the family word, the path and its terminator.
+    add ecx,2
+    mov pulseAddressSize,ecx
+    ; socketcall takes its arguments from memory.
+    sub esp,16
+    mov dword ptr [esp],AF_UNIX
+    mov dword ptr [esp+4],SOCK_STREAM
+    mov dword ptr [esp+8],0
+    mov eax,SYS_SOCKETCALL
+    mov ebx,SOCKET_CREATE
+    mov ecx,esp
+    int 80h
+    add esp,16
+    test eax,eax
+    js failed
+    mov pulseSocket,eax
+    sub esp,16
+    mov [esp],eax
+    mov dword ptr [esp+4],offset pulseAddress
+    mov eax,pulseAddressSize
+    mov [esp+8],eax
+    mov eax,SYS_SOCKETCALL
+    mov ecx,esp
+    mov ebx,SOCKET_CONNECT
+    int 80h
+    add esp,16
+    test eax,eax
+    .if !sign?
+        xor eax,eax
+        ret
+    .endif
+    mov ebx,pulseSocket
+    mov eax,SYS_CLOSE
+    int 80h
+    mov pulseSocket,-1
+failed:
+    mov eax,-1
+    ret
 PulseTryPath endp
 
-; Copy ESI to EDI. EDI ends on the terminator.
+; Copy the string at ESI to EDI. EDI ends on the terminator.
 PulseCopyString proc
-    db 8ah,06h,88h,07h,46h,47h,84h,0c0h,75h,0f6h,4fh,0c3h
+    .repeat
+        mov al,[esi]
+        mov [edi],al
+        inc esi
+        inc edi
+        test al,al
+    .until zero?
+    dec edi
+    ret
 PulseCopyString endp
 
-; Try the known places of the PulseAudio socket.
+; Try the known places of the PulseAudio socket. Zero means success.
 PulseConnect proc uses ebx esi edi
-    db 53h,56h,57h,68h,0bh,40h,1ah,08h,0e8h,60h,0e0h,0ffh,0ffh,85h,0c0h,74h
-    db 4ch,8bh,0f0h,0bfh,6ah,40h,1ah,08h,0b9h,05h,00h,00h,00h,56h,8ah,06h
-    db 3ah,07h,75h,05h,46h,47h,49h,75h,0f5h,5ah,83h,0f9h,00h,75h,02h,0ebh
-    db 02h,8bh,0f2h,80h,3eh,74h,74h,25h,0bfh,84h,77h,09h,18h,8ah,06h,84h
-    db 0c0h,74h,0ah,3ch,20h,74h,06h,88h,07h,47h,46h,0ebh,0f0h,0c6h,07h,00h
-    db 0e8h,0dfh,0feh,0ffh,0ffh,85h,0c0h,0fh,84h,0c9h,00h,00h,00h,68h,4ah,40h
-    db 1ah,08h,0e8h,06h,0e0h,0ffh,0ffh,85h,0c0h,74h,26h,8bh,0f0h,0bfh,84h,77h
-    db 09h,18h,0e8h,7dh,0ffh,0ffh,0ffh,0beh,70h,40h,1ah,08h,0e8h,73h,0ffh,0ffh
-    db 0ffh,0c6h,07h,00h,0e8h,0abh,0feh,0ffh,0ffh,85h,0c0h,0fh,84h,95h,00h,00h
-    db 00h,68h,25h,40h,1ah,08h,0e8h,0d2h,0dfh,0ffh,0ffh,85h,0c0h,74h,22h,8bh
-    db 0f0h,0bfh,84h,77h,09h,18h,0e8h,49h,0ffh,0ffh,0ffh,0beh,78h,40h,1ah,08h
-    db 0e8h,3fh,0ffh,0ffh,0ffh,0c6h,07h,00h,0e8h,77h,0feh,0ffh,0ffh,85h,0c0h,74h
-    db 65h,0b8h,18h,00h,00h,00h,0cdh,80h,8bh,0d8h,0bfh,84h,77h,09h,18h,0beh
-    db 0b9h,40h,1ah,08h,0e8h,1bh,0ffh,0ffh,0ffh,83h,0ech,10h,8dh,74h,24h,0fh
-    db 0c6h,06h,00h,8bh,0c3h,0b9h,0ah,00h,00h,00h,33h,0d2h,0f7h,0f1h,80h,0c2h
-    db 30h,4eh,88h,16h,85h,0c0h,75h,0f2h,8ah,06h,84h,0c0h,74h,06h,88h,07h
-    db 47h,46h,0ebh,0f4h,83h,0c4h,10h,0beh,78h,40h,1ah,08h,0e8h,0e3h,0feh,0ffh
-    db 0ffh,0c6h,07h,00h,0e8h,1bh,0feh,0ffh,0ffh,85h,0c0h,74h,09h,0b8h,0ffh,0ffh
-    db 0ffh,0ffh,5fh,5eh,5bh,0c3h,33h,0c0h,5fh,5eh,5bh,0c3h
+    invoke FindEnv,offset pulseServerKey
+    test eax,eax
+    jz tryRuntimePath
+    ; Skip the prefix unix: if it is there.
+    mov esi,eax
+    mov edi,offset unixPrefix
+    mov ecx,sizeof unixPrefix-1
+    push esi
+    .repeat
+        mov al,[esi]
+        .break .if al != [edi]
+        inc esi
+        inc edi
+        dec ecx
+    .until zero?
+    pop edx
+    cmp ecx,0
+    .if zero?
+        ; ESI is already behind the prefix.
+    .else
+        mov esi,edx
+    .endif
+    ; A leading t means a tcp: server. Only local sockets are used.
+    cmp byte ptr [esi],'t'
+    je tryRuntimePath
+    ; Only the first server of a list counts.
+    mov edi,offset pulsePath
+    .while 1
+        mov al,[esi]
+        test al,al
+        .break .if zero?
+        .break .if al == ' '
+        mov [edi],al
+        inc edi
+        inc esi
+    .endw
+    mov byte ptr [edi],0
+    call PulseTryPath
+    test eax,eax
+    jz connected
+tryRuntimePath:
+    invoke FindEnv,offset pulsePathKey
+    test eax,eax
+    .if !zero?
+        mov esi,eax
+        mov edi,offset pulsePath
+        call PulseCopyString
+        mov esi,offset nativeSuffix
+        call PulseCopyString
+        mov byte ptr [edi],0
+        call PulseTryPath
+        test eax,eax
+        jz connected
+    .endif
+    invoke FindEnv,offset pulseRuntimeKey
+    test eax,eax
+    .if !zero?
+        mov esi,eax
+        mov edi,offset pulsePath
+        call PulseCopyString
+        mov esi,offset pulseSuffix
+        call PulseCopyString
+        mov byte ptr [edi],0
+        call PulseTryPath
+        test eax,eax
+        jz connected
+    .endif
+    ; The last place is /run/user/<uid>/pulse/native.
+    mov eax,SYS_GETUID
+    int 80h
+    mov ebx,eax
+    mov edi,offset pulsePath
+    mov esi,offset runUser
+    call PulseCopyString
+    ; Write the decimal digits backwards into a small stack buffer.
+    sub esp,16
+    lea esi,[esp+15]
+    mov byte ptr [esi],0
+    mov eax,ebx
+    mov ecx,10
+    .repeat
+        xor edx,edx
+        div ecx
+        add dl,'0'
+        dec esi
+        mov [esi],dl
+        test eax,eax
+    .until zero?
+    .while 1
+        mov al,[esi]
+        test al,al
+        .break .if zero?
+        mov [edi],al
+        inc edi
+        inc esi
+    .endw
+    add esp,16
+    mov esi,offset pulseSuffix
+    call PulseCopyString
+    mov byte ptr [edi],0
+    call PulseTryPath
+    test eax,eax
+    jz connected
+    mov eax,-1
+    ret
+connected:
+    xor eax,eax
+    ret
 PulseConnect endp
 
 ; Read up to 256 cookie bytes. Zero means the file could be opened.
-option prologue:none
 PulseLoadCookieFile proc uses ebx esi edi,filename:dword
-    db 55h,8bh,0ech,53h,56h,57h,8bh,5dh,08h,0b8h,05h,00h,00h,00h,33h,0c9h
-    db 33h,0d2h,0cdh,80h,85h,0c0h,78h,3ah,8bh,0d8h,0beh,18h,79h,09h,18h,0bfh
-    db 00h,01h,00h,00h,85h,0ffh,74h,1ah,0b8h,03h,00h,00h,00h,8bh,0ceh,8bh
-    db 0d7h,0cdh,80h,83h,0f8h,0fch,74h,0ech,85h,0c0h,7eh,06h,03h,0f0h,2bh,0f8h
-    db 0ebh,0e2h,0b8h,06h,00h,00h,00h,0cdh,80h,33h,0c0h,5fh,5eh,5bh,0c9h,0c2h
-    db 04h,00h,0b8h,0ffh,0ffh,0ffh,0ffh,5fh,5eh,5bh,0c9h,0c2h,04h,00h
+    mov ebx,filename
+    mov eax,SYS_OPEN
+    xor ecx,ecx                 ; read only
+    xor edx,edx
+    int 80h
+    test eax,eax
+    js failed
+    mov ebx,eax
+    mov esi,offset pulseCookie
+    mov edi,sizeof pulseCookie
+    .while 1
+        test edi,edi
+        .break .if zero?
+        mov eax,SYS_READ
+        mov ecx,esi
+        mov edx,edi
+        int 80h
+        .continue .if eax == -EINTR
+        test eax,eax
+        jle fileEnd
+        add esi,eax
+        sub edi,eax
+    .endw
+fileEnd:
+    mov eax,SYS_CLOSE
+    int 80h
+    xor eax,eax
+    ret
+failed:
+    mov eax,-1
+    ret
 PulseLoadCookieFile endp
-option prologue:prologuedef
 
-; Try the known places of the PulseAudio cookie.
+; Try the known places of the PulseAudio cookie. It stays zero without a file.
 PulseLoadCookie proc uses ebx esi edi
-    db 53h,56h,57h,0bfh,18h,79h,09h,18h,33h,0c0h,0b9h,40h,00h,00h,00h,0f3h
-    db 0abh,68h,18h,40h,1ah,08h,0e8h,0c8h,0deh,0ffh,0ffh,85h,0c0h,74h,21h,8bh
-    db 0f0h,0bfh,84h,77h,09h,18h,0e8h,3fh,0feh,0ffh,0ffh,0c6h,07h,00h,68h,84h
-    db 77h,09h,18h,0e8h,6ah,0ffh,0ffh,0ffh,85h,0c0h,0fh,84h,9bh,00h,00h,00h
-    db 68h,35h,40h,1ah,08h,0e8h,99h,0deh,0ffh,0ffh,85h,0c0h,74h,27h,8bh,0f0h
-    db 0bfh,84h,77h,09h,18h,0e8h,10h,0feh,0ffh,0ffh,0beh,86h,40h,1ah,08h,0e8h
-    db 06h,0feh,0ffh,0ffh,0c6h,07h,00h,68h,84h,77h,09h,18h,0e8h,31h,0ffh,0ffh
-    db 0ffh,85h,0c0h,74h,66h,68h,45h,40h,1ah,08h,0e8h,64h,0deh,0ffh,0ffh,85h
-    db 0c0h,74h,58h,8bh,0f0h,0bfh,84h,77h,09h,18h,0e8h,0dbh,0fdh,0ffh,0ffh,0beh
-    db 94h,40h,1ah,08h,0e8h,0d1h,0fdh,0ffh,0ffh,0c6h,07h,00h,68h,84h,77h,09h
-    db 18h,0e8h,0fch,0feh,0ffh,0ffh,85h,0c0h,74h,31h,68h,45h,40h,1ah,08h,0e8h
-    db 2fh,0deh,0ffh,0ffh,85h,0c0h,74h,23h,8bh,0f0h,0bfh,84h,77h,09h,18h,0e8h
-    db 0a6h,0fdh,0ffh,0ffh,0beh,0aah,40h,1ah,08h,0e8h,9ch,0fdh,0ffh,0ffh,0c6h,07h
-    db 00h,68h,84h,77h,09h,18h,0e8h,0c7h,0feh,0ffh,0ffh,5fh,5eh,5bh,0c3h
+    mov edi,offset pulseCookie
+    xor eax,eax
+    mov ecx,sizeof pulseCookie/4
+    rep stosd
+    invoke FindEnv,offset pulseCookieKey
+    test eax,eax
+    .if !zero?
+        mov esi,eax
+        mov edi,offset pulsePath
+        call PulseCopyString
+        mov byte ptr [edi],0
+        invoke PulseLoadCookieFile,offset pulsePath
+        test eax,eax
+        jz finished
+    .endif
+    invoke FindEnv,offset pulseConfigKey
+    test eax,eax
+    .if !zero?
+        mov esi,eax
+        mov edi,offset pulsePath
+        call PulseCopyString
+        mov esi,offset cookieSuffix
+        call PulseCopyString
+        mov byte ptr [edi],0
+        invoke PulseLoadCookieFile,offset pulsePath
+        test eax,eax
+        jz finished
+    .endif
+    invoke FindEnv,offset pulseHomeKey
+    test eax,eax
+    jz finished
+    mov esi,eax
+    mov edi,offset pulsePath
+    call PulseCopyString
+    mov esi,offset configCookie
+    call PulseCopyString
+    mov byte ptr [edi],0
+    invoke PulseLoadCookieFile,offset pulsePath
+    test eax,eax
+    jz finished
+    invoke FindEnv,offset pulseHomeKey
+    test eax,eax
+    jz finished
+    mov esi,eax
+    mov edi,offset pulsePath
+    call PulseCopyString
+    mov esi,offset oldCookie
+    call PulseCopyString
+    mov byte ptr [edi],0
+    invoke PulseLoadCookieFile,offset pulsePath
+finished:
+    ret
 PulseLoadCookie endp
 
-; Authenticate, name the client and create the playback stream.
+; Authenticate, name the client and create the playback stream. Zero means success.
 PulseSetup proc uses ebx esi edi
-    db 53h,56h,57h,0e8h,8fh,0fdh,0ffh,0ffh,85h,0c0h,0fh,85h,0a5h,02h,00h,00h
-    db 0e8h,0ch,0ffh,0ffh,0ffh,0e8h,0c8h,0fbh,0ffh,0ffh,6ah,08h,0e8h,70h,0fbh,0ffh
-    db 0ffh,6ah,01h,0e8h,69h,0fbh,0ffh,0ffh,6ah,23h,0e8h,62h,0fbh,0ffh,0ffh,6ah
-    db 78h,0e8h,21h,0fbh,0ffh,0ffh,68h,00h,01h,00h,00h,0e8h,32h,0fbh,0ffh,0ffh
-    db 68h,00h,01h,00h,00h,68h,18h,79h,09h,18h,0e8h,74h,0fbh,0ffh,0ffh,0e8h
-    db 99h,0fbh,0ffh,0ffh,85h,0c0h,0fh,85h,59h,02h,00h,00h,0e8h,0e6h,0fbh,0ffh
-    db 0ffh,85h,0c0h,0fh,85h,4ch,02h,00h,00h,0e8h,37h,0fch,0ffh,0ffh,83h,0f8h
-    db 02h,0fh,85h,3eh,02h,00h,00h,0e8h,29h,0fch,0ffh,0ffh,0e8h,24h,0fch,0ffh
-    db 0ffh,0e8h,5ch,0fbh,0ffh,0ffh,6ah,09h,0e8h,04h,0fbh,0ffh,0ffh,6ah,02h,0e8h
-    db 0fdh,0fah,0ffh,0ffh,6ah,50h,0e8h,0bch,0fah,0ffh,0ffh,6ah,4eh,0e8h,0b5h,0fah
-    db 0ffh,0ffh,0e8h,46h,0fbh,0ffh,0ffh,85h,0c0h,0fh,85h,06h,02h,00h,00h,0e8h
-    db 93h,0fbh,0ffh,0ffh,85h,0c0h,0fh,85h,0f9h,01h,00h,00h,0e8h,0e4h,0fbh,0ffh
-    db 0ffh,83h,0f8h,02h,0fh,85h,0ebh,01h,00h,00h,0e8h,0d6h,0fbh,0ffh,0ffh,0e8h
-    db 0d1h,0fbh,0ffh,0ffh,0e8h,09h,0fbh,0ffh,0ffh,6ah,03h,0e8h,0b1h,0fah,0ffh,0ffh
-    db 6ah,03h,0e8h,0aah,0fah,0ffh,0ffh,6ah,61h,0e8h,69h,0fah,0ffh,0ffh,6ah,03h
-    db 0e8h,62h,0fah,0ffh,0ffh,6ah,02h,0e8h,5bh,0fah,0ffh,0ffh,68h,80h,0bbh,00h
-    db 00h,0e8h,6ch,0fah,0ffh,0ffh,6ah,6dh,0e8h,4ah,0fah,0ffh,0ffh,6ah,02h,0e8h
-    db 43h,0fah,0ffh,0ffh,6ah,01h,0e8h,3ch,0fah,0ffh,0ffh,6ah,02h,0e8h,35h,0fah
-    db 0ffh,0ffh,6ah,4ch,0e8h,2eh,0fah,0ffh,0ffh,6ah,0ffh,0e8h,42h,0fah,0ffh,0ffh
-    db 6ah,4eh,0e8h,20h,0fah,0ffh,0ffh,6ah,4ch,0e8h,19h,0fah,0ffh,0ffh,6ah,0ffh
-    db 0e8h,2dh,0fah,0ffh,0ffh,6ah,30h,0e8h,0bh,0fah,0ffh,0ffh,6ah,4ch,0e8h,04h
-    db 0fah,0ffh,0ffh,68h,00h,77h,01h,00h,0e8h,15h,0fah,0ffh,0ffh,6ah,4ch,0e8h
-    db 0f3h,0f9h,0ffh,0ffh,68h,00h,77h,01h,00h,0e8h,04h,0fah,0ffh,0ffh,6ah,4ch
-    db 0e8h,0e2h,0f9h,0ffh,0ffh,68h,80h,0ch,00h,00h,0e8h,0f3h,0f9h,0ffh,0ffh,6ah
-    db 4ch,0e8h,0d1h,0f9h,0ffh,0ffh,6ah,00h,0e8h,0e5h,0f9h,0ffh,0ffh,6ah,76h,0e8h
-    db 0c3h,0f9h,0ffh,0ffh,6ah,02h,0e8h,0bch,0f9h,0ffh,0ffh,68h,00h,00h,01h,00h
-    db 0e8h,0cdh,0f9h,0ffh,0ffh,68h,00h,00h,01h,00h,0e8h,0c3h,0f9h,0ffh,0ffh,0bbh
-    db 07h,00h,00h,00h,6ah,30h,0e8h,9ch,0f9h,0ffh,0ffh,4bh,75h,0f6h,6ah,30h
-    db 0e8h,92h,0f9h,0ffh,0ffh,6ah,30h,0e8h,8bh,0f9h,0ffh,0ffh,6ah,50h,0e8h,84h
-    db 0f9h,0ffh,0ffh,6ah,4eh,0e8h,7dh,0f9h,0ffh,0ffh,6ah,31h,0e8h,76h,0f9h,0ffh
-    db 0ffh,6ah,30h,0e8h,6fh,0f9h,0ffh,0ffh,6ah,30h,0e8h,68h,0f9h,0ffh,0ffh,6ah
-    db 30h,0e8h,61h,0f9h,0ffh,0ffh,6ah,30h,0e8h,5ah,0f9h,0ffh,0ffh,6ah,30h,0e8h
-    db 53h,0f9h,0ffh,0ffh,6ah,30h,0e8h,4ch,0f9h,0ffh,0ffh,6ah,42h,0e8h,45h,0f9h
-    db 0ffh,0ffh,6ah,00h,0e8h,3eh,0f9h,0ffh,0ffh,0e8h,0cfh,0f9h,0ffh,0ffh,85h,0c0h
-    db 0fh,85h,8fh,00h,00h,00h,0e8h,1ch,0fah,0ffh,0ffh,85h,0c0h,0fh,85h,82h
-    db 00h,00h,00h,0e8h,6dh,0fah,0ffh,0ffh,83h,0f8h,02h,75h,78h,0e8h,63h,0fah
-    db 0ffh,0ffh,0e8h,5eh,0fah,0ffh,0ffh,0a3h,38h,7eh,0ah,18h,0e8h,54h,0fah,0ffh
-    db 0ffh,0e8h,4fh,0fah,0ffh,0ffh,0a3h,3ch,7eh,0ah,18h,0b8h,80h,0ch,00h,00h
-    db 0fh,0c8h,0a3h,4ch,7eh,0ah,18h,0a1h,38h,7eh,0ah,18h,0fh,0c8h,0a3h,50h
-    db 7eh,0ah,18h,0c7h,05h,54h,7eh,0ah,18h,00h,00h,00h,00h,0c7h,05h,58h
-    db 7eh,0ah,18h,00h,00h,00h,00h,0c7h,05h,5ch,7eh,0ah,18h,00h,00h,00h
-    db 00h,0c7h,05h,40h,7eh,0ah,18h,01h,00h,00h,00h,0c7h,05h,44h,7eh,0ah
-    db 18h,00h,00h,00h,00h,0c7h,05h,48h,7eh,0ah,18h,00h,00h,00h,00h,33h
-    db 0c0h,5fh,5eh,5bh,0c3h,0c7h,05h,40h,7eh,0ah,18h,00h,00h,00h,00h,0b8h
-    db 0ffh,0ffh,0ffh,0ffh,5fh,5eh,5bh,0c3h
+    call PulseConnect
+    test eax,eax
+    jnz failed
+    call PulseLoadCookie
+
+    ; Each request carries its command, a request number and the arguments.
+    call PulseBeginPacket
+    invoke PulsePutU32Tagged,PA_AUTH
+    invoke PulsePutU32Tagged,1
+    invoke PulsePutU32Tagged,PA_VERSION
+    invoke PulsePutU8,PA_TAG_BYTES
+    invoke PulsePutU32,sizeof pulseCookie
+    invoke PulsePutBytes,offset pulseCookie,sizeof pulseCookie
+    call PulseSendPacket
+    test eax,eax
+    jnz failed
+    call PulseReadPacket
+    test eax,eax
+    jnz failed
+    call PulseGetU32
+    cmp eax,PA_REPLY
+    jne failed
+    call PulseGetU32            ; request number
+    call PulseGetU32            ; server version
+
+    ; An empty property list is enough for the client name.
+    call PulseBeginPacket
+    invoke PulsePutU32Tagged,PA_SET_NAME
+    invoke PulsePutU32Tagged,2
+    invoke PulsePutU8,PA_TAG_PROPERTIES
+    invoke PulsePutU8,PA_TAG_NO_STRING
+    call PulseSendPacket
+    test eax,eax
+    jnz failed
+    call PulseReadPacket
+    test eax,eax
+    jnz failed
+    call PulseGetU32
+    cmp eax,PA_REPLY
+    jne failed
+    call PulseGetU32            ; request number
+    call PulseGetU32            ; client index
+
+    call PulseBeginPacket
+    invoke PulsePutU32Tagged,PA_CREATE_PLAYBACK
+    invoke PulsePutU32Tagged,3
+    invoke PulsePutU8,PA_TAG_FORMAT
+    invoke PulsePutU8,PA_S16LE
+    invoke PulsePutU8,PA_CHANNELS
+    invoke PulsePutU32,PA_RATE
+    invoke PulsePutU8,PA_TAG_MAP
+    invoke PulsePutU8,PA_CHANNELS
+    invoke PulsePutU8,PA_FRONT_LEFT
+    invoke PulsePutU8,PA_FRONT_RIGHT
+    invoke PulsePutU8,PA_TAG_U32        ; any sink
+    invoke PulsePutU32,PA_DEFAULT
+    invoke PulsePutU8,PA_TAG_NO_STRING
+    invoke PulsePutU8,PA_TAG_U32        ; largest buffer the server allows
+    invoke PulsePutU32,PA_DEFAULT
+    invoke PulsePutU8,PA_TAG_FALSE      ; not paused
+    invoke PulsePutU8,PA_TAG_U32        ; target length
+    invoke PulsePutU32,QUEUEBYTES
+    invoke PulsePutU8,PA_TAG_U32        ; start once the buffer is full
+    invoke PulsePutU32,QUEUEBYTES
+    invoke PulsePutU8,PA_TAG_U32        ; smallest request
+    invoke PulsePutU32,CHUNK
+    invoke PulsePutU8,PA_TAG_U32        ; no synchronised stream
+    invoke PulsePutU32,0
+    invoke PulsePutU8,PA_TAG_VOLUME
+    invoke PulsePutU8,PA_CHANNELS
+    invoke PulsePutU32,PA_VOLUME_FULL
+    invoke PulsePutU32,PA_VOLUME_FULL
+    ; No remap, no remix, fixed format, rate and channels, no move, variable rate.
+    mov ebx,7
+    .repeat
+        invoke PulsePutU8,PA_TAG_FALSE
+        dec ebx
+    .until zero?
+    invoke PulsePutU8,PA_TAG_FALSE      ; muted
+    invoke PulsePutU8,PA_TAG_FALSE      ; adjust latency
+    invoke PulsePutU8,PA_TAG_PROPERTIES
+    invoke PulsePutU8,PA_TAG_NO_STRING
+    invoke PulsePutU8,PA_TAG_TRUE       ; volume is set
+    invoke PulsePutU8,PA_TAG_FALSE      ; early requests
+    invoke PulsePutU8,PA_TAG_FALSE      ; muted is set
+    invoke PulsePutU8,PA_TAG_FALSE      ; do not inhibit suspend
+    invoke PulsePutU8,PA_TAG_FALSE      ; fail on suspend
+    invoke PulsePutU8,PA_TAG_FALSE      ; relative volume
+    invoke PulsePutU8,PA_TAG_FALSE      ; passthrough
+    invoke PulsePutU8,PA_TAG_U8         ; no list of formats
+    invoke PulsePutU8,0
+    call PulseSendPacket
+    test eax,eax
+    jnz failed
+    call PulseReadPacket
+    test eax,eax
+    jnz failed
+    call PulseGetU32
+    cmp eax,PA_REPLY
+    jne failed
+    call PulseGetU32            ; request number
+    call PulseGetU32
+    mov streamIndex,eax
+    call PulseGetU32            ; sink input index
+    call PulseGetU32
+    mov streamCredit,eax
+
+    ; Every sound block uses the same descriptor on the channel of the stream.
+    mov eax,CHUNK
+    bswap eax
+    mov streamHeader,eax
+    mov eax,streamIndex
+    bswap eax
+    mov streamHeader[4],eax
+    mov streamHeader[8],0
+    mov streamHeader[12],0
+    mov streamHeader[16],0
+    mov streamReady,1
+    mov streamUnderruns,0
+    mov streamOverflows,0
+    xor eax,eax
+    ret
+failed:
+    mov streamReady,0
+    mov eax,-1
+    ret
 PulseSetup endp
 
 ; Return one if the server has sent something.
 PulsePollReadable proc uses ebx
-    db 53h,0a1h,0edh,40h,1ah,08h,0a3h,08h,79h,09h,18h,66h,0c7h,05h,0ch,79h
-    db 09h,18h,01h,00h,66h,0c7h,05h,0eh,79h,09h,18h,00h,00h,0b8h,0a8h,00h
-    db 00h,00h,0bbh,08h,79h,09h,18h,0b9h,01h,00h,00h,00h,33h,0d2h,0cdh,80h
-    db 83h,0f8h,0fch,74h,0e8h,85h,0c0h,7eh,15h,0fh,0b7h,05h,0eh,79h,09h,18h
-    db 0a9h,01h,00h,00h,00h,74h,07h,0b8h,01h,00h,00h,00h,5bh,0c3h,33h,0c0h
-    db 5bh,0c3h
+    ; pollfd: descriptor, requested events and returned events.
+    mov eax,pulseSocket
+    mov pulsePoll,eax
+    mov word ptr pulsePoll[4],POLLIN
+    mov word ptr pulsePoll[6],0
+    .repeat
+        mov eax,SYS_POLL
+        mov ebx,offset pulsePoll
+        mov ecx,1
+        xor edx,edx
+        int 80h
+    .until eax != -EINTR
+    test eax,eax
+    jle nothing
+    movzx eax,word ptr pulsePoll[6]
+    .if eax & POLLIN
+        mov eax,1
+        ret
+    .endif
+nothing:
+    xor eax,eax
+    ret
 PulsePollReadable endp
 
 ; Handle a server message: request, underflow, overflow or end of stream.
 PulseHandleMessage proc uses ebx esi edi
-    db 53h,56h,57h,0e8h,83h,0f9h,0ffh,0ffh,8bh,0d8h,0e8h,7ch,0f9h,0ffh,0ffh,83h
-    db 0fbh,3dh,74h,18h,83h,0fbh,3fh,74h,3dh,83h,0fbh,3eh,74h,42h,83h,0fbh
-    db 40h,74h,47h,83h,0fbh,00h,74h,42h,5fh,5eh,5bh,0c3h,0e8h,5ah,0f9h,0ffh
-    db 0ffh,0e8h,55h,0f9h,0ffh,0ffh,01h,05h,3ch,7eh,0ah,18h,81h,3dh,3ch,7eh
-    db 0ah,18h,00h,77h,01h,00h,76h,0ah,0c7h,05h,3ch,7eh,0ah,18h,00h,77h
-    db 01h,00h,5fh,5eh,5bh,0c3h,0ffh,05h,44h,7eh,0ah,18h,5fh,5eh,5bh,0c3h
-    db 0ffh,05h,48h,7eh,0ah,18h,5fh,5eh,5bh,0c3h,0c7h,05h,40h,7eh,0ah,18h
-    db 00h,00h,00h,00h,5fh,5eh,5bh,0c3h
+    call PulseGetU32
+    mov ebx,eax
+    call PulseGetU32            ; request number
+    cmp ebx,PA_REQUEST
+    je moreWanted
+    cmp ebx,PA_UNDERFLOW
+    je underflow
+    cmp ebx,PA_OVERFLOW
+    je overflow
+    cmp ebx,PA_STREAM_KILLED
+    je streamLost
+    cmp ebx,PA_ERROR
+    je streamLost
+    ret
+moreWanted:
+    call PulseGetU32            ; stream index
+    call PulseGetU32
+    add streamCredit,eax
+    .if streamCredit > QUEUEBYTES
+        mov streamCredit,QUEUEBYTES
+    .endif
+    ret
+underflow:
+    inc streamUnderruns
+    ret
+overflow:
+    inc streamOverflows
+    ret
+streamLost:
+    mov streamReady,0
+    ret
 PulseHandleMessage endp
 
 ; Move queued buffers to the server whenever it asks for data.
 AudioThread proc uses ebx esi edi ebp
-    db 53h,56h,57h,55h,0e8h,65h,0fch,0ffh,0ffh,85h,0c0h,0fh,85h,0f2h,00h,00h
-    db 00h,83h,3dh,90h,7eh,0ah,18h,00h,74h,05h,0e9h,0e4h,00h,00h,00h,0e8h
-    db 12h,0ffh,0ffh,0ffh,85h,0c0h,74h,10h,0e8h,88h,0f8h,0ffh,0ffh,85h,0c0h,75h
-    db 07h,0e8h,52h,0ffh,0ffh,0ffh,0ebh,0e7h,83h,3dh,40h,7eh,0ah,18h,00h,0fh
-    db 84h,0b2h,00h,00h,00h,83h,3dh,90h,7eh,0ah,18h,00h,74h,05h,0e9h,0b0h
-    db 00h,00h,00h,83h,3dh,40h,7eh,0ah,18h,00h,75h,05h,0e9h,96h,00h,00h
-    db 00h,81h,3dh,3ch,7eh,0ah,18h,80h,0ch,00h,00h,0fh,82h,86h,00h,00h
-    db 00h,0a1h,8ch,7eh,0ah,18h,8bh,0d8h,0c1h,0e3h,05h,81h,0c3h,98h,0eh,0ch
-    db 18h,0f7h,43h,10h,10h,00h,00h,00h,74h,6dh,6ah,14h,68h,4ch,7eh,0ah
-    db 18h,0ffh,35h,0edh,40h,1ah,08h,0e8h,1fh,0dah,0ffh,0ffh,85h,0c0h,75h,4dh
-    db 0a1h,8ch,7eh,0ah,18h,69h,0c0h,80h,0ch,00h,00h,05h,98h,7eh,0ah,18h
-    db 68h,80h,0ch,00h,00h,50h,0ffh,35h,0edh,40h,1ah,08h,0e8h,0fah,0d9h,0ffh
-    db 0ffh,85h,0c0h,75h,28h,0c7h,43h,10h,00h,00h,00h,00h,0a1h,8ch,7eh,0ah
-    db 18h,40h,83h,0f8h,20h,72h,02h,33h,0c0h,0a3h,8ch,7eh,0ah,18h,81h,2dh
-    db 3ch,7eh,0ah,18h,80h,0ch,00h,00h,0e9h,58h,0ffh,0ffh,0ffh,0c7h,05h,40h
-    db 7eh,0ah,18h,00h,00h,00h,00h,6ah,01h,0e8h,42h,50h,0feh,0ffh,0e9h,0eh
-    db 0ffh,0ffh,0ffh,33h,0c0h,5dh,5fh,5eh,5bh,0c3h
+    call PulseSetup
+    test eax,eax
+    jnz finished
+    .while 1
+        .if audioStop
+            jmp finished
+        .endif
+        ; Handle everything the server has sent.
+        .while 1
+            call PulsePollReadable
+            test eax,eax
+            .break .if zero?
+            call PulseReadPacket
+            test eax,eax
+            .break .if !zero?
+            call PulseHandleMessage
+        .endw
+        cmp streamReady,0
+        je rest
+        ; Send waiting buffers while the server has room for them.
+        .while 1
+            .if audioStop
+                jmp finished
+            .endif
+            .if !streamReady
+                jmp rest
+            .endif
+            cmp streamCredit,CHUNK
+            jb rest
+            mov eax,playSlot
+            mov ebx,eax
+            shl ebx,5
+            add ebx,offset headers
+            test dword ptr [ebx+16],WAITING
+            jz rest
+            invoke WriteAll,pulseSocket,offset streamHeader,PA_HEADER
+            test eax,eax
+            .break .if !zero?
+            mov eax,playSlot
+            imul eax,CHUNK
+            add eax,offset audioQueue
+            invoke WriteAll,pulseSocket,eax,CHUNK
+            test eax,eax
+            .break .if !zero?
+            mov dword ptr [ebx+16],0
+            mov eax,playSlot
+            inc eax
+            .if eax >= SLOTS
+                xor eax,eax
+            .endif
+            mov playSlot,eax
+            sub streamCredit,CHUNK
+        .endw
+        ; A failed write ends the stream.
+        mov streamReady,0
+    rest:
+        invoke Sleep,1
+    .endw
+finished:
+    xor eax,eax
+    ret
 AudioThread endp
 
 ; Write a string to stderr.
-option prologue:none
 PulseLogStr proc uses esi edi,text:dword
-    db 55h,8bh,0ech,56h,57h,8bh,75h,08h,33h,0c9h,80h,3ch,0eh,00h,74h,03h
-    db 41h,0ebh,0f7h,85h,0c9h,74h,09h,51h,56h,6ah,02h,0e8h,91h,0d9h,0ffh,0ffh
-    db 5fh,5eh,0c9h,0c2h,04h,00h
+    mov esi,text
+    xor ecx,ecx
+    .while 1
+        .break .if byte ptr [esi+ecx] == 0
+        inc ecx
+    .endw
+    test ecx,ecx
+    .if !zero?
+        invoke WriteAll,STDERR,esi,ecx
+    .endif
+    ret
 PulseLogStr endp
-option prologue:prologuedef
 
 ; Write an unsigned decimal number to stderr.
-option prologue:none
 PulseLogNum proc uses ebx esi edi,value:dword
-    db 55h,8bh,0ech,53h,56h,57h,8bh,45h,08h,0bfh,7fh,7eh,0ah,18h,0c6h,07h
-    db 00h,0bbh,0ah,00h,00h,00h,85h,0c0h,75h,06h,4fh,0c6h,07h,30h,0ebh,0eh
-    db 33h,0d2h,0f7h,0f3h,80h,0c2h,30h,4fh,88h,17h,85h,0c0h,75h,0f2h,8dh,0dh
-    db 7fh,7eh,0ah,18h,2bh,0cfh,51h,57h,6ah,02h,0e8h,4ch,0d9h,0ffh,0ffh,5fh
-    db 5eh,5bh,0c9h,0c2h,04h,00h
+    mov eax,value
+    mov edi,offset numberText[sizeof numberText-1]
+    mov byte ptr [edi],0
+    mov ebx,10
+    test eax,eax
+    .if zero?
+        dec edi
+        mov byte ptr [edi],'0'
+    .else
+        .repeat
+            xor edx,edx
+            div ebx
+            add dl,'0'
+            dec edi
+            mov [edi],dl
+            test eax,eax
+        .until zero?
+    .endif
+    lea ecx,numberText[sizeof numberText-1]
+    sub ecx,edi
+    invoke WriteAll,STDERR,edi,ecx
+    ret
 PulseLogNum endp
-option prologue:prologuedef
 
 ; Report the stream counters if FH_AUDIO_LOG is set.
 PulseAudioLog proc uses ebx esi edi
-    db 53h,56h,57h,68h,5dh,40h,1ah,08h,0e8h,0efh,0d8h,0ffh,0ffh,85h,0c0h,74h
-    db 49h,68h,0c4h,40h,1ah,08h,0e8h,79h,0ffh,0ffh,0ffh,0ffh,35h,44h,7eh,0ah
-    db 18h,0e8h,94h,0ffh,0ffh,0ffh,68h,0d5h,40h,1ah,08h,0e8h,64h,0ffh,0ffh,0ffh
-    db 0ffh,35h,48h,7eh,0ah,18h,0e8h,7fh,0ffh,0ffh,0ffh,68h,0e1h,40h,1ah,08h
-    db 0e8h,4fh,0ffh,0ffh,0ffh,0ffh,35h,0f4h,0f6h,0bfh,0ch,0e8h,6ah,0ffh,0ffh,0ffh
-    db 68h,0ebh,40h,1ah,08h,0e8h,3ah,0ffh,0ffh,0ffh,5fh,5eh,5bh,0c3h
+    invoke FindEnv,offset audioLogKey
+    test eax,eax
+    .if !zero?
+        invoke PulseLogStr,offset underrunText
+        invoke PulseLogNum,streamUnderruns
+        invoke PulseLogStr,offset overflowText
+        invoke PulseLogNum,streamOverflows
+        invoke PulseLogStr,offset droppedText
+        invoke PulseLogNum,dropped
+        invoke PulseLogStr,offset newLine
+    .endif
+    ret
 PulseAudioLog endp
