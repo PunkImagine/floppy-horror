@@ -13,6 +13,9 @@ X_PUT_IMAGE equ 72
 X_QUERY_EXTENSION equ 98
 RANDR_GET_MONITORS equ 42       ; extension requests
 XTEST_FAKE_INPUT equ 2
+X_PROTOCOL equ 11               ; connection setup
+X_SETUP_SUCCESS equ 1
+X_REPLY equ 1                   ; packet types below the events, 0 is an error
 XE_KEY_PRESS equ 2              ; events
 XE_KEY_RELEASE equ 3
 XE_BUTTON_PRESS equ 4
@@ -25,6 +28,9 @@ XE_DESTROY equ 17
 XE_CONFIGURE equ 22
 XA_STRING equ 31
 XA_WM_NAME equ 39
+PROP_PREPEND equ 1              ; ChangeProperty mode
+UNIX_ADDRESS_BYTES equ 110      ; size of sockaddr_un
+AUTH_PATH_LIMIT equ 200         ; paths of this length or more are ignored
 ESCAPE_ACTION equ 20000000h     ; internal actions beside the shared key bits
 SCREEN_ACTION equ 10000000h
 
@@ -95,233 +101,682 @@ underWsl dd ?
 .code
 
 ; Return the value of an environment variable or zero.
-option prologue:none
 FindEnv proc uses ebx esi edi edx,key:dword
-    db 55h,8bh,0ech,53h,56h,57h,52h,8bh,35h,48h,7bh,1ah,08h,85h,0f6h,74h
-    db 2eh,8bh,16h,85h,0d2h,74h,28h,8bh,5dh,08h,8bh,0fah,8ah,03h,84h,0c0h
-    db 74h,08h,3ah,07h,75h,14h,43h,47h,0ebh,0f2h,80h,3fh,3dh,75h,0bh,8dh
-    db 47h,01h,5ah,5fh,5eh,5bh,0c9h,0c2h,04h,00h,83h,0c6h,04h,0ebh,0d2h,33h
-    db 0c0h,5ah,5fh,5eh,5bh,0c9h,0c2h,04h,00h
+    mov esi,environment
+    test esi,esi
+    jz missing
+nextEntry:
+    mov edx,[esi]
+    test edx,edx
+    jz missing
+    mov ebx,key
+    mov edi,edx
+    .repeat
+        mov al,[ebx]
+        test al,al
+        jz keyMatches
+        cmp al,[edi]
+        jne otherEntry
+        inc ebx
+        inc edi
+    .until 0
+keyMatches:
+    .if byte ptr [edi] == '='
+        lea eax,[edi+1]
+        ret
+    .endif
+otherEntry:
+    add esi,4
+    jmp nextEntry
+missing:
+    xor eax,eax
+    ret
 FindEnv endp
-option prologue:prologuedef
 
 ; Write the whole buffer. Zero means success, -1 an error.
-option prologue:none
 WriteAll proc uses ebx esi edi,handle:dword,buffer:dword,amount:dword
-    db 55h,8bh,0ech,53h,56h,57h,8bh,5dh,08h,8bh,75h,0ch,8bh,7dh,10h,85h
-    db 0ffh,74h,1ah,0b8h,04h,00h,00h,00h,8bh,0ceh,8bh,0d7h,0cdh,80h,83h,0f8h
-    db 0fch,74h,0ech,85h,0c0h,7eh,0fh,03h,0f0h,2bh,0f8h,0ebh,0e2h,33h,0c0h,5fh
-    db 5eh,5bh,0c9h,0c2h,0ch,00h,0b8h,0ffh,0ffh,0ffh,0ffh,5fh,5eh,5bh,0c9h,0c2h
-    db 0ch,00h
+    mov ebx,handle
+    mov esi,buffer
+    mov edi,amount
+writeMore:
+    test edi,edi
+    jz finished
+    mov eax,SYS_WRITE
+    mov ecx,esi
+    mov edx,edi
+    int 80h
+    cmp eax,-EINTR
+    je writeMore
+    test eax,eax
+    jle failed
+    add esi,eax
+    sub edi,eax
+    jmp writeMore
+finished:
+    xor eax,eax
+    ret
+failed:
+    mov eax,-1
+    ret
 WriteAll endp
-option prologue:prologuedef
 
 ; Read exactly this many bytes. Zero means success, -1 an error.
-option prologue:none
 ReadExact proc uses ebx esi edi,handle:dword,buffer:dword,amount:dword
-    db 55h,8bh,0ech,53h,56h,57h,8bh,5dh,08h,8bh,75h,0ch,8bh,7dh,10h,85h
-    db 0ffh,74h,1ah,0b8h,03h,00h,00h,00h,8bh,0ceh,8bh,0d7h,0cdh,80h,83h,0f8h
-    db 0fch,74h,0ech,85h,0c0h,7eh,0fh,03h,0f0h,2bh,0f8h,0ebh,0e2h,33h,0c0h,5fh
-    db 5eh,5bh,0c9h,0c2h,0ch,00h,0b8h,0ffh,0ffh,0ffh,0ffh,5fh,5eh,5bh,0c9h,0c2h
-    db 0ch,00h
+    mov ebx,handle
+    mov esi,buffer
+    mov edi,amount
+readMore:
+    test edi,edi
+    jz finished
+    mov eax,SYS_READ
+    mov ecx,esi
+    mov edx,edi
+    int 80h
+    cmp eax,-EINTR
+    je readMore
+    test eax,eax
+    jle failed
+    add esi,eax
+    sub edi,eax
+    jmp readMore
+finished:
+    xor eax,eax
+    ret
+failed:
+    mov eax,-1
+    ret
 ReadExact endp
-option prologue:prologuedef
 
 ; Return the next resource ID of this client.
 X11AllocID proc
-    db 0a1h,00h,0aeh,0ch,16h,0ffh,05h,00h,0aeh,0ch,16h,23h,05h,0fch,0adh,0ch
-    db 16h,0bh,05h,0f8h,0adh,0ch,16h,0c3h
+    mov eax,xNextId
+    inc xNextId
+    and eax,xIdMask
+    or eax,xIdBase
+    ret
 X11AllocID endp
 
 ; Send one request to the X server.
-option prologue:none
 X11SendRequest proc buffer:dword,amount:dword
-    db 55h,8bh,0ech,0ffh,75h,0ch,0ffh,75h,08h,0ffh,35h,0eeh,3fh,1ah,08h,0e8h
-    db 50h,0ffh,0ffh,0ffh,0c9h,0c2h,08h,00h
+    invoke WriteAll,xSocket,buffer,amount
+    ret
 X11SendRequest endp
-option prologue:prologuedef
 
 ; Wait for a reply. Dispatch events and skip errors that arrive before it.
+; The first 32 bytes land in xPacket, the rest in xReplyData.
 X11ReadReply proc
-    db 55h,8bh,0ech,83h,0c4h,0fch,8dh,05h,5ch,32h,0eh,16h,6ah,20h,50h,0ffh
-    db 35h,0eeh,3fh,1ah,08h,0e8h,74h,0ffh,0ffh,0ffh,85h,0c0h,75h,47h,0a0h,5ch
-    db 32h,0eh,16h,84h,0c0h,74h,3ch,3ch,01h,74h,07h,0e8h,61h,12h,00h,00h
-    db 0ebh,0d4h,0a1h,60h,32h,0eh,16h,0c1h,0e0h,02h,89h,45h,0fch,85h,0c0h,74h
-    db 1eh,3dh,00h,00h,01h,00h,77h,1dh,8dh,0dh,7ch,32h,0eh,16h,50h,51h
-    db 0ffh,35h,0eeh,3fh,1ah,08h,0e8h,33h,0ffh,0ffh,0ffh,85h,0c0h,75h,06h,33h
-    db 0c0h,0c9h,0c3h,0ebh,0a1h,0b8h,0ffh,0ffh,0ffh,0ffh,0c9h,0c3h
+    local replyBytes:dword
+nextPacket:
+    lea eax,xPacket
+    invoke ReadExact,xSocket,eax,sizeof xPacket
+    test eax,eax
+    jnz failed
+    mov al,xPacket
+    test al,al                  ; X_ERROR
+    jz skipError
+    cmp al,X_REPLY
+    je replyFound
+    call X11HandleEvent
+    jmp nextPacket
+replyFound:
+    mov eax,dword ptr xPacket[4]
+    shl eax,2                   ; the length counts dwords
+    mov replyBytes,eax
+    test eax,eax
+    .if !zero?
+        cmp eax,sizeof xReplyData
+        ja failed
+        lea ecx,xReplyData
+        invoke ReadExact,xSocket,ecx,eax
+        test eax,eax
+        jnz failed
+    .endif
+    xor eax,eax
+    ret
+skipError:
+    jmp nextPacket
+failed:
+    mov eax,-1
+    ret
 X11ReadReply endp
 
 ; Round trip with GetInputFocus, then serve a requested pointer warp.
 X11Sync proc
-    db 0c6h,05h,0d4h,0afh,0ch,16h,2bh,0c6h,05h,0d5h,0afh,0ch,16h,00h,66h,0c7h
-    db 05h,0d6h,0afh,0ch,16h,01h,00h,6ah,04h,68h,0d4h,0afh,0ch,16h,0e8h,59h
-    db 0ffh,0ffh,0ffh,0e8h,6ch,0ffh,0ffh,0ffh,0e8h,44h,0fh,00h,00h,0c3h
+    mov xRequest,X_GET_INPUT_FOCUS
+    mov xRequest[1],0
+    mov word ptr xRequest[2],1
+    invoke X11SendRequest,offset xRequest,4
+    call X11ReadReply
+    call X11FlushWarp
+    ret
 X11Sync endp
 
 ; Read one 32-byte packet.
 X11ReadPacket proc
-    db 6ah,20h,68h,5ch,32h,0eh,16h,0ffh,35h,0eeh,3fh,1ah,08h,0e8h,0e2h,0feh
-    db 0ffh,0ffh,0c3h
+    invoke ReadExact,xSocket,offset xPacket,sizeof xPacket
+    ret
 X11ReadPacket endp
 
+; socketcall with its arguments at ESP. Drops them and tests the result in EAX.
+xSocketCall macro number
+    mov eax,SYS_SOCKETCALL
+    mov ebx,number
+    mov ecx,esp
+    int 80h
+    add esp,16
+    test eax,eax
+endm
+
 ; Connect to the display socket, by path first, then in the abstract namespace.
+; Zero means success. A host in front of the colon in DISPLAY is ignored.
 X11Connect proc uses ebx esi edi
-    db 53h,56h,57h,68h,0b8h,3fh,1ah,08h,0e8h,49h,0feh,0ffh,0ffh,85h,0c0h,0fh
-    db 84h,0d5h,01h,00h,00h,8bh,0f0h,8ah,06h,84h,0c0h,0fh,84h,0c9h,01h,00h
-    db 00h,3ch,3ah,74h,03h,46h,0ebh,0efh,46h,0bfh,38h,0aeh,0ch,16h,33h,0c9h
-    db 33h,0d2h,8ah,06h,3ch,30h,72h,18h,3ch,39h,77h,14h,83h,0f9h,0eh,73h
-    db 0fh,88h,04h,0fh,41h,6bh,0d2h,0ah,83h,0e8h,30h,03h,0d0h,46h,0ebh,0e2h
-    db 85h,0c9h,74h,06h,0c6h,04h,0fh,00h,0ebh,0eh,0c6h,07h,30h,0c6h,47h,01h
-    db 00h,0b9h,01h,00h,00h,00h,33h,0d2h,89h,0dh,48h,0aeh,0ch,16h,89h,15h
-    db 4ch,0aeh,0ch,16h,0beh,87h,3fh,1ah,08h,0bfh,50h,0aeh,0ch,16h,0ach,84h
-    db 0c0h,74h,03h,0aah,0ebh,0f8h,0beh,38h,0aeh,0ch,16h,0ach,84h,0c0h,74h,03h
-    db 0aah,0ebh,0f8h,0c6h,07h,00h,0bfh,7ch,32h,0fh,16h,33h,0c0h,0b9h,20h,00h
-    db 00h,00h,0f3h,0abh,66h,0c7h,05h,7ch,32h,0fh,16h,01h,00h,0beh,50h,0aeh
-    db 0ch,16h,0bfh,7eh,32h,0fh,16h,0ach,84h,0c0h,74h,03h,0aah,0ebh,0f8h,83h
-    db 0ech,10h,0c7h,04h,24h,01h,00h,00h,00h,0c7h,44h,24h,04h,01h,00h,00h
-    db 00h,0c7h,44h,24h,08h,00h,00h,00h,00h,0b8h,66h,00h,00h,00h,0bbh,01h
-    db 00h,00h,00h,8bh,0cch,0cdh,80h,83h,0c4h,10h,85h,0c0h,0fh,88h,0f8h,00h
-    db 00h,00h,0a3h,0eeh,3fh,1ah,08h,83h,0ech,10h,89h,04h,24h,0c7h,44h,24h
-    db 04h,7ch,32h,0fh,16h,0c7h,44h,24h,08h,6eh,00h,00h,00h,0b8h,66h,00h
-    db 00h,00h,0bbh,03h,00h,00h,00h,8bh,0cch,0cdh,80h,83h,0c4h,10h,85h,0c0h
-    db 0fh,89h,0a7h,00h,00h,00h,8bh,1dh,0eeh,3fh,1ah,08h,0b8h,06h,00h,00h
-    db 00h,0cdh,80h,0bfh,7ch,32h,0fh,16h,33h,0c0h,0b9h,20h,00h,00h,00h,0f3h
-    db 0abh,66h,0c7h,05h,7ch,32h,0fh,16h,01h,00h,0c6h,05h,7eh,32h,0fh,16h
-    db 00h,0beh,50h,0aeh,0ch,16h,0bfh,7fh,32h,0fh,16h,33h,0c9h,0ach,0aah,41h
-    db 84h,0c0h,75h,0f9h,83h,0c1h,02h,89h,0dh,0d0h,0aeh,0ch,16h,83h,0ech,10h
-    db 0c7h,04h,24h,01h,00h,00h,00h,0c7h,44h,24h,04h,01h,00h,00h,00h,0c7h
-    db 44h,24h,08h,00h,00h,00h,00h,0b8h,66h,00h,00h,00h,0bbh,01h,00h,00h
-    db 00h,8bh,0cch,0cdh,80h,83h,0c4h,10h,85h,0c0h,78h,4eh,0a3h,0eeh,3fh,1ah
-    db 08h,83h,0ech,10h,89h,04h,24h,0c7h,44h,24h,04h,7ch,32h,0fh,16h,0a1h
-    db 0d0h,0aeh,0ch,16h,89h,44h,24h,08h,0b8h,66h,00h,00h,00h,0bbh,03h,00h
-    db 00h,00h,8bh,0cch,0cdh,80h,83h,0c4h,10h,85h,0c0h,78h,06h,33h,0c0h,5fh
-    db 5eh,5bh,0c3h,8bh,1dh,0eeh,3fh,1ah,08h,0b8h,06h,00h,00h,00h,0cdh,80h
-    db 0c7h,05h,0eeh,3fh,1ah,08h,0ffh,0ffh,0ffh,0ffh,0b8h,0ffh,0ffh,0ffh,0ffh,5fh
-    db 5eh,5bh,0c3h
+    invoke FindEnv,offset xDisplayKey
+    test eax,eax
+    jz failed
+    mov esi,eax
+    .repeat
+        mov al,[esi]
+        test al,al
+        jz failed
+        .break .if al == ':'
+        inc esi
+    .until 0
+    inc esi
+    mov edi,offset xDisplayDigits
+    xor ecx,ecx
+    xor edx,edx
+    .repeat
+        mov al,[esi]
+        .break .if al < '0' || al > '9' || ecx >= sizeof xDisplayDigits-2
+        mov [edi+ecx],al
+        inc ecx
+        imul edx,edx,10
+        sub eax,'0'
+        add edx,eax             ; inexact, EAX keeps upper address bytes; only the text is used
+        inc esi
+    .until 0
+    test ecx,ecx
+    .if !zero?
+        mov byte ptr [edi+ecx],0
+    .else
+        mov byte ptr [edi],'0'
+        mov byte ptr [edi+1],0
+        mov ecx,1
+        xor edx,edx
+    .endif
+    mov xDisplayLength,ecx
+    mov xDisplayNumber,edx
+
+    mov esi,offset xSocketPath
+    mov edi,offset xPath
+    .repeat
+        lodsb
+        test al,al
+        .break .if zero?
+        stosb
+    .until 0
+    mov esi,offset xDisplayDigits
+    .repeat
+        lodsb
+        test al,al
+        .break .if zero?
+        stosb
+    .until 0
+    mov byte ptr [edi],0
+
+    mov edi,offset xAddress
+    xor eax,eax
+    mov ecx,sizeof xAddress/4
+    rep stosd
+    mov word ptr xAddress,AF_UNIX
+    mov esi,offset xPath
+    mov edi,offset xAddress[2]
+    .repeat
+        lodsb
+        test al,al
+        .break .if zero?
+        stosb
+    .until 0
+    sub esp,16
+    mov dword ptr [esp],AF_UNIX
+    mov dword ptr [esp+4],SOCK_STREAM
+    mov dword ptr [esp+8],0
+    xSocketCall SOCKET_CREATE
+    js failed
+    mov xSocket,eax
+    sub esp,16
+    mov [esp],eax
+    mov dword ptr [esp+4],offset xAddress
+    mov dword ptr [esp+8],UNIX_ADDRESS_BYTES
+    xSocketCall SOCKET_CONNECT
+    .if sign?
+        mov ebx,xSocket
+        mov eax,SYS_CLOSE
+        int 80h
+        ; An abstract name starts with a zero byte and ends with the address size.
+        mov edi,offset xAddress
+        xor eax,eax
+        mov ecx,sizeof xAddress/4
+        rep stosd
+        mov word ptr xAddress,AF_UNIX
+        mov xAddress[2],0
+        mov esi,offset xPath
+        mov edi,offset xAddress[3]
+        xor ecx,ecx
+        .repeat
+            lodsb
+            stosb
+            inc ecx
+            test al,al
+        .until zero?
+        add ecx,2               ; family and leading zero, without the terminator
+        mov xAddressSize,ecx
+        sub esp,16
+        mov dword ptr [esp],AF_UNIX
+        mov dword ptr [esp+4],SOCK_STREAM
+        mov dword ptr [esp+8],0
+        xSocketCall SOCKET_CREATE
+        js failed
+        mov xSocket,eax
+        sub esp,16
+        mov [esp],eax
+        mov dword ptr [esp+4],offset xAddress
+        mov eax,xAddressSize
+        mov [esp+8],eax
+        xSocketCall SOCKET_CONNECT
+        js refused
+    .endif
+    xor eax,eax
+    ret
+refused:
+    mov ebx,xSocket
+    mov eax,SYS_CLOSE
+    int 80h
+    mov xSocket,-1
+failed:
+    mov eax,-1
+    ret
 X11Connect endp
 
-; Look up the MIT-MAGIC-COOKIE-1 entry for this display.
+; Take one counted field of the authority file at EDI: a big-endian word with
+; the size, then the bytes. Leaves the loop at noEntry when the file ends early.
+authField macro start,bytes
+    lea eax,[edi+2]
+    cmp eax,limit
+    ja noEntry
+    movzx eax,word ptr [edi]
+    rol ax,8
+    add edi,2
+    mov start,edi
+    mov bytes,eax
+    add edi,eax
+    cmp edi,limit
+    ja noEntry
+endm
+
+; Look up the MIT-MAGIC-COOKIE-1 entry for this display. Only the display number
+; is compared, not the host. Without an entry both sizes stay zero.
 X11LoadAuth proc uses ebx esi edi edx ecx
-    db 55h,8bh,0ech,83h,0c4h,0e0h,53h,56h,57h,52h,51h,0c7h,05h,54h,32h,0eh
-    db 16h,00h,00h,00h,00h,0c7h,05h,58h,32h,0eh,16h,00h,00h,00h,00h,68h
-    db 0c0h,3fh,1ah,08h,0e8h,3ah,0fch,0ffh,0ffh,85h,0c0h,75h,47h,68h,0cbh,3fh
-    db 1ah,08h,0e8h,2ch,0fch,0ffh,0ffh,85h,0c0h,0fh,84h,0ceh,01h,00h,00h,8bh
-    db 0f0h,0bfh,0d4h,0aeh,0ch,16h,0b9h,0c8h,00h,00h,00h,8ah,06h,84h,0c0h,74h
-    db 0dh,49h,0fh,84h,0b5h,01h,00h,00h,88h,07h,47h,46h,0ebh,0edh,0beh,98h
-    db 3fh,1ah,08h,8ah,06h,88h,07h,47h,46h,84h,0c0h,75h,0f6h,0b8h,0d4h,0aeh
-    db 0ch,16h,0ebh,27h,8bh,0f0h,0bfh,0d4h,0aeh,0ch,16h,0b9h,0c8h,00h,00h,00h
-    db 8ah,06h,84h,0c0h,74h,0dh,49h,0fh,84h,80h,01h,00h,00h,88h,07h,47h
-    db 46h,0ebh,0edh,0c6h,07h,00h,0b8h,0d4h,0aeh,0ch,16h,8bh,0d8h,0b8h,05h,00h
-    db 00h,00h,33h,0c9h,33h,0d2h,0cdh,80h,85h,0c0h,0fh,88h,5dh,01h,00h,00h
-    db 8bh,0d8h,0beh,0d4h,31h,0dh,16h,0bfh,0d4h,31h,0eh,16h,8bh,0d7h,2bh,0d6h
-    db 7eh,16h,0b8h,03h,00h,00h,00h,8bh,0ceh,0cdh,80h,83h,0f8h,0fch,74h,0ech
-    db 85h,0c0h,7eh,04h,03h,0f0h,0ebh,0e4h,8bh,0dbh,0b8h,06h,00h,00h,00h,0cdh
-    db 80h,0c7h,45h,0fch,0d4h,31h,0dh,16h,89h,75h,0f8h,8bh,7dh,0fch,8dh,47h
-    db 02h,3bh,45h,0f8h,0fh,87h,13h,01h,00h,00h,83h,0c7h,02h,0fh,0b7h,07h
-    db 66h,0c1h,0c0h,08h,83h,0c7h,02h,03h,0f8h,3bh,7dh,0f8h,0fh,87h,0fbh,00h
-    db 00h,00h,8dh,47h,02h,3bh,45h,0f8h,0fh,87h,0efh,00h,00h,00h,0fh,0b7h
-    db 07h,66h,0c1h,0c0h,08h,83h,0c7h,02h,89h,7dh,0f4h,89h,45h,0f0h,03h,0f8h
-    db 3bh,7dh,0f8h,0fh,87h,0d4h,00h,00h,00h,8dh,47h,02h,3bh,45h,0f8h,0fh
-    db 87h,0c8h,00h,00h,00h,0fh,0b7h,07h,66h,0c1h,0c0h,08h,83h,0c7h,02h,89h
-    db 7dh,0ech,89h,45h,0e8h,03h,0f8h,3bh,7dh,0f8h,0fh,87h,0adh,00h,00h,00h
-    db 8dh,47h,02h,3bh,45h,0f8h,0fh,87h,0a1h,00h,00h,00h,0fh,0b7h,07h,66h
-    db 0c1h,0c0h,08h,83h,0c7h,02h,89h,7dh,0e4h,89h,45h,0e0h,03h,0f8h,3bh,7dh
-    db 0f8h,0fh,87h,86h,00h,00h,00h,89h,7dh,0fch,83h,7dh,0e8h,12h,0fh,85h
-    db 57h,0ffh,0ffh,0ffh,8bh,75h,0ech,0bfh,0a5h,3fh,1ah,08h,0b9h,12h,00h,00h
-    db 00h,0f3h,0a6h,0fh,85h,42h,0ffh,0ffh,0ffh,8bh,45h,0f0h,3bh,05h,48h,0aeh
-    db 0ch,16h,0fh,85h,33h,0ffh,0ffh,0ffh,8bh,75h,0f4h,0bfh,38h,0aeh,0ch,16h
-    db 8bh,0c8h,0f3h,0a6h,0fh,85h,21h,0ffh,0ffh,0ffh,8bh,45h,0e8h,83h,0f8h,40h
-    db 76h,05h,0b8h,40h,00h,00h,00h,0a3h,54h,32h,0eh,16h,8bh,75h,0ech,0bfh
-    db 0d4h,31h,0eh,16h,8bh,0c8h,0f3h,0a4h,8bh,45h,0e0h,83h,0f8h,40h,76h,05h
-    db 0b8h,40h,00h,00h,00h,0a3h,58h,32h,0eh,16h,8bh,75h,0e4h,0bfh,14h,32h
-    db 0eh,16h,8bh,0c8h,0f3h,0a4h,59h,5ah,5fh,5eh,5bh,0c9h,0c3h,59h,5ah,5fh
-    db 5eh,5bh,0c9h,0c3h
+    local cursor:dword,limit:dword,display:dword,displaySize:dword
+    local authKind:dword,kindSize:dword,cookie:dword,cookieSize:dword
+    mov xAuthNameSize,0
+    mov xAuthCookieSize,0
+    invoke FindEnv,offset xAuthorityKey
+    test eax,eax
+    .if zero?
+        invoke FindEnv,offset xHomeKey
+        test eax,eax
+        jz noEntry
+        mov esi,eax
+        mov edi,offset xAuthPath
+        mov ecx,AUTH_PATH_LIMIT
+        .repeat
+            mov al,[esi]
+            test al,al
+            .break .if zero?
+            dec ecx
+            jz noEntry
+            mov [edi],al
+            inc edi
+            inc esi
+        .until 0
+        mov esi,offset xAuthFile
+        .repeat
+            mov al,[esi]
+            mov [edi],al
+            inc edi
+            inc esi
+            test al,al
+        .until zero?
+        mov eax,offset xAuthPath
+    .else
+        mov esi,eax
+        mov edi,offset xAuthPath
+        mov ecx,AUTH_PATH_LIMIT
+        .repeat
+            mov al,[esi]
+            test al,al
+            .break .if zero?
+            dec ecx
+            jz noEntry
+            mov [edi],al
+            inc edi
+            inc esi
+        .until 0
+        mov byte ptr [edi],0
+        mov eax,offset xAuthPath
+    .endif
+    mov ebx,eax
+    mov eax,SYS_OPEN
+    xor ecx,ecx                 ; O_RDONLY
+    xor edx,edx
+    int 80h
+    test eax,eax
+    js noEntry
+    mov ebx,eax
+    mov esi,offset xAuthData
+    mov edi,offset xAuthData+sizeof xAuthData
+readMore:
+    mov edx,edi
+    sub edx,esi
+    jle fileRead
+    mov eax,SYS_READ
+    mov ecx,esi
+    int 80h
+    cmp eax,-EINTR
+    je readMore
+    test eax,eax
+    jle fileRead
+    add esi,eax
+    jmp readMore
+fileRead:
+    mov ebx,ebx                 ; still the file descriptor
+    mov eax,SYS_CLOSE
+    int 80h
+    mov cursor,offset xAuthData
+    mov limit,esi
+
+    ; An entry is a family word and four counted fields: host, display, kind, cookie.
+nextEntry:
+    mov edi,cursor
+    lea eax,[edi+2]
+    cmp eax,limit
+    ja noEntry
+    add edi,2                   ; any family
+    movzx eax,word ptr [edi]
+    rol ax,8
+    add edi,2
+    add edi,eax                 ; any host
+    cmp edi,limit
+    ja noEntry
+    authField display,displaySize
+    authField authKind,kindSize
+    authField cookie,cookieSize
+    mov cursor,edi
+    cmp kindSize,sizeof xCookieName-1
+    jne nextEntry
+    mov esi,authKind
+    mov edi,offset xCookieName
+    mov ecx,sizeof xCookieName-1
+    repe cmpsb
+    jne nextEntry
+    mov eax,displaySize
+    cmp eax,xDisplayLength
+    jne nextEntry
+    mov esi,display
+    mov edi,offset xDisplayDigits
+    mov ecx,eax
+    repe cmpsb
+    jne nextEntry
+    mov eax,kindSize
+    .if eax > sizeof xAuthName
+        mov eax,sizeof xAuthName
+    .endif
+    mov xAuthNameSize,eax
+    mov esi,authKind
+    mov edi,offset xAuthName
+    mov ecx,eax
+    rep movsb
+    mov eax,cookieSize
+    .if eax > sizeof xAuthCookie
+        mov eax,sizeof xAuthCookie
+    .endif
+    mov xAuthCookieSize,eax
+    mov esi,cookie
+    mov edi,offset xAuthCookie
+    mov ecx,eax
+    rep movsb
+    ret
+noEntry:
+    ret
 X11LoadAuth endp
 
 ; Send the connection setup and keep the first screen of the answer.
+; Zero means success, -1 a refused or broken connection.
 X11SetupConnection proc uses ebx esi edi
-    db 55h,8bh,0ech,83h,0c4h,0e0h,53h,56h,57h,0bfh,0d4h,0afh,0ch,16h,33h,0c0h
-    db 0b9h,80h,00h,00h,00h,0f3h,0abh,0c6h,05h,0d4h,0afh,0ch,16h,6ch,0c6h,05h
-    db 0d6h,0afh,0ch,16h,0bh,66h,0a1h,54h,32h,0eh,16h,66h,0a3h,0dah,0afh,0ch
-    db 16h,66h,0a1h,58h,32h,0eh,16h,66h,0a3h,0dch,0afh,0ch,16h,8dh,3dh,0e0h
-    db 0afh,0ch,16h,0beh,0d4h,31h,0eh,16h,8bh,0dh,54h,32h,0eh,16h,0f3h,0a4h
-    db 8bh,0c7h,2dh,0d4h,0afh,0ch,16h,83h,0c0h,03h,83h,0e0h,0fch,8dh,0b8h,0d4h
-    db 0afh,0ch,16h,0beh,14h,32h,0eh,16h,8bh,0dh,58h,32h,0eh,16h,0f3h,0a4h
-    db 8bh,0c7h,2dh,0d4h,0afh,0ch,16h,83h,0c0h,03h,83h,0e0h,0fch,50h,68h,0d4h
-    db 0afh,0ch,16h,0ffh,35h,0eeh,3fh,1ah,08h,0e8h,0ah,0fah,0ffh,0ffh,85h,0c0h
-    db 0fh,85h,4ch,01h,00h,00h,6ah,08h,68h,7ch,32h,0eh,16h,0ffh,35h,0eeh
-    db 3fh,1ah,08h,0e8h,32h,0fah,0ffh,0ffh,85h,0c0h,0fh,85h,32h,01h,00h,00h
-    db 80h,3dh,7ch,32h,0eh,16h,01h,0fh,85h,25h,01h,00h,00h,0fh,0b7h,05h
-    db 82h,32h,0eh,16h,0c1h,0e0h,02h,3dh,00h,80h,00h,00h,0fh,87h,10h,01h
-    db 00h,00h,50h,68h,0d4h,0b1h,0ch,16h,0ffh,35h,0eeh,3fh,1ah,08h,0e8h,0f7h
-    db 0f9h,0ffh,0ffh,85h,0c0h,0fh,85h,0f7h,00h,00h,00h,0beh,0d4h,0b1h,0ch,16h
-    db 8bh,46h,04h,0a3h,0f8h,0adh,0ch,16h,8bh,46h,08h,0a3h,0fch,0adh,0ch,16h
-    db 0fh,0b7h,46h,12h,0a3h,0f4h,0adh,0ch,16h,0fh,0b6h,46h,14h,89h,45h,0f0h
-    db 0fh,0b6h,46h,15h,89h,45h,0f4h,0fh,0b6h,46h,1ah,0a3h,14h,0aeh,0ch,16h
-    db 0fh,0b6h,46h,1bh,0a3h,18h,0aeh,0ch,16h,0fh,0b7h,46h,10h,89h,45h,0fch
-    db 83h,0c0h,03h,83h,0e0h,0fch,89h,45h,0f8h,0b8h,20h,00h,00h,00h,03h,45h
-    db 0f8h,89h,45h,0ech,8bh,45h,0f4h,0c1h,0e0h,03h,03h,45h,0ech,05h,0d4h,0b1h
-    db 0ch,16h,89h,45h,0e8h,8bh,0f8h,8bh,07h,0a3h,0d8h,0adh,0ch,16h,8bh,47h
-    db 08h,0a3h,0ch,0aeh,0ch,16h,8bh,47h,0ch,0a3h,10h,0aeh,0ch,16h,0fh,0b7h
-    db 47h,14h,0a3h,0e4h,0adh,0ch,16h,0fh,0b7h,47h,16h,0a3h,0e8h,0adh,0ch,16h
-    db 8bh,47h,20h,0a3h,0dch,0adh,0ch,16h,0fh,0b6h,47h,26h,0a3h,0e0h,0adh,0ch
-    db 16h,0c7h,05h,0ech,0adh,0ch,16h,20h,00h,00h,00h,0c7h,05h,0f0h,0adh,0ch
-    db 16h,20h,00h,00h,00h,33h,0dbh,8bh,75h,0ech,81h,0c6h,0d4h,0b1h,0ch,16h
-    db 8bh,4dh,0f4h,85h,0c9h,74h,24h,8ah,06h,3ah,05h,0e0h,0adh,0ch,16h,75h
-    db 14h,0fh,0b6h,46h,01h,0a3h,0ech,0adh,0ch,16h,0fh,0b6h,46h,02h,0a3h,0f0h
-    db 0adh,0ch,16h,0ebh,06h,83h,0c6h,08h,49h,0ebh,0d8h,33h,0c0h,5fh,5eh,5bh
-    db 0c9h,0c3h,0b8h,0ffh,0ffh,0ffh,0ffh,5fh,5eh,5bh,0c9h,0c3h
+    local vendorSize:dword,vendorPadded:dword,formatCount:dword,screenCount:dword
+    local formatOffset:dword,screen:dword,spare[2]:dword ; spare is unused
+    mov edi,offset xRequest
+    xor eax,eax
+    mov ecx,sizeof xRequest/4
+    rep stosd
+    mov xRequest,'l'            ; little-endian client
+    mov xRequest[2],X_PROTOCOL
+    mov ax,word ptr xAuthNameSize
+    mov word ptr xRequest[6],ax
+    mov ax,word ptr xAuthCookieSize
+    mov word ptr xRequest[8],ax
+    lea edi,xRequest[12]
+    mov esi,offset xAuthName
+    mov ecx,xAuthNameSize
+    rep movsb
+    mov eax,edi
+    sub eax,offset xRequest
+    add eax,3                   ; name and cookie are padded to dwords
+    and eax,-4
+    lea edi,xRequest[eax]
+    mov esi,offset xAuthCookie
+    mov ecx,xAuthCookieSize
+    rep movsb
+    mov eax,edi
+    sub eax,offset xRequest
+    add eax,3
+    and eax,-4
+    invoke WriteAll,xSocket,offset xRequest,eax
+    test eax,eax
+    jnz failed
+    invoke ReadExact,xSocket,offset xReplyData,8
+    test eax,eax
+    jnz failed
+    cmp xReplyData,X_SETUP_SUCCESS
+    jne failed
+    movzx eax,word ptr xReplyData[6]
+    shl eax,2
+    cmp eax,sizeof xSetup
+    ja failed
+    invoke ReadExact,xSocket,offset xSetup,eax
+    test eax,eax
+    jnz failed
+
+    mov esi,offset xSetup
+    mov eax,[esi+4]
+    mov xIdBase,eax
+    mov eax,[esi+8]
+    mov xIdMask,eax
+    movzx eax,word ptr [esi+18]
+    mov xMaxRequest,eax
+    movzx eax,byte ptr [esi+20]
+    mov screenCount,eax
+    movzx eax,byte ptr [esi+21]
+    mov formatCount,eax
+    movzx eax,byte ptr [esi+26]
+    mov xMinKey,eax
+    movzx eax,byte ptr [esi+27]
+    mov xMaxKey,eax
+    movzx eax,word ptr [esi+16]
+    mov vendorSize,eax
+    add eax,3
+    and eax,-4
+    mov vendorPadded,eax
+    ; The vendor name follows the 32 fixed bytes, then the formats, then the screens.
+    mov eax,32
+    add eax,vendorPadded
+    mov formatOffset,eax
+    mov eax,formatCount
+    shl eax,3
+    add eax,formatOffset
+    add eax,offset xSetup
+    mov screen,eax
+    mov edi,eax
+    mov eax,[edi]
+    mov xRoot,eax
+    mov eax,[edi+8]
+    mov xWhitePixel,eax
+    mov eax,[edi+12]
+    mov xBlackPixel,eax
+    movzx eax,word ptr [edi+20]
+    mov xScreenW,eax
+    movzx eax,word ptr [edi+22]
+    mov xScreenH,eax
+    mov eax,[edi+32]
+    mov xVisual,eax
+    movzx eax,byte ptr [edi+38]
+    mov xDepth,eax
+
+    ; Find the pixel size of the root depth. Each format has 8 bytes.
+    mov xPixelBits,32
+    mov xScanPad,32
+    xor ebx,ebx
+    mov esi,formatOffset
+    add esi,offset xSetup
+    mov ecx,formatCount
+    .repeat
+        test ecx,ecx
+        .break .if zero?
+        mov al,[esi]
+        .if al == byte ptr xDepth
+            movzx eax,byte ptr [esi+1]
+            mov xPixelBits,eax
+            movzx eax,byte ptr [esi+2]
+            mov xScanPad,eax
+            .break
+        .endif
+        add esi,8
+        dec ecx
+    .until 0
+    xor eax,eax
+    ret
+failed:
+    mov eax,-1
+    ret
 X11SetupConnection endp
 
 ; Set WM_NAME.
 X11SetTitle proc uses ebx esi edi
-    db 53h,56h,57h,0bfh,0d4h,0afh,0ch,16h,33h,0c0h,0b9h,10h,00h,00h,00h,0f3h
-    db 0abh,0c6h,05h,0d4h,0afh,0ch,16h,12h,0c6h,05h,0d5h,0afh,0ch,16h,01h,66h
-    db 0c7h,05h,0d6h,0afh,0ch,16h,0ah,00h,0a1h,04h,0aeh,0ch,16h,0a3h,0d8h,0afh
-    db 0ch,16h,0c7h,05h,0dch,0afh,0ch,16h,27h,00h,00h,00h,0c7h,05h,0e0h,0afh
-    db 0ch,16h,1fh,00h,00h,00h,0c6h,05h,0e4h,0afh,0ch,16h,08h,0c7h,05h,0e8h
-    db 0afh,0ch,16h,0eh,00h,00h,00h,0beh,0e0h,3fh,1ah,08h,8dh,3dh,0ech,0afh
-    db 0ch,16h,0b9h,0eh,00h,00h,00h,0f3h,0a4h,6ah,28h,68h,0d4h,0afh,0ch,16h
-    db 0e8h,0d3h,0f8h,0ffh,0ffh,5fh,5eh,5bh,0c3h
+    mov edi,offset xRequest
+    xor eax,eax
+    mov ecx,16
+    rep stosd
+    mov xRequest,X_CHANGE_PROPERTY
+    mov xRequest[1],PROP_PREPEND ; the new window has no title yet
+    mov word ptr xRequest[2],10
+    mov eax,xWindow
+    mov dword ptr xRequest[4],eax
+    mov dword ptr xRequest[8],XA_WM_NAME
+    mov dword ptr xRequest[12],XA_STRING
+    mov xRequest[16],8          ; bits per unit
+    mov dword ptr xRequest[20],sizeof xTitle
+    mov esi,offset xTitle
+    lea edi,xRequest[24]
+    mov ecx,sizeof xTitle
+    rep movsb
+    invoke X11SendRequest,offset xRequest,40
+    ret
 X11SetTitle endp
+
+; Ask for an extension with a five-letter name, given as its first four letters
+; in reverse order and the last one. EAX is its major opcode. Jumps to missing
+; when the server does not have it.
+queryExtension macro firstFour,last,missing
+    mov edi,offset xRequest
+    xor eax,eax
+    mov ecx,8
+    rep stosd
+    mov xRequest,X_QUERY_EXTENSION
+    mov word ptr xRequest[2],4
+    mov word ptr xRequest[4],5
+    mov dword ptr xRequest[8],firstFour
+    mov xRequest[12],last
+    invoke X11SendRequest,offset xRequest,16
+    call X11ReadReply
+    test eax,eax
+    jnz missing
+    cmp xPacket[8],0            ; present
+    je missing
+    movzx eax,xPacket[9]
+endm
 
 ; Use the first RandR monitor, otherwise the whole root window.
 X11QueryMonitor proc uses ebx esi edi
-    db 53h,56h,57h,0a1h,0e4h,0adh,0ch,16h,0a3h,24h,37h,0fh,16h,0a1h,0e8h,0adh
-    db 0ch,16h,0a3h,28h,37h,0fh,16h,0c7h,05h,1ch,37h,0fh,16h,00h,00h,00h
-    db 00h,0c7h,05h,20h,37h,0fh,16h,00h,00h,00h,00h,0bfh,0d4h,0afh,0ch,16h
-    db 33h,0c0h,0b9h,08h,00h,00h,00h,0f3h,0abh,0c6h,05h,0d4h,0afh,0ch,16h,62h
-    db 66h,0c7h,05h,0d6h,0afh,0ch,16h,04h,00h,66h,0c7h,05h,0d8h,0afh,0ch,16h
-    db 05h,00h,0c7h,05h,0dch,0afh,0ch,16h,52h,41h,4eh,44h,0c6h,05h,0e0h,0afh
-    db 0ch,16h,52h,6ah,10h,68h,0d4h,0afh,0ch,16h,0e8h,60h,0f8h,0ffh,0ffh,0e8h
-    db 73h,0f8h,0ffh,0ffh,85h,0c0h,0fh,85h,0dah,00h,00h,00h,80h,3dh,64h,32h
-    db 0eh,16h,00h,0fh,84h,0cdh,00h,00h,00h,0fh,0b6h,05h,65h,32h,0eh,16h
-    db 0a3h,2ch,37h,0fh,16h,85h,0c0h,0fh,84h,0b9h,00h,00h,00h,0bfh,0d4h,0afh
-    db 0ch,16h,33h,0c0h,0b9h,08h,00h,00h,00h,0f3h,0abh,0a0h,2ch,37h,0fh,16h
-    db 0a2h,0d4h,0afh,0ch,16h,0c6h,05h,0d5h,0afh,0ch,16h,2ah,66h,0c7h,05h,0d6h
-    db 0afh,0ch,16h,03h,00h,0a1h,0d8h,0adh,0ch,16h,0a3h,0d8h,0afh,0ch,16h,0c6h
-    db 05h,0dch,0afh,0ch,16h,00h,6ah,0ch,68h,0d4h,0afh,0ch,16h,0e8h,0edh,0f7h
-    db 0ffh,0ffh,0e8h,00h,0f8h,0ffh,0ffh,85h,0c0h,75h,6bh,0a1h,68h,32h,0eh,16h
-    db 85h,0c0h,74h,62h,0fh,0b7h,05h,88h,32h,0eh,16h,85h,0c0h,74h,57h,0a3h
-    db 24h,37h,0fh,16h,0fh,0b7h,05h,8ah,32h,0eh,16h,85h,0c0h,74h,1fh,0a3h
-    db 28h,37h,0fh,16h,0fh,0bfh,05h,84h,32h,0eh,16h,0a3h,1ch,37h,0fh,16h
-    db 0fh,0bfh,05h,86h,32h,0eh,16h,0a3h,20h,37h,0fh,16h,0ebh,28h,0a1h,0e4h
-    db 0adh,0ch,16h,0a3h,24h,37h,0fh,16h,0a1h,0e8h,0adh,0ch,16h,0a3h,28h,37h
-    db 0fh,16h,0c7h,05h,1ch,37h,0fh,16h,00h,00h,00h,00h,0c7h,05h,20h,37h
-    db 0fh,16h,00h,00h,00h,00h,5fh,5eh,5bh,0c3h
+    mov eax,xScreenW
+    mov xMonitorW,eax
+    mov eax,xScreenH
+    mov xMonitorH,eax
+    mov xMonitorX,0
+    mov xMonitorY,0
+    queryExtension 'DNAR','R',finished
+    mov xRandrOpcode,eax
+    test eax,eax
+    jz finished
+    mov edi,offset xRequest
+    xor eax,eax
+    mov ecx,8
+    rep stosd
+    mov al,byte ptr xRandrOpcode
+    mov xRequest,al
+    mov xRequest[1],RANDR_GET_MONITORS
+    mov word ptr xRequest[2],3
+    mov eax,xRoot
+    mov dword ptr xRequest[4],eax
+    mov xRequest[8],0           ; inactive monitors too
+    invoke X11SendRequest,offset xRequest,12
+    call X11ReadReply
+    test eax,eax
+    jnz finished
+    mov eax,dword ptr xPacket[12]
+    test eax,eax                ; number of monitors
+    jz finished
+    movzx eax,word ptr xReplyData[12]
+    test eax,eax
+    jz finished
+    mov xMonitorW,eax
+    movzx eax,word ptr xReplyData[14]
+    test eax,eax
+    .if !zero?
+        mov xMonitorH,eax
+        movsx eax,word ptr xReplyData[8]
+        mov xMonitorX,eax
+        movsx eax,word ptr xReplyData[10]
+        mov xMonitorY,eax
+    .else
+        mov eax,xScreenW
+        mov xMonitorW,eax
+        mov eax,xScreenH
+        mov xMonitorH,eax
+        mov xMonitorX,0
+        mov xMonitorY,0
+    .endif
+finished:
+    ret
 X11QueryMonitor endp
 
 ; Remember the major opcode of XTEST, zero without the extension.
 X11QueryXTest proc uses ebx esi edi
-    db 53h,56h,57h,0c7h,05h,30h,37h,0fh,16h,00h,00h,00h,00h,0bfh,0d4h,0afh
-    db 0ch,16h,33h,0c0h,0b9h,08h,00h,00h,00h,0f3h,0abh,0c6h,05h,0d4h,0afh,0ch
-    db 16h,62h,66h,0c7h,05h,0d6h,0afh,0ch,16h,04h,00h,66h,0c7h,05h,0d8h,0afh
-    db 0ch,16h,05h,00h,0c7h,05h,0dch,0afh,0ch,16h,58h,54h,45h,53h,0c6h,05h
-    db 0e0h,0afh,0ch,16h,54h,6ah,10h,68h,0d4h,0afh,0ch,16h,0e8h,24h,0f7h,0ffh
-    db 0ffh,0e8h,37h,0f7h,0ffh,0ffh,85h,0c0h,75h,15h,80h,3dh,64h,32h,0eh,16h
-    db 00h,74h,0ch,0fh,0b6h,05h,65h,32h,0eh,16h,0a3h,30h,37h,0fh,16h,5fh
-    db 5eh,5bh,0c3h
+    mov xTestOpcode,0
+    queryExtension 'SETX','T',finished
+    mov xTestOpcode,eax
+finished:
+    ret
 X11QueryXTest endp
 
 ; Create, title and map the centred window and give it the focus.
