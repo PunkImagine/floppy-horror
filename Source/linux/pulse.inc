@@ -10,7 +10,6 @@ PA_UNDERFLOW equ 63
 PA_STREAM_KILLED equ 64
 PA_VERSION equ 35               ; protocol version of this client
 PA_TAG_U32 equ 'L'              ; value tags
-PA_TAG_STRING equ 't'
 PA_TAG_NO_STRING equ 'N'
 PA_TAG_TRUE equ '1'
 PA_TAG_FALSE equ '0'

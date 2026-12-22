@@ -106,7 +106,7 @@ Die ursprünglichen Quelltextdateien sind verloren. Der jetzige Quelltext ist am
 | `Source/linux.inc` | 392 | 413 | zurückgewonnen |
 | `Source/linux/device.inc` | 97 | 96 | zurückgewonnen |
 | `Source/linux/display.inc` | 415 | 382 | zurückgewonnen |
-| `Source/linux/pulse.inc` | 853 | 775 | zurückgewonnen |
+| `Source/linux/pulse.inc` | 853 | 774 | zurückgewonnen |
 | `Source/linux/x11.inc` | 1.590 | 1.527 | zurückgewonnen |
 | `Tests/linux_audio.py`, `Tests/linux_live.py` | 99, 501 | – | bleiben verloren |
 | `Tests/linux_compare.py`, `build-linux.bat`, README-Abschnitt | 53, 18, – | 53, 18, – | Skripte aus dem Protokoll übernommen, README-Abschnitt überarbeitet |
