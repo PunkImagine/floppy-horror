@@ -1,135 +1,125 @@
 # Floppy Horror
 
-The clock at Stadtbad Ost has stopped at 03:15. You hear a whistle from the far end of the pool. You still have the whistle in your hand.
+![The title screen: the attendant waits at the edge of the diving pool](Docs/Title.png)
 
-![The title screen, with the attendant at the edge of the diving pool](Docs/Title.png)
+**[Download FloppyHorror.exe](https://github.com/PunkImagine/floppy-horror/raw/main/Release/FloppyHorror.exe)** for Windows 11 · 1,444,864 bytes · one file, nothing to install
 
-Floppy Horror is a first-person horror game for Windows 11 written in 32-bit x86 assembly. The current [executable](Release/FloppyHorror.exe) occupies **1,444,864 bytes**. It fits on a single formatted 1.44 MB floppy with 25 data sectors left. There is also a [Linux build](#linux) from the same sources.
+A first-person horror game that fits on a 1.44 MB floppy disk. The program is 32-bit x86 assembly and the processor draws every pixel itself, without the graphics card. An AI model wrote it for a video on the PunkImagine YouTube channel.
 
-Nine connected areas take you from the public pool to the machinery below the diving tower and back to the ticket windows. Someone in lane 17 called for help after the attendant logged an empty pool. Recover the record and decide who takes the next shift. There are two endings.
+**Video (German):** the link follows when the video is online.
 
-## Play
+> **Auf Deutsch:** Das ist das Horrorspiel aus unserem Video. Zum Spielen reicht die eine Datei `FloppyHorror.exe` oben: herunterladen, doppelklicken, „Spielen“. Das Spiel ist auf Deutsch. Windows warnt beim ersten Start, weil die Datei nicht signiert ist; was dann zu tun ist, steht im nächsten Abschnitt. Hier liegen auch der Quelltext, die Aufträge an die KI (Ordner `Auftrag`) und ihre Statusberichte (Ordner `Status`).
 
-Double-click [FloppyHorror.exe](Release/FloppyHorror.exe) and press **Enter** on **Spielen**. Select **Steuerung** for the controls or **Beenden** to quit. You can copy that one file anywhere. The target is a Windows 11 PC with 32-bit x86 application support, an i686-compatible CPU with x87 and SSE2, a keyboard and a mouse. Stereo headphones help you locate footsteps.
+**Before you start:** the game has sudden loud sounds, flashes and flickering light.
 
-Open the three valves in any order, then retrace your steps to the red **AUSGANG** sign behind your starting position. Face each wheel and hold **E** until the bar fills and the wheel turns blue. A half-finished turn unwinds when you let go.
+## Windows will warn you
 
-The signs and prompts are in German. **A** is in the changing rooms (*Umkleide*) to the west, **B** in the showers (*Duschen*) to the east and **C** in the filter plant (*Filter*) beyond the diving tower.
+The file is not signed, so Windows does not know who made it. On first start you will probably see "Windows protected your PC". Click **More info**, then **Run anyway**. In German: *Weitere Informationen*, then *Trotzdem ausführen*.
 
-The turnstile opens onto the lost property office. Look for red light and hold **E** to read the first clue. Keep watching the short instruction at the bottom of the screen. The map legend changes in each area. Sound carries through some walls, and the next person you encounter may react to light differently. The game has sudden loud sounds, flashes and close encounters.
+If Smart App Control is on, Windows may block the file without offering a button, and a virus scanner may object as well. Please don't turn off your protection for a game. You can compare the checksum first, or build the file yourself from the source below.
+
+```powershell
+Get-FileHash .\FloppyHorror.exe
+```
+
+SHA-256: `b6f6aeb615934ca8ba2c253607542d1133468341ed9775315d9ec7d9d698de8c`
+
+## Controls
+
+Open the three valves **A**, **B** and **C**, then go back to the red **AUSGANG** sign. That is the first of nine areas. The signs and hints are in German.
 
 | Input | Action |
 |---|---|
-| W A S D or arrow keys | Walk forward, left, back or right. In a menu, change the highlighted option. |
+| W A S D or arrow keys | Walk |
 | Mouse | Look around |
-| E or left mouse button | Hold to turn a valve or inspect a document. Press to operate equipment or go through a marked exit. |
-| Shift | Sprint while you have breath left |
-| Ctrl | Walk quietly |
-| F | Toggle the flashlight. The attendant can spot the beam from much farther away. |
-| Q | Hide or leave cover. Watch the blue squares on the floor plan. The lamp goes out when you hide. |
-| Space | Blow the whistle. It stops the attendant briefly at close range and gives away your position. It takes 20 seconds to recharge. Wired horns can also carry a call. |
-| Tab | Hold to see the floor plan. The hunt continues. |
-| F11 | Switch between windowed and borderless fullscreen |
-| Enter | Confirm a menu choice or leave the controls page. After a loss, retry the current area. After a win, start over. |
-| R | Restart the whole game from a win or loss screen |
-| Esc | Quit |
+| E or left mouse button | Use, read, go through a marked exit. Hold it on a valve until the wheel turns blue. |
+| Shift / Ctrl | Sprint / walk quietly |
+| F | Flashlight. He sees it from far away. |
+| Q | Hide, or leave the hiding place |
+| Space | Whistle. Stops him briefly at close range and gives you away. |
+| Tab | Floor plan. The game does not pause. |
+| F11 | Fullscreen |
+| Esc | Quit at once |
 
-To pull a lifebuoy in, face it and step backwards. Aim the centre of your view at the minute marks on the clock. At the strip viewer hold **E**, select a strip with **A/D**, and move it with **W/S**. Release **E** to step away. You keep the alignment until the area resets.
+After a loss, **Enter** retries the current area and **R** restarts the whole game.
 
-The attendant gains speed in a chase. Break the line of sight, cut your light and listen before turning a wheel. A locker, curtain or bank of pipes can hide you. If the warning turns red, he saw you get in. Get out and use the whistle while he is close.
+<details>
+<summary>Stuck in the therapy pool (Bewegungsbad)? Spoiler</summary>
 
-## What fits on the disk
+When the screen says "BELICHTET. WEITER!", the puzzle is solved. Go to the hatch in the middle room and press **E**. The floor plan calls it *Maschinenhaus*.
 
-[FloppyHorror.img](Release/FloppyHorror.img) is a 1,474,560-byte FAT12 **data disk**. Open it with a FAT-capable archive reader to extract the same executable. Its short name is `FLOPPY~1.EXE`. You can play directly from the standalone EXE without a disk drive, emulator or installer.
-
-Of the 2,880 sectors, 33 hold the boot sector, two allocation tables and the root directory. The limit is **2,847 × 512 = 1,457,664 bytes**. The release uses 2,822 data sectors. The second build without diagnostics measures **1,422,336 bytes**, or 97.58% of the usable space. Runtime memory holds the generated textures, lighting, geometry and audio buffers.
-
-The original 95,744-byte release remains available as [FloppyHorror-v1.exe](Release/FloppyHorror-v1.exe) and [FloppyHorror-v1.img](Release/FloppyHorror-v1.img), identical to the files at tag `v1-95kb`. [Matching views](Status/Bildpaare/) show the original scene and the new game with the flashlight on and off.
-
-The project rules require one unpacked PE32 executable, original assembly code and Windows system libraries only. There is no C runtime, network access or external game data. The diagnostic routes count toward the same size limit.
-
-* Assembly builds the rooms, lettering, character meshes, common materials and room lighting at startup. Eight workers, including the main thread, take turns claiming bands of a 960 × 540 image and its half-resolution reflection. Windows GDI displays the finished pixels.
-* The game advances at 60 simulation steps per second. Each step synthesizes 800 stereo sample pairs at 48 kHz. The live game sends them to `waveOut`.
-* The attendant pursues by sight and sound. Its routes and the floor plan come from the same collision geometry.
-* The [content tools](Content/) draw the nine documents, model eight surface finishes, trace four animated light fields through water and synthesize nine sound cues. Everything is original. The assembler reads the results as data. The game decodes the palette indices with edge prediction and Huffman coding and streams four-bit audio differences into the stereo mix.
-
-[The size report](Status/GROESSE.md) includes in-game comparisons at half the storage budget. The pictures and sound clips contain **spoilers**.
+</details>
 
 ## Linux
 
-[FloppyHorror-linux](Release/FloppyHorror-linux) is a static 32-bit x86 executable (ELF32, i386) of **1,440,784 bytes**, built from the same assembly sources and game data as the Windows version. It talks to the kernel, the X server and the sound server directly and needs no 32-bit libraries and no installer.
+[Download FloppyHorror-linux](https://github.com/PunkImagine/floppy-horror/raw/main/Release/FloppyHorror-linux) (1,440,784 bytes), then:
 
 ```sh
 chmod +x FloppyHorror-linux
 ./FloppyHorror-linux
 ```
 
-It needs a kernel that runs 32-bit x86 programs, an X11 or XWayland server with 32 bits per pixel and, for sound, PulseAudio or PipeWire with its PulseAudio service. Keyboard, mouse, menus, F11 and Esc work as described above. The keys keep their position on the keyboard whatever the layout is.
+SHA-256: `e618cd56a08121cd98aab12a584aa6af15cdf7cb7f9c3f4212e0458e08eaa3ab`
 
-The intended systems are a current Ubuntu desktop (24.04 or newer) and the Steam Deck in Desktop Mode. The game has been verified under WSL with Ubuntu 22.04, **not on those systems themselves**. Under WSL the game leaves the mouse pointer where it is instead of recentring it, because WSLg does not support that reliably. Steam Deck Game Mode is not supported. There is no native Mac build, since Apple Silicon has no x86 processor. Running the Windows EXE with Wine is untested.
+It is a static 32-bit x86 program. It needs no extra libraries, but the kernel must be able to run 32-bit programs, and it needs X11 or XWayland for the window and PulseAudio or PipeWire for sound.
 
-To build the Linux version, run this from the repository root on Windows
+It has only been tested in WSL, the Linux that runs inside Windows, and the only game played there in a visible window was a short one that ends in a loss. **Nobody has tried it on a real Linux PC or a Steam Deck yet.** If you do, please open an issue and tell us what happened.
 
-```powershell
-cmd.exe /d /c "build-linux.bat"
-```
+There is no Mac version. Macs with Apple silicon have no x86 processor. The Windows file might run there with Wine; we have not tested that.
 
-The script builds the original media, assembles the game with the same x86 MASM as the Windows version and calls `ld` and `objcopy` in WSL. On top of the Windows requirements it needs WSL with a Linux distribution that has `binutils`. The system layer is in [Source/linux.inc](Source/linux.inc) and [Source/linux](Source/linux/). `build.bat` does not use it.
+## The floppy
 
-The 19 hidden routes in the table below also run on Linux, that is every switch except `-vsync`, `-screen` and `-pace`. To compare a hidden run byte for byte, start both executables with the same switch, each from its own empty directory, and pass the two directories to `python -B Tests\linux_compare.py WINDOWS_DIR LINUX_DIR`. It leaves out `timing.bin` and `stats.bin`, which hold run-time measurements. [Status/LINUX.md](Status/LINUX.md) contains the verification record and the known differences.
+[FloppyHorror.img](Release/FloppyHorror.img) is an image of a 1.44 MB disk (FAT12) with the game on it. A formatted disk has room for 1,457,664 bytes, and the game uses 99.12 % of them. You don't need the image to play. We checked it as a file; it has not been written to a real floppy.
 
-## Build and verify
+The first version was much smaller: [FloppyHorror-v1.exe](Release/FloppyHorror-v1.exe) has 95,744 bytes, 6.57 % of the disk. It is tagged `v1-95kb`.
 
-Use the Visual Studio 18 Community x86 MASM and linker tools, a Windows SDK with x86 import libraries and Python 3 on `PATH` with [NumPy](https://numpy.org/) (BSD-3-Clause). Tested with Python 3.13 and NumPy 2.3.2. From the repository root in PowerShell, run
+## Build it yourself
+
+You need Visual Studio 18 Community with the x86 C++ build tools (they include the assembler `ml.exe`), the Windows SDK, and Python 3 with [NumPy](https://numpy.org/). In the repository folder:
 
 ```powershell
 cmd.exe /d /c "build.bat"
 ```
 
-The script builds the original media from source, loads `vcvars32.bat`, assembles [Source/game.asm](Source/game.asm), links the EXE, measures the PE sections and checks the imports. It runs a hidden walk, checks the images, sound and positions, creates the disk and compares the extracted file byte for byte. It leaves both deliverables in `Release`. `Build/press` caches generated records by source content and verifies their checksums. Set `FH_REMAKE=1` to regenerate everything. A clean checkout needs no cached files. If you already have the x86 developer environment loaded, set `FH_DEV_ENV=1` to skip setup.
+This computes the pictures and sounds, assembles and links the game, runs a hidden test walk and writes the EXE and the disk image to `Release`. With Python 3.13 and NumPy 2.3.2 a fresh clone gives exactly the checksums of the files in this repository.
 
-For the full unattended suite, run
+`build-linux.bat` builds the Linux file. It also needs WSL with Ubuntu and `binutils`.
 
-```powershell
-cmd.exe /d /c "build.bat --all"
-```
+Every test switch and the full test suite are in the [manual](Docs/MANUAL.md).
 
-The suite uses a hidden window and a full-size memory surface. It leaves raw evidence in separate timestamped directories under `Build`. Allow 6 GB of free space per suite. The suite also runs the assembly simulation with paired successful and unsuccessful attempts, checks all static surface bounds and replays a fast route one tick at a time. The build also measures `Build/content.exe`, a second link of the same assembly sources with the test code and data excluded.
+## How it was made
 
-To repeat selected routes without rebuilding, run, for example,
+The commit history is the real one, order by order. Only the author line and a few private words were cleaned before publishing, which gave every commit a new number. The status files still quote the old numbers, so each number they mention exists here as a tag.
 
-```powershell
-python -B Tests\check.py -journey -replay
-```
-
-| Switch | What it exercises |
+| Who | What |
 |---|---|
-| `-test` | Standing, walking and approaching the ticket booth |
-| `-off`, `-ui` | Same three views in the dark, or menu navigation and controls |
-| `-interiors` | Visit all 20 hiding places in one continuous escape through all nine areas |
-| `-ambush`, `-kiting` | Get caught after a witnessed entry, or by trying to outrun the attendant |
-| `-ghost` | Repeat the escape with a different time on the title screen to check the timing of apparitions |
-| `-hall` | Pool, diving tower and bench contact, with every frame rendered |
-| `-west`, `-east`, `-north` | Changing rooms, showers and filter plant |
-| `-corner`, `-bounds` | Hiding behind a pillar, sliding along walls, sprinting into a grab |
-| `-dive` | Reaching the diving tower early and watching the attendant approach from the other side |
-| `-loss` | Chase, grab, drowning and restart |
-| `-finish`, `-journey` | Two valve orders, both final decisions and a restart |
-| `-replay` | Every frame of the longer escape. Pair it with `-journey` to compare images, sound and game state. |
-| `-marathon` | Twenty consecutive rounds with all six valve orders, ten wins alternating between the two endings, ten losses and twenty restarts |
-| `-vsync` | Hidden hall run with a desktop compositor wait after each frame |
-| `-screen`, `-pace` | **Visible fullscreen.** Unpaced GDI output or a `DwmFlush` wait after each frame. Any user input interrupts the run. |
+| PunkImagine | Idea, rules, decisions and a first playtest |
+| Claude Fable 5.2 and Claude Opus 5.5 (Anthropic) | Helped to write the orders in [`Auftrag`](Auftrag/) |
+| GPT-6.3 Astra (OpenAI), in Codex | The whole Windows game: assembly, pictures, sounds, story, tests |
+| DeepSeek V4.1 Flash 1214 | The Linux layer: window, input, sound output and threads. The game code stays the same. |
+| Claude Opus 5.6 (Anthropic) | Checked the results, restored the Linux file and its source (see below), prepared this repository |
 
-The last two rows are optional and excluded from `--all`. Probes run without speaker playback and feed scripted key states and mouse deltas into the normal simulation. Longer routes normally sample frames while retaining every simulation step and audio sample. Only continuous rendering runs report frame rates. The timings cover rendering and presentation up to the Windows API. Physical monitor scanout is unmeasured.
+* **Order 1** asked for a game of *at most* 1,457,664 bytes. Astra stopped at 95,744.
+* **Order 1B** asked for at least 95 % of the disk and banned filler. The result is the current game.
+* Astra worked for a little under nine hours, spread over 3 days and 19 hours, because a ChatGPT Plus plan has usage limits.
+* **Order 4** was the Linux version: 3 hours and 18 minutes without further input, 4.41 US dollars.
+* Orders 2 (shaders) and 3 (Commodore 64 size) were written but never started.
 
-You can also pass a single switch directly to the EXE from an empty writable directory. It creates BMP captures, `sound.wav` and binary traces there. It refuses to overwrite an existing capture. Normal play writes no files.
+**Is it all assembly?** The program is: no C, no engine, no runtime library, only what Windows brings along. The machine code is about 100 KB. Roughly nine tenths of the file are pictures, surfaces, water light and sounds, computed by Python scripts the AI wrote ([`Content`](Content/)). There are no recordings, photos, fonts or assets from anyone else.
 
-### Separate checks
+**The Linux source.** A working folder was deleted by mistake before the source files of the Linux layer had been saved. The finished program was put back together from fragments on the disk and has the same checksum as the tested one.
+The source in `Source/linux.inc` and `Source/linux/` was then recovered from that program and builds exactly the same file.
 
-* `python -B Tests\captures.py ON OFF` refreshes the comparison images. Substitute the directory names printed for `-test` and `-off`. The original EXE is checked against the Git tag first.
-* `python -B Tests\budget.py --render FINISH` takes the name of a `-finish` run and builds four comparison games under `Build`. Pass their four directory names to `python -B Tests\evidence.py` to recreate the image and audio excerpts.
-* `python -B Tests\report.py` checks both disk images, the original tag, the two link maps and the published size tables. Supply the same four comparison directories as for `evidence.py` to also verify every reported measurement and reproduce all 38 image and sound excerpts byte for byte. This check needs the repository with its `v1-95kb` tag and the results of a local build.
-* `python -B Tests\rehearse.py` runs the navigation driver against the simulation with delayed controls. It compares short glances with two seconds per map and four seconds per document. These are voluntary reading times in a simulation. The script opens no game window.
-* `Tests/live.py` is a separate foreground test for an idle, released workstation. It requires a positive presence check on standard input and launches the normal game with no arguments. It sends real keyboard and mouse input only while the game owns focus and stops on outside input. It records input times and reads a one-way journal of completed GDI presentations. `full` exercises the controls and returns to play after winning. `alternate` checks both ways to restart after a loss in the therapy pool, runs through the 1,000-second clock change and takes the other exit. `quit` and `smoke` check the quit options. These tests are excluded from the build.
-* `python -B Tests\cputime.py -hall` or `-replay` records the game’s CPU time, the total system CPU time and the frame count about once a second during a hidden run. Foreground tests also log these counters in `cpu.csv` without inspecting other processes. Frame pacing uses the separate per-frame journal.
-* `python -B Tests\presentation.py RUN full` reads a saved foreground run and writes a CSV for every complete second. It also checks sliding one-second intervals. Use `alternate` instead of `full` for the other ending.
+## What has not been tested
+
+* A person playing the game from start to finish. Our playtest got as far as the fourth of nine areas. The complete runs to both endings were made on Windows by a script that sends real key presses and mouse movements.
+* A complete game on Linux in a visible window. There, real key presses and mouse movements only played a run of about 42 seconds that ends in a loss. The complete runs on Linux were hidden test runs without window or sound output; their pictures and sound data are identical to the Windows version.
+* Other PCs. The frame rate (at least 119 images in every second at 2560 × 1440, drawn internally at 960 × 540) was measured on one machine, by the AI itself.
+* Real Linux PCs, the Steam Deck, and Wine.
+* A real floppy disk.
+
+The [status reports](Status/) are in German and contain spoilers.
+
+## License
+
+[MIT](LICENSE), for the code and for all pictures, sounds and texts in the game.

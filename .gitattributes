@@ -2,3 +2,4 @@
 *.exe binary
 *.img binary
 Release/FloppyHorror-linux binary
+*.inc linguist-language=Assembly
