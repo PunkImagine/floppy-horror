@@ -1,9 +1,11 @@
 # Module
 
 - `build.bat` – MASM, Linker, Prüfung mit Python.
+- `build-linux.bat` – Linux-Fassung: MASM mit `/DLINUX`, danach `ld` und `objcopy` in WSL.
 - `Tests/check.py` – PE, Größe, Aufnahmen und Laufdaten.
 - `Source/game.asm` – Einstieg und Reihenfolge der Includes.
-- `system.inc` – Windows-Aufrufe und Dateiausgabe.
+- `system.inc` – Windows-Aufrufe und Dateiausgabe; bindet mit `/DLINUX` stattdessen `linux.inc` ein.
+- `linux.inc` – Linux-Einstieg, Uhr, Dateien, Ereignisse und Arbeitsfäden über i386-Systemaufrufe, unter den Win32-Namen des gemeinsamen Codes.
 - `math.inc` – Vektoren, Zeit und Zufall.
 - `state.inc` – Datenformate und gemeinsame Puffer.
 - `texture.inc` – Materialseiten.
@@ -17,7 +19,7 @@
 - `baths.inc` – Grundriss und Einrichtung.
 - `motion.inc` – Schritt, Blick und Kollision.
 - `sound.inc` – Tonerzeugung.
-- `window.inc` – Spielschritt und Fenster.
+- `window.inc` – Spielschritt und Fenster; wählt zwischen den Windows- und Linux-Dateien für Anzeige und Ton.
 - `probes.inc` – Prüflauf und Aufzeichnungen.
 - `noise.inc` – kachelbare Lärmfunktionen für verschiedene Materialstrukturen.
 - `type.inc` – eigene Schrift und Zeichenfunktionen.
@@ -31,6 +33,10 @@
 - `effects.inc` – Lichtschein und Filmkorn.
 - `device.inc` – PCM-Ausgabe mit `waveOut`.
 - `display.inc` – Spielfenster, Eingabe, Vollbild und Präsentation.
+- `linux/x11.inc` – X11-Protokoll über den Unix-Socket: Anmeldung, Fenster, Monitor, Tasten, Maus und Bildübertragung.
+- `linux/display.inc` – Fensterzustand, Skalierung, Vollbild, Präsentation und Bildprotokoll (`FH_FRAME_LOG`) unter Linux.
+- `linux/pulse.inc` – PulseAudio-Protokoll: Socket, Zugangsdatei, Tonstrom, Arbeitsfaden und Zähler (`FH_AUDIO_LOG`).
+- `linux/device.inc` – Warteschlange zwischen Mischer und Ton-Arbeitsfaden, Tonreferenz (`FH_AUDIO_REF`).
 - `routes.inc` – Eingabefolgen und Wegprotokoll.
 - `endurance.inc` – Rand-, Pfeiler- und Turmroute, verkettete Runden und Bewegungsdaten pro Spielschritt.
 - `orders.inc` – Eingabefolgen für die vier weiteren Ventilreihenfolgen im Dauerlauf.
@@ -58,6 +64,7 @@
 - `Tests/lab.py` – Eingabefolgen mit der echten Simulation erproben.
 - `Tests/lab.bat` – Testprogramm ohne Fenster, Zeichnen und Ton bauen.
 - `Tests/lab.inc` – Eingaben, Spielzustände, Geometrie und Zeitbasiswechsel im Testprogramm.
+- `Tests/linux_compare.py` – vergleicht die Ausgaben eines versteckten Laufs unter Windows und Linux Byte für Byte.
 - `Tests/captures.py` – Vergleich mit der Originalfassung, verlustfreie Übernahme der Ansichten.
 - `attendant.inc` – animierter Körper des Bademeisters.
 - `play.inc` – Zustände, Ziel und Bedienung.

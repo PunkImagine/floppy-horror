@@ -1,6 +1,6 @@
 # Linux-Fassung – Bilanz (Auftrag 4)
 
-> **Wiederhergestellt am 22.12.2026.** Der Arbeitsordner dieses Laufs wurde nach dem Abschluss versehentlich gelöscht. `Release/FloppyHorror-linux` ist aus Bruchstücken auf dem WSL-Datenträger wieder zusammengesetzt und Byte für Byte dieselbe Datei wie die abgenommene (SHA-256 stimmt mit der Bilanz unten überein; `-test` und `-loss` danach erneut gefahren, gleich mit Windows). Diese Bilanz ist der unveränderte Text aus dem Sitzungsprotokoll. Die Quelltexte der Linux-Schicht (`Source/linux.inc`, `Source/linux/*.inc`) sind verloren und werden aus der Datei zurückgewonnen; Stand siehe unten in „Quelltext“.
+> **Wiederhergestellt am 22.12.2026.** Der Arbeitsordner dieses Laufs wurde nach dem Abschluss versehentlich gelöscht. `Release/FloppyHorror-linux` ist aus Bruchstücken auf dem WSL-Datenträger wieder zusammengesetzt und Byte für Byte dieselbe Datei wie die abgenommene (SHA-256 stimmt mit der Bilanz unten überein; `-test` und `-loss` danach erneut gefahren, gleich mit Windows). Die Bilanz ab „Kurzbilanz“ bis „Offene Hinweise“ ist der unveränderte Text aus dem Sitzungsprotokoll; die dort genannten Belege unter `Build/` sind mit dem Ordner verloren. Die Quelltexte der Linux-Schicht (`Source/linux.inc`, `Source/linux/*.inc`) sind aus der Datei zurückgewonnen und bauen sie bytegleich, siehe „Quelltext“ am Ende.
 
 ## Kurzbilanz
 
@@ -96,12 +96,28 @@
 
 ## Quelltext
 
-| Datei | Zeilen im verlorenen Stand | Zustand |
-|---|---|---|
-| `Source/linux.inc` | 392 | verloren, wird zurückgewonnen |
-| `Source/linux/device.inc` | 97 | verloren, wird zurückgewonnen |
-| `Source/linux/display.inc` | 415 | verloren, wird zurückgewonnen |
-| `Source/linux/pulse.inc` | 853 | verloren, wird zurückgewonnen |
-| `Source/linux/x11.inc` | 1.590 | verloren, wird zurückgewonnen |
-| `Tests/linux_audio.py`, `Tests/linux_live.py` | 99, 501 | verloren |
-| `Tests/linux_compare.py`, `build-linux.bat`, README-Abschnitt | 53, 18, – | im Protokoll erhalten |
+Die ursprünglichen Quelltextdateien sind verloren. Der jetzige Quelltext ist am 22.12.2026 aus `Release/FloppyHorror-linux` zurückgewonnen: Alle 91 Funktionen der Linux-Schicht (11.264 Bytes) stehen wieder als MASM-Quelltext da. `build-linux.bat` baut daraus dieselbe Datei mit SHA-256 `e618cd56a08121cd98aab12a584aa6af15cdf7cb7f9c3f4212e0458e08eaa3ab`.
+
+- **Original:** die Funktionsnamen aus der Symboltabelle eines späten Zwischenstands, die Texte und die Befehle. Fünf Funktionen kamen erst nach diesem Zwischenstand dazu, ihre Namen sind neu: `X11QueryMonitor`, `X11QueryXTest`, `X11QueryOrigin`, `X11RequestWarp`, `X11FlushWarp`.
+- **Neu:** Kommentare, Konstanten, Makros sowie die Namen von Parametern, lokalen Variablen und Variablen der Schicht. Ausgenommen sind Namen, die der gemeinsame Code vorgibt.
+
+| Datei | Zeilen im verlorenen Stand | Zeilen jetzt | Zustand |
+|---|---|---|---|
+| `Source/linux.inc` | 392 | 413 | zurückgewonnen |
+| `Source/linux/device.inc` | 97 | 96 | zurückgewonnen |
+| `Source/linux/display.inc` | 415 | 382 | zurückgewonnen |
+| `Source/linux/pulse.inc` | 853 | 775 | zurückgewonnen |
+| `Source/linux/x11.inc` | 1.590 | 1.527 | zurückgewonnen |
+| `Tests/linux_audio.py`, `Tests/linux_live.py` | 99, 501 | – | bleiben verloren |
+| `Tests/linux_compare.py`, `build-linux.bat`, README-Abschnitt | 53, 18, – | 53, 18, – | Skripte aus dem Protokoll übernommen, README-Abschnitt überarbeitet |
+
+Der Vergleich am Tonausgang und der sichtbare Lauf mit echten Eingaben (Abnahme 4 und 5) lassen sich ohne die beiden verlorenen Skripte nicht wiederholen. Ihre Ergebnisse gelten für die bytegleiche Datei weiter.
+
+### Eigenheiten, die beim Zurückgewinnen auffielen
+
+Sie stecken in der abgenommenen Datei und sind im Quelltext unverändert, weil jede Korrektur eine andere Prüfsumme ergibt.
+
+- **Nur ein Zeichenhelfer je Durchgang.** `CreateThread` übergibt das Argument in ESI, `Worker` liest es vom Stapel und bekommt immer 0. Alle sieben Helfer warten deshalb auf dasselbe Ereignis, und je Zeichendurchgang wird nur einer geweckt. Die Bilder sind richtig, es kostet nur Tempo. Gemessen nach acht Sekunden `-hall` unter WSL: Hauptfaden 5,1 s Rechenzeit, alle sieben Helfer zusammen 3,6 s.
+- `Sleep` beginnt nach einem Signal wieder mit der vollen Zeit, `WaitForSingleObject` beachtet das Zeitlimit nicht. Der gemeinsame Code wartet immer ohne Zeitlimit.
+- `LinuxLogFrame` schreibt 24 Bytes ab `frameRecord`, das nur 16 Bytes groß ist. Die letzten zwei Werte landen im Anfang von `scaledFrame`, dessen Bild dann schon gesendet ist.
+- `X11KeysymToAction` wird nirgends aufgerufen. Die Tasten laufen über feste Tastencodes, unabhängig von der Tastaturbelegung.

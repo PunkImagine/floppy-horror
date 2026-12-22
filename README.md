@@ -4,7 +4,7 @@ The clock at Stadtbad Ost has stopped at 03:15. You hear a whistle from the far 
 
 ![The title screen, with the attendant at the edge of the diving pool](Docs/Title.png)
 
-Floppy Horror is a first-person horror game for Windows 11 written in 32-bit x86 assembly. The current [executable](Release/FloppyHorror.exe) occupies **1,444,864 bytes**. It fits on a single formatted 1.44 MB floppy with 25 data sectors left.
+Floppy Horror is a first-person horror game for Windows 11 written in 32-bit x86 assembly. The current [executable](Release/FloppyHorror.exe) occupies **1,444,864 bytes**. It fits on a single formatted 1.44 MB floppy with 25 data sectors left. There is also a [Linux build](#linux) from the same sources.
 
 Nine connected areas take you from the public pool to the machinery below the diving tower and back to the ticket windows. Someone in lane 17 called for help after the attendant logged an empty pool. Recover the record and decide who takes the next shift. There are two endings.
 
@@ -54,6 +54,29 @@ The project rules require one unpacked PE32 executable, original assembly code a
 * The [content tools](Content/) draw the nine documents, model eight surface finishes, trace four animated light fields through water and synthesize nine sound cues. Everything is original. The assembler reads the results as data. The game decodes the palette indices with edge prediction and Huffman coding and streams four-bit audio differences into the stereo mix.
 
 [The size report](Status/GROESSE.md) includes in-game comparisons at half the storage budget. The pictures and sound clips contain **spoilers**.
+
+## Linux
+
+[FloppyHorror-linux](Release/FloppyHorror-linux) is a static 32-bit x86 executable (ELF32, i386) of **1,440,784 bytes**, built from the same assembly sources and game data as the Windows version. It talks to the kernel, the X server and the sound server directly and needs no 32-bit libraries and no installer.
+
+```sh
+chmod +x FloppyHorror-linux
+./FloppyHorror-linux
+```
+
+It needs a kernel that runs 32-bit x86 programs, an X11 or XWayland server with 32 bits per pixel and, for sound, PulseAudio or PipeWire with its PulseAudio service. Keyboard, mouse, menus, F11 and Esc work as described above. The keys keep their position on the keyboard whatever the layout is.
+
+The intended systems are a current Ubuntu desktop (24.04 or newer) and the Steam Deck in Desktop Mode. The game has been verified under WSL with Ubuntu 22.04, **not on those systems themselves**. Under WSL the game leaves the mouse pointer where it is instead of recentring it, because WSLg does not support that reliably. Steam Deck Game Mode is not supported. There is no native Mac build, since Apple Silicon has no x86 processor. Running the Windows EXE with Wine is untested.
+
+To build the Linux version, run this from the repository root on Windows
+
+```powershell
+cmd.exe /d /c "build-linux.bat"
+```
+
+The script builds the original media, assembles the game with the same x86 MASM as the Windows version and calls `ld` and `objcopy` in WSL. On top of the Windows requirements it needs WSL with a Linux distribution that has `binutils`. The system layer is in [Source/linux.inc](Source/linux.inc) and [Source/linux](Source/linux/). `build.bat` does not use it.
+
+The 19 hidden routes in the table below also run on Linux, that is every switch except `-vsync`, `-screen` and `-pace`. To compare a hidden run on both systems byte for byte, pass the two output directories to `python -B Tests\linux_compare.py WINDOWS_DIR LINUX_DIR`. It leaves out `timing.bin` and `stats.bin`, which hold run-time measurements. [Status/LINUX.md](Status/LINUX.md) contains the verification record and the known differences.
 
 ## Build and verify
 
