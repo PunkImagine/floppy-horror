@@ -1,6 +1,6 @@
 # Floppy Horror · Auftrag 1B · Die letzte Marke
 
-> **Laufender Auftrag: 4 (Linux-Fassung), `Auftrag\AUFTRAG_4_LINUX.md`.** Sein Stand steht in `Status\LINUX.md`. Darunter die abgeschlossene Bilanz von Auftrag 1B.
+> **Kein Auftrag offen (22.12.2026).** Auftrag 4 (Linux-Fassung) ist abgeschlossen, Bilanz in [LINUX.md](LINUX.md). Darunter die abgeschlossene Bilanz von Auftrag 1B.
 
 **Auftrag 1B abgeschlossen.** [FloppyHorror.exe](../Release/FloppyHorror.exe) belegt 1.444.864 Bytes und damit 99,12 % des nutzbaren Platzes. [Das FAT12-Abbild](../Release/FloppyHorror.img) enthält genau diese Datei. Die Fassung aus Auftrag 1 liegt daneben unter dem Zusatz `-v1`.
 
