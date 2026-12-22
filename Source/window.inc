@@ -1,5 +1,10 @@
+ifdef LINUX
+include linux\display.inc
+include linux\device.inc
+else
 include device.inc
 include display.inc
+endif
 
 .data?
 simStart dq ?

@@ -1,3 +1,6 @@
+ifdef LINUX
+include linux.inc
+else
 ; Win32 imports. Only Windows system DLLs.
 ExitProcess proto :dword
 GetModuleHandleA proto :dword
@@ -95,3 +98,4 @@ GetRawInputData proto :dword,:dword,:dword,:dword,:dword
 GetLastInputInfo proto :dword
 SendMessageA proto :dword,:dword,:dword,:dword
 waveOutPause proto :dword
+endif
