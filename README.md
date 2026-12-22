@@ -76,7 +76,7 @@ cmd.exe /d /c "build-linux.bat"
 
 The script builds the original media, assembles the game with the same x86 MASM as the Windows version and calls `ld` and `objcopy` in WSL. On top of the Windows requirements it needs WSL with a Linux distribution that has `binutils`. The system layer is in [Source/linux.inc](Source/linux.inc) and [Source/linux](Source/linux/). `build.bat` does not use it.
 
-The 19 hidden routes in the table below also run on Linux, that is every switch except `-vsync`, `-screen` and `-pace`. To compare a hidden run on both systems byte for byte, pass the two output directories to `python -B Tests\linux_compare.py WINDOWS_DIR LINUX_DIR`. It leaves out `timing.bin` and `stats.bin`, which hold run-time measurements. [Status/LINUX.md](Status/LINUX.md) contains the verification record and the known differences.
+The 19 hidden routes in the table below also run on Linux, that is every switch except `-vsync`, `-screen` and `-pace`. To compare a hidden run byte for byte, start both executables with the same switch, each from its own empty directory, and pass the two directories to `python -B Tests\linux_compare.py WINDOWS_DIR LINUX_DIR`. It leaves out `timing.bin` and `stats.bin`, which hold run-time measurements. [Status/LINUX.md](Status/LINUX.md) contains the verification record and the known differences.
 
 ## Build and verify
 
