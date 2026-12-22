@@ -72,7 +72,7 @@ QueueSound proc uses ebx esi edi
             mov slot,0
         .endif
         ret
-    queueFull:
+queueFull:
         tally inc dropped
     .endif
     ret

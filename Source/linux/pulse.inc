@@ -287,7 +287,7 @@ PulseConnect proc uses ebx esi edi
     je tryRuntimePath
     ; Only the first server of a list counts.
     mov edi,offset pulsePath
-    .while 1
+    .repeat
         mov al,[esi]
         test al,al
         .break .if zero?
@@ -295,7 +295,7 @@ PulseConnect proc uses ebx esi edi
         mov [edi],al
         inc edi
         inc esi
-    .endw
+    .until 0
     mov byte ptr [edi],0
     call PulseTryPath
     test eax,eax
@@ -348,14 +348,14 @@ tryRuntimePath:
         mov [esi],dl
         test eax,eax
     .until zero?
-    .while 1
+    .repeat
         mov al,[esi]
         test al,al
         .break .if zero?
         mov [edi],al
         inc edi
         inc esi
-    .endw
+    .until 0
     add esp,16
     mov esi,offset pulseSuffix
     call PulseCopyString
@@ -374,7 +374,7 @@ PulseConnect endp
 PulseLoadCookieFile proc uses ebx esi edi,filename:dword
     mov ebx,filename
     mov eax,SYS_OPEN
-    xor ecx,ecx                 ; read only
+    xor ecx,ecx                     ; read only
     xor edx,edx
     int 80h
     test eax,eax
@@ -485,8 +485,8 @@ PulseSetup proc uses ebx esi edi
     call PulseGetU32
     cmp eax,PA_REPLY
     jne failed
-    call PulseGetU32            ; request number
-    call PulseGetU32            ; server version
+    call PulseGetU32                ; request number
+    call PulseGetU32                ; server version
 
     ; An empty property list is enough for the client name.
     call PulseBeginPacket
@@ -503,8 +503,8 @@ PulseSetup proc uses ebx esi edi
     call PulseGetU32
     cmp eax,PA_REPLY
     jne failed
-    call PulseGetU32            ; request number
-    call PulseGetU32            ; client index
+    call PulseGetU32                ; request number
+    call PulseGetU32                ; client index
 
     call PulseBeginPacket
     invoke PulsePutU32Tagged,PA_CREATE_PLAYBACK
@@ -517,19 +517,19 @@ PulseSetup proc uses ebx esi edi
     invoke PulsePutU8,PA_CHANNELS
     invoke PulsePutU8,PA_FRONT_LEFT
     invoke PulsePutU8,PA_FRONT_RIGHT
-    invoke PulsePutU8,PA_TAG_U32        ; any sink
+    invoke PulsePutU8,PA_TAG_U32    ; any sink
     invoke PulsePutU32,PA_DEFAULT
     invoke PulsePutU8,PA_TAG_NO_STRING
-    invoke PulsePutU8,PA_TAG_U32        ; largest buffer the server allows
+    invoke PulsePutU8,PA_TAG_U32    ; largest buffer the server allows
     invoke PulsePutU32,PA_DEFAULT
-    invoke PulsePutU8,PA_TAG_FALSE      ; not paused
-    invoke PulsePutU8,PA_TAG_U32        ; target length
+    invoke PulsePutU8,PA_TAG_FALSE  ; not paused
+    invoke PulsePutU8,PA_TAG_U32    ; target length
     invoke PulsePutU32,QUEUEBYTES
-    invoke PulsePutU8,PA_TAG_U32        ; start once the buffer is full
+    invoke PulsePutU8,PA_TAG_U32    ; start once the buffer is full
     invoke PulsePutU32,QUEUEBYTES
-    invoke PulsePutU8,PA_TAG_U32        ; smallest request
+    invoke PulsePutU8,PA_TAG_U32    ; smallest request
     invoke PulsePutU32,CHUNK
-    invoke PulsePutU8,PA_TAG_U32        ; no synchronised stream
+    invoke PulsePutU8,PA_TAG_U32    ; no synchronised stream
     invoke PulsePutU32,0
     invoke PulsePutU8,PA_TAG_VOLUME
     invoke PulsePutU8,PA_CHANNELS
@@ -541,18 +541,18 @@ PulseSetup proc uses ebx esi edi
         invoke PulsePutU8,PA_TAG_FALSE
         dec ebx
     .until zero?
-    invoke PulsePutU8,PA_TAG_FALSE      ; muted
-    invoke PulsePutU8,PA_TAG_FALSE      ; adjust latency
+    invoke PulsePutU8,PA_TAG_FALSE  ; muted
+    invoke PulsePutU8,PA_TAG_FALSE  ; adjust latency
     invoke PulsePutU8,PA_TAG_PROPERTIES
     invoke PulsePutU8,PA_TAG_NO_STRING
-    invoke PulsePutU8,PA_TAG_TRUE       ; volume is set
-    invoke PulsePutU8,PA_TAG_FALSE      ; early requests
-    invoke PulsePutU8,PA_TAG_FALSE      ; muted is set
-    invoke PulsePutU8,PA_TAG_FALSE      ; do not inhibit suspend
-    invoke PulsePutU8,PA_TAG_FALSE      ; fail on suspend
-    invoke PulsePutU8,PA_TAG_FALSE      ; relative volume
-    invoke PulsePutU8,PA_TAG_FALSE      ; passthrough
-    invoke PulsePutU8,PA_TAG_U8         ; no list of formats
+    invoke PulsePutU8,PA_TAG_TRUE   ; volume is set
+    invoke PulsePutU8,PA_TAG_FALSE  ; early requests
+    invoke PulsePutU8,PA_TAG_FALSE  ; muted is set
+    invoke PulsePutU8,PA_TAG_FALSE  ; do not inhibit suspend
+    invoke PulsePutU8,PA_TAG_FALSE  ; fail on suspend
+    invoke PulsePutU8,PA_TAG_FALSE  ; relative volume
+    invoke PulsePutU8,PA_TAG_FALSE  ; passthrough
+    invoke PulsePutU8,PA_TAG_U8     ; no list of formats
     invoke PulsePutU8,0
     call PulseSendPacket
     test eax,eax
@@ -563,10 +563,10 @@ PulseSetup proc uses ebx esi edi
     call PulseGetU32
     cmp eax,PA_REPLY
     jne failed
-    call PulseGetU32            ; request number
+    call PulseGetU32                ; request number
     call PulseGetU32
     mov streamIndex,eax
-    call PulseGetU32            ; sink input index
+    call PulseGetU32                ; sink input index
     call PulseGetU32
     mov streamCredit,eax
 
@@ -621,7 +621,7 @@ PulsePollReadable endp
 PulseHandleMessage proc uses ebx esi edi
     call PulseGetU32
     mov ebx,eax
-    call PulseGetU32            ; request number
+    call PulseGetU32                ; request number
     cmp ebx,PA_REQUEST
     je moreWanted
     cmp ebx,PA_UNDERFLOW
@@ -634,7 +634,7 @@ PulseHandleMessage proc uses ebx esi edi
     je streamLost
     ret
 moreWanted:
-    call PulseGetU32            ; stream index
+    call PulseGetU32                ; stream index
     call PulseGetU32
     add streamCredit,eax
     .if streamCredit > QUEUEBYTES
@@ -657,12 +657,12 @@ AudioThread proc uses ebx esi edi ebp
     call PulseSetup
     test eax,eax
     jnz finished
-    .while 1
+    .repeat
         .if audioStop
             jmp finished
         .endif
         ; Handle everything the server has sent.
-        .while 1
+        .repeat
             call PulsePollReadable
             test eax,eax
             .break .if zero?
@@ -670,11 +670,11 @@ AudioThread proc uses ebx esi edi ebp
             test eax,eax
             .break .if !zero?
             call PulseHandleMessage
-        .endw
+        .until 0
         cmp streamReady,0
         je rest
         ; Send waiting buffers while the server has room for them.
-        .while 1
+        .repeat
             .if audioStop
                 jmp finished
             .endif
@@ -706,12 +706,12 @@ AudioThread proc uses ebx esi edi ebp
             .endif
             mov playSlot,eax
             sub streamCredit,CHUNK
-        .endw
+        .until 0
         ; A failed write ends the stream.
         mov streamReady,0
-    rest:
+rest:
         invoke Sleep,1
-    .endw
+    .until 0
 finished:
     xor eax,eax
     ret
@@ -721,10 +721,10 @@ AudioThread endp
 PulseLogStr proc uses esi edi,text:dword
     mov esi,text
     xor ecx,ecx
-    .while 1
+    .repeat
         .break .if byte ptr [esi+ecx] == 0
         inc ecx
-    .endw
+    .until 0
     test ecx,ecx
     .if !zero?
         invoke WriteAll,STDERR,esi,ecx

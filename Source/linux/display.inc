@@ -139,7 +139,7 @@ ToggleScreen endp
 ; Scale the frame with nearest neighbour sampling. Positions are 16.16 fixed point.
 X11ScaleFrame proc uses ebx esi edi,wide:dword,tall:dword
     local stepX:dword,stepY:dword,sourceY:dword,row:dword
-    local spare:dword               ; never used
+    local spare:dword               ; unused
     local sourceX:dword,column:dword,sourceRow:dword,targetRow:dword
     mov eax,wide
     imul eax,tall
@@ -157,7 +157,7 @@ X11ScaleFrame proc uses ebx esi edi,wide:dword,tall:dword
     mov stepY,eax
     mov sourceY,0
     mov row,0
-    .while 1
+    .repeat
         mov eax,row
         .break .if eax >= tall
         mov edx,sourceY
@@ -179,7 +179,7 @@ X11ScaleFrame proc uses ebx esi edi,wide:dword,tall:dword
         mov esi,sourceRow
         mov edi,targetRow
         mov ebx,stepX
-        .while 1
+        .repeat
             mov eax,column
             .break .if eax >= wide
             mov edx,sourceX
@@ -192,11 +192,11 @@ X11ScaleFrame proc uses ebx esi edi,wide:dword,tall:dword
             add edi,4
             add sourceX,ebx
             inc column
-        .endw
+        .until 0
         mov eax,stepY
         add sourceY,eax
         inc row
-    .endw
+    .until 0
     ret
 X11ScaleFrame endp
 

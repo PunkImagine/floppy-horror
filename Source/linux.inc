@@ -43,7 +43,7 @@ main proto
 .data
 titleText db "Floppy Horror",0
 fpuControl dw 027fh             ; 53-bit precision as on Windows, no exceptions
-nanosPerSecond dd NANOS_PER_SECOND  ; not read by any code
+nanosPerSecond dd NANOS_PER_SECOND ; not read by any code
 .data?
 frequency dq ?
 startup dq ?
@@ -77,7 +77,7 @@ LinuxStart proc
     mov ecx,sizeof commandLine-1
     mov ebx,eax
     xor ebp,ebp                     ; nonzero after the first argument
-    .while 1
+    .repeat
         test ebx,ebx
         .break .if zero?
         mov eax,[esi]
@@ -92,7 +92,7 @@ LinuxStart proc
             dec ecx
         .endif
         mov ebp,1
-        .while 1
+        .repeat
             mov dl,[eax]
             test dl,dl
             .break .if zero?
@@ -102,10 +102,10 @@ LinuxStart proc
             inc edi
             inc eax
             dec ecx
-        .endw
+        .until 0
         add esi,4
         dec ebx
-    .endw
+    .until 0
 lineFull:
     mov byte ptr [edi],0
     pop edi
@@ -346,7 +346,7 @@ WaitForSingleObject proc event:dword,timeout:dword
     push edi
     push ebp
     mov ebx,event
-    .while 1
+    .repeat
         xor eax,eax
         xchg eax,[ebx]              ; taking the event also resets it
         test eax,eax
@@ -358,7 +358,7 @@ WaitForSingleObject proc event:dword,timeout:dword
         xor edi,edi
         xor ebp,ebp
         int 80h
-    .endw
+    .until 0
     pop ebp
     pop edi
     pop esi

@@ -15,7 +15,8 @@ RANDR_GET_MONITORS equ 42       ; extension requests
 XTEST_FAKE_INPUT equ 2
 X_PROTOCOL equ 11               ; connection setup
 X_SETUP_SUCCESS equ 1
-X_REPLY equ 1                   ; packet types below the events, 0 is an error
+X_ERROR equ 0                   ; packet types below the events
+X_REPLY equ 1
 XE_KEY_PRESS equ 2              ; events
 XE_KEY_RELEASE equ 3
 XE_BUTTON_PRESS equ 4
@@ -33,6 +34,56 @@ UNIX_ADDRESS_BYTES equ 110      ; size of sockaddr_un
 AUTH_PATH_LIMIT equ 200         ; paths of this length or more are ignored
 ESCAPE_ACTION equ 20000000h     ; internal actions beside the shared key bits
 SCREEN_ACTION equ 10000000h
+COPY_FROM_PARENT equ 0          ; CreateWindow
+INPUT_OUTPUT equ 1
+CW_BACK_PIXEL equ 2h
+CW_EVENT_MASK equ 800h
+WINDOW_EVENTS equ 22807fh       ; keys, buttons, enter, leave, motion, expose, structure, focus
+CONFIGURE_ALL equ 1fh           ; ConfigureWindow: x, y, width, height and border width
+REVERT_POINTER_ROOT equ 1       ; SetInputFocus
+CURRENT_TIME equ 0
+Z_PIXMAP equ 2                  ; PutImage
+STRIPBYTES equ 200000           ; picture bytes in one PutImage, below the 16-bit length limit
+WINDOWWIDTH equ 1366            ; window of normal play
+WINDOWHEIGHT equ 768
+SMALLWIDTH equ 960              ; window of the probes and of small monitors
+SMALLHEIGHT equ 540
+FORWARD_ACTION equ 1            ; shared key bits without a name in state.inc
+BACK_ACTION equ 2
+LEFT_ACTION equ 4
+RIGHT_ACTION equ 8
+KC_ESCAPE equ 9                 ; X11 key codes, evdev code plus 8
+KC_TAB equ 23
+KC_Q equ 24
+KC_W equ 25
+KC_E equ 26
+KC_R equ 27
+KC_RETURN equ 36
+KC_CONTROL_L equ 37
+KC_A equ 38
+KC_S equ 39
+KC_D equ 40
+KC_F equ 41
+KC_SHIFT_L equ 50
+KC_SPACE equ 65
+KC_F11 equ 95
+KC_UP equ 111
+KC_LEFT equ 113
+KC_RIGHT equ 114
+KC_DOWN equ 116
+XK_TAB equ 0ff09h               ; keysyms
+XK_RETURN equ 0ff0dh
+XK_ESCAPE equ 0ff1bh
+XK_LEFT equ 0ff51h
+XK_UP equ 0ff52h
+XK_RIGHT equ 0ff53h
+XK_DOWN equ 0ff54h
+XK_KP_ENTER equ 0ff8dh
+XK_F11 equ 0ffc8h
+XK_SHIFT_L equ 0ffe1h
+XK_SHIFT_R equ 0ffe2h
+XK_CONTROL_L equ 0ffe3h
+XK_CONTROL_R equ 0ffe4h
 
 .data
 xSocketPath db "/tmp/.X11-unix/X",0
@@ -138,21 +189,19 @@ WriteAll proc uses ebx esi edi,handle:dword,buffer:dword,amount:dword
     mov ebx,handle
     mov esi,buffer
     mov edi,amount
-writeMore:
-    test edi,edi
-    jz finished
-    mov eax,SYS_WRITE
-    mov ecx,esi
-    mov edx,edi
-    int 80h
-    cmp eax,-EINTR
-    je writeMore
-    test eax,eax
-    jle failed
-    add esi,eax
-    sub edi,eax
-    jmp writeMore
-finished:
+    .while 1
+        test edi,edi
+        .break .if zero?
+        mov eax,SYS_WRITE
+        mov ecx,esi
+        mov edx,edi
+        int 80h
+        .continue .if eax == -EINTR
+        test eax,eax
+        jle failed
+        add esi,eax
+        sub edi,eax
+    .endw
     xor eax,eax
     ret
 failed:
@@ -165,21 +214,19 @@ ReadExact proc uses ebx esi edi,handle:dword,buffer:dword,amount:dword
     mov ebx,handle
     mov esi,buffer
     mov edi,amount
-readMore:
-    test edi,edi
-    jz finished
-    mov eax,SYS_READ
-    mov ecx,esi
-    mov edx,edi
-    int 80h
-    cmp eax,-EINTR
-    je readMore
-    test eax,eax
-    jle failed
-    add esi,eax
-    sub edi,eax
-    jmp readMore
-finished:
+    .while 1
+        test edi,edi
+        .break .if zero?
+        mov eax,SYS_READ
+        mov ecx,esi
+        mov edx,edi
+        int 80h
+        .continue .if eax == -EINTR
+        test eax,eax
+        jle failed
+        add esi,eax
+        sub edi,eax
+    .endw
     xor eax,eax
     ret
 failed:
@@ -212,7 +259,7 @@ nextPacket:
     test eax,eax
     jnz failed
     mov al,xPacket
-    test al,al                  ; X_ERROR
+    test al,al                      ; X_ERROR
     jz skipError
     cmp al,X_REPLY
     je replyFound
@@ -220,7 +267,7 @@ nextPacket:
     jmp nextPacket
 replyFound:
     mov eax,dword ptr xPacket[4]
-    shl eax,2                   ; the length counts dwords
+    shl eax,2                       ; the length counts dwords
     mov replyBytes,eax
     test eax,eax
     .if !zero?
@@ -292,7 +339,7 @@ X11Connect proc uses ebx esi edi
         inc ecx
         imul edx,edx,10
         sub eax,'0'
-        add edx,eax             ; inexact, EAX keeps upper address bytes; only the text is used
+        add edx,eax                 ; inexact, EAX keeps upper address bytes; only the text is used
         inc esi
     .until 0
     test ecx,ecx
@@ -369,7 +416,7 @@ X11Connect proc uses ebx esi edi
             inc ecx
             test al,al
         .until zero?
-        add ecx,2               ; family and leading zero, without the terminator
+        add ecx,2                   ; family and leading zero, without the terminator
         mov xAddressSize,ecx
         sub esp,16
         mov dword ptr [esp],AF_UNIX
@@ -468,7 +515,7 @@ X11LoadAuth proc uses ebx esi edi edx ecx
     .endif
     mov ebx,eax
     mov eax,SYS_OPEN
-    xor ecx,ecx                 ; O_RDONLY
+    xor ecx,ecx                     ; O_RDONLY
     xor edx,edx
     int 80h
     test eax,eax
@@ -490,7 +537,7 @@ readMore:
     add esi,eax
     jmp readMore
 fileRead:
-    mov ebx,ebx                 ; still the file descriptor
+    mov ebx,ebx                     ; still the file descriptor
     mov eax,SYS_CLOSE
     int 80h
     mov cursor,offset xAuthData
@@ -502,11 +549,11 @@ nextEntry:
     lea eax,[edi+2]
     cmp eax,limit
     ja noEntry
-    add edi,2                   ; any family
+    add edi,2                       ; any family
     movzx eax,word ptr [edi]
     rol ax,8
     add edi,2
-    add edi,eax                 ; any host
+    add edi,eax                     ; any host
     cmp edi,limit
     ja noEntry
     authField display,displaySize
@@ -551,11 +598,11 @@ noEntry:
     ret
 X11LoadAuth endp
 
-; Send the connection setup and keep the first screen of the answer.
-; Zero means success, -1 a refused or broken connection.
+; Send the connection setup and keep the first screen of the answer. Zero means
+; success, -1 a refused or broken connection.
 X11SetupConnection proc uses ebx esi edi
     local vendorSize:dword,vendorPadded:dword,formatCount:dword,screenCount:dword
-    local formatOffset:dword,screen:dword,spare[2]:dword ; spare is unused
+    local formatOffset:dword,screen:dword,spare[2]:dword ; spare: unused
     mov edi,offset xRequest
     xor eax,eax
     mov ecx,sizeof xRequest/4
@@ -572,7 +619,7 @@ X11SetupConnection proc uses ebx esi edi
     rep movsb
     mov eax,edi
     sub eax,offset xRequest
-    add eax,3                   ; name and cookie are padded to dwords
+    add eax,3                       ; name and cookie are padded to dwords
     and eax,-4
     lea edi,xRequest[eax]
     mov esi,offset xAuthCookie
@@ -678,13 +725,13 @@ X11SetTitle proc uses ebx esi edi
     mov ecx,16
     rep stosd
     mov xRequest,X_CHANGE_PROPERTY
-    mov xRequest[1],PROP_PREPEND ; the new window has no title yet
+    mov xRequest[1],PROP_PREPEND    ; the new window has no title yet
     mov word ptr xRequest[2],10
     mov eax,xWindow
     mov dword ptr xRequest[4],eax
     mov dword ptr xRequest[8],XA_WM_NAME
     mov dword ptr xRequest[12],XA_STRING
-    mov xRequest[16],8          ; bits per unit
+    mov xRequest[16],8              ; bits per unit
     mov dword ptr xRequest[20],sizeof xTitle
     mov esi,offset xTitle
     lea edi,xRequest[24]
@@ -711,7 +758,7 @@ queryExtension macro firstFour,last,missing
     call X11ReadReply
     test eax,eax
     jnz missing
-    cmp xPacket[8],0            ; present
+    cmp xPacket[8],0                ; present
     je missing
     movzx eax,xPacket[9]
 endm
@@ -738,13 +785,13 @@ X11QueryMonitor proc uses ebx esi edi
     mov word ptr xRequest[2],3
     mov eax,xRoot
     mov dword ptr xRequest[4],eax
-    mov xRequest[8],0           ; inactive monitors too
+    mov xRequest[8],0               ; inactive monitors too
     invoke X11SendRequest,offset xRequest,12
     call X11ReadReply
     test eax,eax
     jnz finished
     mov eax,dword ptr xPacket[12]
-    test eax,eax                ; number of monitors
+    test eax,eax                    ; number of monitors
     jz finished
     movzx eax,word ptr xReplyData[12]
     test eax,eax
@@ -779,58 +826,6 @@ finished:
     ret
 X11QueryXTest endp
 
-; Values of the requests below.
-COPY_FROM_PARENT equ 0          ; CreateWindow
-INPUT_OUTPUT equ 1
-CW_BACK_PIXEL equ 2h
-CW_EVENT_MASK equ 800h
-WINDOW_EVENTS equ 22807fh       ; keys, buttons, enter, leave, motion, exposure, structure and focus
-CONFIGURE_ALL equ 1fh           ; ConfigureWindow: x, y, width, height and border width
-REVERT_POINTER_ROOT equ 1       ; SetInputFocus
-CURRENT_TIME equ 0
-Z_PIXMAP equ 2                  ; PutImage
-STRIPBYTES equ 200000           ; picture bytes in one PutImage, below the 16-bit length limit
-WINDOWWIDTH equ 1366            ; window of normal play
-WINDOWHEIGHT equ 768
-SMALLWIDTH equ 960              ; window of the probes and of small monitors
-SMALLHEIGHT equ 540
-FORWARD_ACTION equ 1            ; shared key bits without a name in state.inc
-BACK_ACTION equ 2
-LEFT_ACTION equ 4
-RIGHT_ACTION equ 8
-KC_ESCAPE equ 9                 ; X11 key codes, evdev code plus 8
-KC_TAB equ 23
-KC_Q equ 24
-KC_W equ 25
-KC_E equ 26
-KC_R equ 27
-KC_RETURN equ 36
-KC_CONTROL_L equ 37
-KC_A equ 38
-KC_S equ 39
-KC_D equ 40
-KC_F equ 41
-KC_SHIFT_L equ 50
-KC_SPACE equ 65
-KC_F11 equ 95
-KC_UP equ 111
-KC_LEFT equ 113
-KC_RIGHT equ 114
-KC_DOWN equ 116
-XK_TAB equ 0ff09h               ; keysyms
-XK_RETURN equ 0ff0dh
-XK_ESCAPE equ 0ff1bh
-XK_LEFT equ 0ff51h
-XK_UP equ 0ff52h
-XK_RIGHT equ 0ff53h
-XK_DOWN equ 0ff54h
-XK_KP_ENTER equ 0ff8dh
-XK_F11 equ 0ffc8h
-XK_SHIFT_L equ 0ffe1h
-XK_SHIFT_R equ 0ffe2h
-XK_CONTROL_L equ 0ffe3h
-XK_CONTROL_R equ 0ffe4h
-
 ; Create, title and map the centred window and give it the focus.
 X11CreateWindow proc uses ebx esi edi
     mov eax,SMALLWIDTH
@@ -843,7 +838,7 @@ X11CreateWindow proc uses ebx esi edi
     mov xWindowH,edx
     mov ecx,xMonitorW
     sub ecx,eax
-    .if SIGN?
+    .if sign?
         xor ecx,ecx
     .endif
     shr ecx,1
@@ -851,7 +846,7 @@ X11CreateWindow proc uses ebx esi edi
     mov xWindowX,ecx
     mov ebx,xMonitorH
     sub ebx,edx
-    .if SIGN?
+    .if sign?
         xor ebx,ebx
     .endif
     shr ebx,1
@@ -867,7 +862,7 @@ X11CreateWindow proc uses ebx esi edi
     mov ecx,16
     rep stosd
     mov xRequest,X_CREATE_WINDOW
-    mov xRequest[1],COPY_FROM_PARENT        ; depth
+    mov xRequest[1],COPY_FROM_PARENT ; depth
     mov word ptr xRequest[2],10
     mov eax,xWindow
     mov dword ptr xRequest[4],eax
@@ -881,11 +876,11 @@ X11CreateWindow proc uses ebx esi edi
     mov word ptr xRequest[16],ax
     mov ax,word ptr xWindowH
     mov word ptr xRequest[18],ax
-    mov word ptr xRequest[20],0             ; border width
+    mov word ptr xRequest[20],0     ; border width
     mov word ptr xRequest[22],INPUT_OUTPUT
     mov dword ptr xRequest[24],COPY_FROM_PARENT ; visual
     mov dword ptr xRequest[28],CW_BACK_PIXEL or CW_EVENT_MASK
-    mov dword ptr xRequest[32],0            ; black background
+    mov dword ptr xRequest[32],0    ; black background
     mov dword ptr xRequest[36],WINDOW_EVENTS
     invoke X11SendRequest,offset xRequest,40
 
@@ -899,7 +894,7 @@ X11CreateWindow proc uses ebx esi edi
     mov dword ptr xRequest[4],eax
     mov eax,xWindow
     mov dword ptr xRequest[8],eax
-    mov dword ptr xRequest[12],0            ; all values at their defaults
+    mov dword ptr xRequest[12],0    ; all values at their defaults
     invoke X11SendRequest,offset xRequest,16
     call X11SetTitle
 
@@ -1123,7 +1118,7 @@ X11ApplyAction endp
 
 ; Return the monotonic clock in milliseconds.
 X11NowMillis proc uses ebx ecx edx
-    local now[2]:dword                      ; seconds, nanoseconds
+    local now[2]:dword              ; seconds, nanoseconds
     mov eax,SYS_CLOCK_GETTIME
     mov ebx,CLOCK_MONOTONIC
     lea ecx,now
@@ -1134,7 +1129,7 @@ X11NowMillis proc uses ebx ecx edx
     push eax
     mov eax,ecx
     xor edx,edx
-    mov ecx,1000000
+    mov ecx,NANOS_PER_MILLI
     div ecx
     pop edx
     add eax,edx
@@ -1155,7 +1150,7 @@ X11QueryOrigin proc uses ebx esi edi
     xor eax,eax
     mov ecx,8
     rep stosd
-    mov xRequest,X_TRANSLATE_COORDS         ; point 0,0 of the window
+    mov xRequest,X_TRANSLATE_COORDS ; point 0,0 of the window
     mov word ptr xRequest[2],4
     mov eax,xWindow
     mov dword ptr xRequest[4],eax
@@ -1193,7 +1188,7 @@ X11WarpPointer proc uses ebx esi edi
     mov xRequest[1],XTEST_FAKE_INPUT
     mov word ptr xRequest[2],9
     mov xRequest[4],XE_MOTION
-    mov xRequest[5],0                       ; absolute position on the current root
+    mov xRequest[5],0               ; absolute position on the current root
     mov eax,xOriginX
     add eax,xCenterX
     cmp eax,xScreenW
@@ -1213,9 +1208,9 @@ coreWarp:
     mov ecx,8
     rep stosd
     mov xRequest,X_WARP_POINTER
-    mov xRequest[1],1                       ; unused byte of this request
+    mov xRequest[1],1               ; unused byte of this request
     mov word ptr xRequest[2],6
-    mov dword ptr xRequest[4],0             ; from anywhere
+    mov dword ptr xRequest[4],0     ; from anywhere
     mov eax,xWindow
     mov dword ptr xRequest[8],eax
     mov eax,xCenterX
@@ -1274,7 +1269,7 @@ X11ConfigureWindow proc uses ebx,left:dword,top:dword,wide:dword,tall:dword
     mov dword ptr xRequest[20],eax
     mov eax,tall
     mov dword ptr xRequest[24],eax
-    mov dword ptr xRequest[28],0            ; border width
+    mov dword ptr xRequest[28],0    ; border width
     invoke X11SendRequest,offset xRequest,32
     ret
 X11ConfigureWindow endp
@@ -1286,7 +1281,7 @@ X11ClearArea proc uses ebx,left:dword,top:dword,wide:dword,tall:dword
     mov ecx,8
     rep stosd
     mov xRequest,X_CLEAR_AREA
-    mov xRequest[1],0                       ; no Expose events
+    mov xRequest[1],0               ; no Expose events
     mov word ptr xRequest[2],4
     mov eax,xWindow
     mov dword ptr xRequest[4],eax
@@ -1304,7 +1299,8 @@ X11ClearArea endp
 
 ; Send the picture in strips that fit into one request.
 X11PutImage proc uses ebx esi edi,pixels:dword,wide:dword,tall:dword,left:dword,top:dword
-    local stride:dword,maxRows:dword,row:dword,rows:dword,spare:dword
+    local stride:dword,maxRows:dword,row:dword,rows:dword
+    local spare:dword               ; unused
     mov eax,wide
     shl eax,2
     mov stride,eax
@@ -1334,7 +1330,7 @@ X11PutImage proc uses ebx esi edi,pixels:dword,wide:dword,tall:dword,left:dword,
         rep stosd
         mov xRequest,X_PUT_IMAGE
         mov xRequest[1],Z_PIXMAP
-        mov eax,rows                        ; request length in dwords
+        mov eax,rows                ; request length in dwords
         imul eax,stride
         add eax,24
         shr eax,2
@@ -1352,7 +1348,7 @@ X11PutImage proc uses ebx esi edi,pixels:dword,wide:dword,tall:dword,left:dword,
         mov ax,word ptr top
         add ax,word ptr row
         mov word ptr xRequest[18],ax
-        mov xRequest[20],0                  ; left pad
+        mov xRequest[20],0          ; left pad
         mov al,byte ptr xDepth
         mov xRequest[21],al
         invoke X11SendRequest,offset xRequest,24
@@ -1378,7 +1374,7 @@ nextPacket:
     mov eax,SYS_POLL
     mov ebx,offset xPoll
     mov ecx,1
-    xor edx,edx                             ; do not wait
+    xor edx,edx                     ; do not wait
     int 80h
     cmp eax,-EINTR
     je nextPacket
@@ -1391,9 +1387,9 @@ nextPacket:
     test eax,eax
     jnz drained
     mov al,xPacket
-    test al,al                              ; skip errors and stray replies
+    test al,al                      ; skip errors and stray replies
     jz nextPacket
-    cmp al,1
+    cmp al,X_REPLY
     je nextPacket
     call X11HandleEvent
     jmp nextPacket
@@ -1441,7 +1437,7 @@ keyRelease:
     mov eax,xKeyActions[eax*4]
     invoke X11ApplyAction,eax,0
     ret
-buttonPress:                                ; the left button works like E
+buttonPress:                    ; the left button works like E
     call X11TouchInput
     cmp xPacket[1],1
     jne done
@@ -1453,7 +1449,7 @@ buttonRelease:
     jne done
     invoke X11ApplyAction,USE_KEY,0
     ret
-motion:                                     ; look by the distance from the centre
+motion:                         ; look by the distance from the centre
     call X11TouchInput
     cmp mode,0
     jne done
@@ -1489,7 +1485,7 @@ focusOut:
     jne done
     call X11UngrabPointer
     ret
-exposed:                                    ; the next frame repaints the picture
+exposed:                        ; the next frame repaints the picture
     ret
 destroyed:
     mov running,0
@@ -1515,7 +1511,7 @@ X11HandleEvent endp
 
 ; Release the pointer and close the connection. Changes EBX.
 X11Close proc
-    .if xSocket >= 0                        ; unsigned, so this also runs for -1
+    .if xSocket >= 0                ; unsigned, so this also runs for -1
         .if xGrabbed
             call X11UngrabPointer
         .endif
