@@ -327,7 +327,7 @@ tryRuntimePath:
         test eax,eax
         jz connected
     .endif
-    ; Without variables build /run/user/<uid>/pulse/native.
+    ; The last place is /run/user/<uid>/pulse/native.
     mov eax,SYS_GETUID
     int 80h
     mov ebx,eax
