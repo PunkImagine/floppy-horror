@@ -779,286 +779,753 @@ finished:
     ret
 X11QueryXTest endp
 
+; Values of the requests below.
+COPY_FROM_PARENT equ 0          ; CreateWindow
+INPUT_OUTPUT equ 1
+CW_BACK_PIXEL equ 2h
+CW_EVENT_MASK equ 800h
+WINDOW_EVENTS equ 22807fh       ; keys, buttons, enter, leave, motion, exposure, structure and focus
+CONFIGURE_ALL equ 1fh           ; ConfigureWindow: x, y, width, height and border width
+REVERT_POINTER_ROOT equ 1       ; SetInputFocus
+CURRENT_TIME equ 0
+Z_PIXMAP equ 2                  ; PutImage
+STRIPBYTES equ 200000           ; picture bytes in one PutImage, below the 16-bit length limit
+WINDOWWIDTH equ 1366            ; window of normal play
+WINDOWHEIGHT equ 768
+SMALLWIDTH equ 960              ; window of the probes and of small monitors
+SMALLHEIGHT equ 540
+FORWARD_ACTION equ 1            ; shared key bits without a name in state.inc
+BACK_ACTION equ 2
+LEFT_ACTION equ 4
+RIGHT_ACTION equ 8
+KC_ESCAPE equ 9                 ; X11 key codes, evdev code plus 8
+KC_TAB equ 23
+KC_Q equ 24
+KC_W equ 25
+KC_E equ 26
+KC_R equ 27
+KC_RETURN equ 36
+KC_CONTROL_L equ 37
+KC_A equ 38
+KC_S equ 39
+KC_D equ 40
+KC_F equ 41
+KC_SHIFT_L equ 50
+KC_SPACE equ 65
+KC_F11 equ 95
+KC_UP equ 111
+KC_LEFT equ 113
+KC_RIGHT equ 114
+KC_DOWN equ 116
+XK_TAB equ 0ff09h               ; keysyms
+XK_RETURN equ 0ff0dh
+XK_ESCAPE equ 0ff1bh
+XK_LEFT equ 0ff51h
+XK_UP equ 0ff52h
+XK_RIGHT equ 0ff53h
+XK_DOWN equ 0ff54h
+XK_KP_ENTER equ 0ff8dh
+XK_F11 equ 0ffc8h
+XK_SHIFT_L equ 0ffe1h
+XK_SHIFT_R equ 0ffe2h
+XK_CONTROL_L equ 0ffe3h
+XK_CONTROL_R equ 0ffe4h
+
 ; Create, title and map the centred window and give it the focus.
 X11CreateWindow proc uses ebx esi edi
-    db 53h,56h,57h,0b8h,0c0h,03h,00h,00h,0bah,1ch,02h,00h,00h,83h,3dh,40h
-    db 7bh,1ah,08h,00h,75h,22h,81h,3dh,24h,37h,0fh,16h,56h,05h,00h,00h
-    db 72h,16h,81h,3dh,28h,37h,0fh,16h,00h,03h,00h,00h,72h,0ah,0b8h,56h
-    db 05h,00h,00h,0bah,00h,03h,00h,00h,0a3h,14h,37h,0fh,16h,89h,15h,18h
-    db 37h,0fh,16h,8bh,0dh,24h,37h,0fh,16h,2bh,0c8h,79h,02h,33h,0c9h,0d1h
-    db 0e9h,03h,0dh,1ch,37h,0fh,16h,89h,0dh,0ch,37h,0fh,16h,8bh,1dh,28h
-    db 37h,0fh,16h,2bh,0dah,79h,02h,33h,0dbh,0d1h,0ebh,03h,1dh,20h,37h,0fh
-    db 16h,89h,1dh,10h,37h,0fh,16h,0e8h,6eh,0f6h,0ffh,0ffh,0a3h,04h,0aeh,0ch
-    db 16h,0e8h,64h,0f6h,0ffh,0ffh,0a3h,08h,0aeh,0ch,16h,0bfh,0d4h,0afh,0ch,16h
-    db 33h,0c0h,0b9h,10h,00h,00h,00h,0f3h,0abh,0c6h,05h,0d4h,0afh,0ch,16h,01h
-    db 0c6h,05h,0d5h,0afh,0ch,16h,00h,66h,0c7h,05h,0d6h,0afh,0ch,16h,0ah,00h
-    db 0a1h,04h,0aeh,0ch,16h,0a3h,0d8h,0afh,0ch,16h,0a1h,0d8h,0adh,0ch,16h,0a3h
-    db 0dch,0afh,0ch,16h,66h,0a1h,0ch,37h,0fh,16h,66h,0a3h,0e0h,0afh,0ch,16h
-    db 66h,0a1h,10h,37h,0fh,16h,66h,0a3h,0e2h,0afh,0ch,16h,66h,0a1h,14h,37h
-    db 0fh,16h,66h,0a3h,0e4h,0afh,0ch,16h,66h,0a1h,18h,37h,0fh,16h,66h,0a3h
-    db 0e6h,0afh,0ch,16h,66h,0c7h,05h,0e8h,0afh,0ch,16h,00h,00h,66h,0c7h,05h
-    db 0eah,0afh,0ch,16h,01h,00h,0c7h,05h,0ech,0afh,0ch,16h,00h,00h,00h,00h
-    db 0c7h,05h,0f0h,0afh,0ch,16h,02h,08h,00h,00h,0c7h,05h,0f4h,0afh,0ch,16h
-    db 00h,00h,00h,00h,0c7h,05h,0f8h,0afh,0ch,16h,7fh,80h,22h,00h,6ah,28h
-    db 68h,0d4h,0afh,0ch,16h,0e8h,0c8h,0f5h,0ffh,0ffh,0bfh,0d4h,0afh,0ch,16h,33h
-    db 0c0h,0b9h,08h,00h,00h,00h,0f3h,0abh,0c6h,05h,0d4h,0afh,0ch,16h,37h,66h
-    db 0c7h,05h,0d6h,0afh,0ch,16h,04h,00h,0a1h,08h,0aeh,0ch,16h,0a3h,0d8h,0afh
-    db 0ch,16h,0a1h,04h,0aeh,0ch,16h,0a3h,0dch,0afh,0ch,16h,0c7h,05h,0e0h,0afh
-    db 0ch,16h,00h,00h,00h,00h,6ah,10h,68h,0d4h,0afh,0ch,16h,0e8h,80h,0f5h
-    db 0ffh,0ffh,0e8h,33h,0fch,0ffh,0ffh,0c6h,05h,0d4h,0afh,0ch,16h,08h,66h,0c7h
-    db 05h,0d6h,0afh,0ch,16h,02h,00h,0a1h,04h,0aeh,0ch,16h,0a3h,0d8h,0afh,0ch
-    db 16h,6ah,08h,68h,0d4h,0afh,0ch,16h,0e8h,55h,0f5h,0ffh,0ffh,0e8h,0d4h,0f5h
-    db 0ffh,0ffh,0c6h,05h,0d4h,0afh,0ch,16h,2ah,0c6h,05h,0d5h,0afh,0ch,16h,01h
-    db 66h,0c7h,05h,0d6h,0afh,0ch,16h,03h,00h,0a1h,04h,0aeh,0ch,16h,0a3h,0d8h
-    db 0afh,0ch,16h,0c7h,05h,0dch,0afh,0ch,16h,00h,00h,00h,00h,6ah,0ch,68h
-    db 0d4h,0afh,0ch,16h,0e8h,19h,0f5h,0ffh,0ffh,5fh,5eh,5bh,0c3h
+    mov eax,SMALLWIDTH
+    mov edx,SMALLHEIGHT
+    .if !mode && xMonitorW >= WINDOWWIDTH && xMonitorH >= WINDOWHEIGHT
+        mov eax,WINDOWWIDTH
+        mov edx,WINDOWHEIGHT
+    .endif
+    mov xWindowW,eax
+    mov xWindowH,edx
+    mov ecx,xMonitorW
+    sub ecx,eax
+    .if SIGN?
+        xor ecx,ecx
+    .endif
+    shr ecx,1
+    add ecx,xMonitorX
+    mov xWindowX,ecx
+    mov ebx,xMonitorH
+    sub ebx,edx
+    .if SIGN?
+        xor ebx,ebx
+    .endif
+    shr ebx,1
+    add ebx,xMonitorY
+    mov xWindowY,ebx
+    call X11AllocID
+    mov xWindow,eax
+    call X11AllocID
+    mov xContext,eax
+
+    mov edi,offset xRequest
+    xor eax,eax
+    mov ecx,16
+    rep stosd
+    mov xRequest,X_CREATE_WINDOW
+    mov xRequest[1],COPY_FROM_PARENT        ; depth
+    mov word ptr xRequest[2],10
+    mov eax,xWindow
+    mov dword ptr xRequest[4],eax
+    mov eax,xRoot
+    mov dword ptr xRequest[8],eax
+    mov ax,word ptr xWindowX
+    mov word ptr xRequest[12],ax
+    mov ax,word ptr xWindowY
+    mov word ptr xRequest[14],ax
+    mov ax,word ptr xWindowW
+    mov word ptr xRequest[16],ax
+    mov ax,word ptr xWindowH
+    mov word ptr xRequest[18],ax
+    mov word ptr xRequest[20],0             ; border width
+    mov word ptr xRequest[22],INPUT_OUTPUT
+    mov dword ptr xRequest[24],COPY_FROM_PARENT ; visual
+    mov dword ptr xRequest[28],CW_BACK_PIXEL or CW_EVENT_MASK
+    mov dword ptr xRequest[32],0            ; black background
+    mov dword ptr xRequest[36],WINDOW_EVENTS
+    invoke X11SendRequest,offset xRequest,40
+
+    mov edi,offset xRequest
+    xor eax,eax
+    mov ecx,8
+    rep stosd
+    mov xRequest,X_CREATE_GC
+    mov word ptr xRequest[2],4
+    mov eax,xContext
+    mov dword ptr xRequest[4],eax
+    mov eax,xWindow
+    mov dword ptr xRequest[8],eax
+    mov dword ptr xRequest[12],0            ; all values at their defaults
+    invoke X11SendRequest,offset xRequest,16
+    call X11SetTitle
+
+    mov xRequest,X_MAP_WINDOW
+    mov word ptr xRequest[2],2
+    mov eax,xWindow
+    mov dword ptr xRequest[4],eax
+    invoke X11SendRequest,offset xRequest,8
+    call X11Sync
+
+    mov xRequest,X_SET_INPUT_FOCUS
+    mov xRequest[1],REVERT_POINTER_ROOT
+    mov word ptr xRequest[2],3
+    mov eax,xWindow
+    mov dword ptr xRequest[4],eax
+    mov dword ptr xRequest[8],CURRENT_TIME
+    invoke X11SendRequest,offset xRequest,12
+    ret
 X11CreateWindow endp
 
 ; Open the connection and the window. Zero means success.
 X11Open proc
-    db 0e8h,0d5h,0f5h,0ffh,0ffh,85h,0c0h,75h,5ah,0c7h,05h,34h,37h,0fh,16h,00h
-    db 00h,00h,00h,68h,0d0h,3fh,1ah,08h,0e8h,13h,0f4h,0ffh,0ffh,85h,0c0h,74h
-    db 0ah,0c7h,05h,34h,37h,0fh,16h,01h,00h,00h,00h,0e8h,9dh,0f7h,0ffh,0ffh
-    db 0e8h,0ach,0f9h,0ffh,0ffh,85h,0c0h,75h,2ah,83h,3dh,0ech,0adh,0ch,16h,20h
-    db 75h,21h,0e8h,0ffh,0fbh,0ffh,0ffh,0e8h,54h,0fdh,0ffh,0ffh,0e8h,0c2h,0fdh,0ffh
-    db 0ffh,0e8h,13h,00h,00h,00h,0e8h,3eh,0f5h,0ffh,0ffh,0e8h,3dh,03h,00h,00h
-    db 33h,0c0h,0c3h,0b8h,0ffh,0ffh,0ffh,0ffh,0c3h
+    call X11Connect
+    test eax,eax
+    jnz failed
+    mov underWsl,0
+    invoke FindEnv,offset wslKey
+    test eax,eax
+    jz native
+    mov underWsl,1
+native:
+    call X11LoadAuth
+    call X11SetupConnection
+    test eax,eax
+    jnz failed
+    cmp xPixelBits,32
+    jne failed
+    call X11QueryMonitor
+    call X11QueryXTest
+    call X11CreateWindow
+    call X11GetKeyboardMapping
+    call X11Sync
+    call X11QueryOrigin
+    xor eax,eax
+    ret
+failed:
+    mov eax,-1
+    ret
 X11Open endp
 
-; Fill the action table for the fixed evdev key codes.
+; Fill the action table for the fixed evdev key codes. The keys keep their
+; place on the keyboard whatever the layout is.
 X11GetKeyboardMapping proc uses edi
-    db 57h,0bfh,0ch,33h,0fh,16h,33h,0c0h,0b9h,00h,01h,00h,00h,0f3h,0abh,0c7h
-    db 05h,70h,33h,0fh,16h,01h,00h,00h,00h,0c7h,05h,0a8h,33h,0fh,16h,02h
-    db 00h,00h,00h,0c7h,05h,0a4h,33h,0fh,16h,04h,00h,00h,00h,0c7h,05h,0ach
-    db 33h,0fh,16h,08h,00h,00h,00h,0c7h,05h,74h,33h,0fh,16h,10h,00h,00h
-    db 00h,0c7h,05h,0b0h,33h,0fh,16h,00h,08h,00h,00h,0c7h,05h,6ch,33h,0fh
-    db 16h,00h,10h,00h,00h,0c7h,05h,0d4h,33h,0fh,16h,20h,00h,00h,00h,0c7h
-    db 05h,9ch,33h,0fh,16h,40h,00h,00h,00h,0c7h,05h,30h,33h,0fh,16h,00h
-    db 00h,00h,20h,0c7h,05h,10h,34h,0fh,16h,00h,04h,00h,00h,0c7h,05h,68h
-    db 33h,0fh,16h,00h,01h,00h,00h,0c7h,05h,0a0h,33h,0fh,16h,00h,02h,00h
-    db 00h,0c7h,05h,78h,33h,0fh,16h,80h,00h,00h,00h,0c7h,05h,88h,34h,0fh
-    db 16h,00h,00h,00h,10h,0c7h,05h,0d0h,34h,0fh,16h,04h,00h,00h,00h,0c7h
-    db 05h,0c8h,34h,0fh,16h,01h,00h,00h,00h,0c7h,05h,0d4h,34h,0fh,16h,08h
-    db 00h,00h,00h,0c7h,05h,0dch,34h,0fh,16h,02h,00h,00h,00h,33h,0c0h,5fh
-    db 0c3h
+    mov edi,offset xKeyActions
+    xor eax,eax
+    mov ecx,256
+    rep stosd
+    mov xKeyActions[KC_W*4],FORWARD_ACTION
+    mov xKeyActions[KC_S*4],BACK_ACTION
+    mov xKeyActions[KC_A*4],LEFT_ACTION
+    mov xKeyActions[KC_D*4],RIGHT_ACTION
+    mov xKeyActions[KC_E*4],USE_KEY
+    mov xKeyActions[KC_F*4],TORCH_KEY
+    mov xKeyActions[KC_Q*4],HIDE_KEY
+    mov xKeyActions[KC_SHIFT_L*4],RUN_KEY
+    mov xKeyActions[KC_RETURN*4],ENTER_KEY
+    mov xKeyActions[KC_ESCAPE*4],ESCAPE_ACTION
+    mov xKeyActions[KC_SPACE*4],WHISTLE_KEY
+    mov xKeyActions[KC_TAB*4],MAP_KEY
+    mov xKeyActions[KC_CONTROL_L*4],QUIET_KEY
+    mov xKeyActions[KC_R*4],RESTART_KEY
+    mov xKeyActions[KC_F11*4],SCREEN_ACTION
+    mov xKeyActions[KC_LEFT*4],LEFT_ACTION
+    mov xKeyActions[KC_UP*4],FORWARD_ACTION
+    mov xKeyActions[KC_RIGHT*4],RIGHT_ACTION
+    mov xKeyActions[KC_DOWN*4],BACK_ACTION
+    xor eax,eax
+    ret
 X11GetKeyboardMapping endp
 
-; Translate a keysym into an action bit.
-option prologue:none
+; Translate a keysym into an action bit, zero for any other key. Nothing calls
+; this now, the fixed key codes above do the work.
 X11KeysymToAction proc uses ebx,keysym:dword
-    db 55h,8bh,0ech,53h,8bh,45h,08h,83h,0f8h,41h,72h,08h,83h,0f8h,5ah,77h
-    db 03h,83h,0c0h,20h,83h,0f8h,77h,0fh,84h,0deh,00h,00h,00h,83h,0f8h,73h
-    db 0fh,84h,0dfh,00h,00h,00h,83h,0f8h,61h,0fh,84h,0e0h,00h,00h,00h,83h
-    db 0f8h,64h,0fh,84h,0e1h,00h,00h,00h,83h,0f8h,65h,0fh,84h,0e2h,00h,00h
-    db 00h,83h,0f8h,66h,0fh,84h,0e3h,00h,00h,00h,83h,0f8h,71h,0fh,84h,0e4h
-    db 00h,00h,00h,83h,0f8h,72h,0fh,84h,0e5h,00h,00h,00h,83h,0f8h,20h,0fh
-    db 84h,0e6h,00h,00h,00h,3dh,0e1h,0ffh,00h,00h,0fh,84h,0e5h,00h,00h,00h
-    db 3dh,0e2h,0ffh,00h,00h,0fh,84h,0dah,00h,00h,00h,3dh,0e3h,0ffh,00h,00h
-    db 0fh,84h,0d9h,00h,00h,00h,3dh,0e4h,0ffh,00h,00h,0fh,84h,0ceh,00h,00h
-    db 00h,3dh,0dh,0ffh,00h,00h,0fh,84h,0cdh,00h,00h,00h,3dh,8dh,0ffh,00h
-    db 00h,0fh,84h,0c2h,00h,00h,00h,3dh,09h,0ffh,00h,00h,0fh,84h,0c1h,00h
-    db 00h,00h,3dh,51h,0ffh,00h,00h,0fh,84h,0c0h,00h,00h,00h,3dh,52h,0ffh
-    db 00h,00h,0fh,84h,0bfh,00h,00h,00h,3dh,53h,0ffh,00h,00h,0fh,84h,0beh
-    db 00h,00h,00h,3dh,54h,0ffh,00h,00h,0fh,84h,0bdh,00h,00h,00h,3dh,1bh
-    db 0ffh,00h,00h,0fh,84h,0bch,00h,00h,00h,3dh,0c8h,0ffh,00h,00h,0fh,84h
-    db 0bbh,00h,00h,00h,33h,0c0h,5bh,0c9h,0c2h,04h,00h,0b8h,01h,00h,00h,00h
-    db 5bh,0c9h,0c2h,04h,00h,0b8h,02h,00h,00h,00h,5bh,0c9h,0c2h,04h,00h,0b8h
-    db 04h,00h,00h,00h,5bh,0c9h,0c2h,04h,00h,0b8h,08h,00h,00h,00h,5bh,0c9h
-    db 0c2h,04h,00h,0b8h,10h,00h,00h,00h,5bh,0c9h,0c2h,04h,00h,0b8h,00h,08h
-    db 00h,00h,5bh,0c9h,0c2h,04h,00h,0b8h,00h,10h,00h,00h,5bh,0c9h,0c2h,04h
-    db 00h,0b8h,80h,00h,00h,00h,5bh,0c9h,0c2h,04h,00h,0b8h,00h,04h,00h,00h
-    db 5bh,0c9h,0c2h,04h,00h,0b8h,20h,00h,00h,00h,5bh,0c9h,0c2h,04h,00h,0b8h
-    db 00h,02h,00h,00h,5bh,0c9h,0c2h,04h,00h,0b8h,40h,00h,00h,00h,5bh,0c9h
-    db 0c2h,04h,00h,0b8h,00h,01h,00h,00h,5bh,0c9h,0c2h,04h,00h,0b8h,04h,00h
-    db 00h,00h,5bh,0c9h,0c2h,04h,00h,0b8h,01h,00h,00h,00h,5bh,0c9h,0c2h,04h
-    db 00h,0b8h,08h,00h,00h,00h,5bh,0c9h,0c2h,04h,00h,0b8h,02h,00h,00h,00h
-    db 5bh,0c9h,0c2h,04h,00h,0b8h,00h,00h,00h,20h,5bh,0c9h,0c2h,04h,00h,0b8h
-    db 00h,00h,00h,10h,5bh,0c9h,0c2h,04h,00h
+    mov eax,keysym
+    .if eax >= 'A' && eax <= 'Z'
+        add eax,'a'-'A'
+    .endif
+    cmp eax,'w'
+    je walkForward
+    cmp eax,'s'
+    je walkBack
+    cmp eax,'a'
+    je walkLeft
+    cmp eax,'d'
+    je walkRight
+    cmp eax,'e'
+    je useThing
+    cmp eax,'f'
+    je switchTorch
+    cmp eax,'q'
+    je hideAway
+    cmp eax,'r'
+    je startAgain
+    cmp eax,' '
+    je blowWhistle
+    cmp eax,XK_SHIFT_L
+    je runFaster
+    cmp eax,XK_SHIFT_R
+    je runFaster
+    cmp eax,XK_CONTROL_L
+    je walkQuietly
+    cmp eax,XK_CONTROL_R
+    je walkQuietly
+    cmp eax,XK_RETURN
+    je confirmChoice
+    cmp eax,XK_KP_ENTER
+    je confirmChoice
+    cmp eax,XK_TAB
+    je showMap
+    cmp eax,XK_LEFT
+    je arrowLeft
+    cmp eax,XK_UP
+    je arrowUp
+    cmp eax,XK_RIGHT
+    je arrowRight
+    cmp eax,XK_DOWN
+    je arrowDown
+    cmp eax,XK_ESCAPE
+    je leaveGame
+    cmp eax,XK_F11
+    je switchScreen
+    xor eax,eax
+    ret
+walkForward:
+    mov eax,FORWARD_ACTION
+    ret
+walkBack:
+    mov eax,BACK_ACTION
+    ret
+walkLeft:
+    mov eax,LEFT_ACTION
+    ret
+walkRight:
+    mov eax,RIGHT_ACTION
+    ret
+useThing:
+    mov eax,USE_KEY
+    ret
+switchTorch:
+    mov eax,TORCH_KEY
+    ret
+hideAway:
+    mov eax,HIDE_KEY
+    ret
+startAgain:
+    mov eax,RESTART_KEY
+    ret
+blowWhistle:
+    mov eax,WHISTLE_KEY
+    ret
+runFaster:
+    mov eax,RUN_KEY
+    ret
+walkQuietly:
+    mov eax,QUIET_KEY
+    ret
+confirmChoice:
+    mov eax,ENTER_KEY
+    ret
+showMap:
+    mov eax,MAP_KEY
+    ret
+arrowLeft:
+    mov eax,LEFT_ACTION
+    ret
+arrowUp:
+    mov eax,FORWARD_ACTION
+    ret
+arrowRight:
+    mov eax,RIGHT_ACTION
+    ret
+arrowDown:
+    mov eax,BACK_ACTION
+    ret
+leaveGame:
+    mov eax,ESCAPE_ACTION
+    ret
+switchScreen:
+    mov eax,SCREEN_ACTION
+    ret
 X11KeysymToAction endp
-option prologue:prologuedef
 
 ; Apply a key or button change to the shared input state.
-option prologue:none
 X11ApplyAction proc uses ebx,action:dword,down:dword
-    db 55h,8bh,0ech,53h,8bh,5dh,08h,8bh,45h,0ch,81h,0fbh,00h,00h,00h,20h
-    db 75h,12h,85h,0c0h,74h,4ah,0c7h,05h,64h,0f7h,0bfh,0ch,00h,00h,00h,00h
-    db 0ebh,3eh,0ebh,3ch,81h,0fbh,00h,00h,00h,10h,75h,12h,85h,0c0h,74h,30h
-    db 0c7h,05h,50h,37h,0fh,16h,01h,00h,00h,00h,0ebh,24h,0ebh,22h,0bh,0dbh
-    db 75h,04h,0ebh,1ch,0ebh,1ah,0bh,0c0h,74h,0eh,09h,1dh,48h,37h,0fh,16h
-    db 09h,1dh,4ch,37h,0fh,16h,0ebh,08h,0f7h,0d3h,21h,1dh,48h,37h,0fh,16h
-    db 5bh,0c9h,0c2h,08h,00h
+    mov ebx,action
+    mov eax,down
+    .if ebx == ESCAPE_ACTION
+        test eax,eax
+        jz done
+        mov running,0
+        jmp done
+    .elseif ebx == SCREEN_ACTION
+        test eax,eax
+        jz done
+        mov pendingF11,1
+        jmp done
+    .elseif !ebx
+        jmp done
+    .else
+        .if eax
+            or keyState,ebx
+            or taps,ebx
+        .else
+            not ebx
+            and keyState,ebx
+        .endif
+    .endif
+done:
+    ret
 X11ApplyAction endp
-option prologue:prologuedef
 
 ; Return the monotonic clock in milliseconds.
 X11NowMillis proc uses ebx ecx edx
-    db 55h,8bh,0ech,83h,0c4h,0f8h,53h,51h,52h,0b8h,09h,01h,00h,00h,0bbh,01h
-    db 00h,00h,00h,8dh,4dh,0f8h,0cdh,80h,8bh,45h,0f8h,69h,0c0h,0e8h,03h,00h
-    db 00h,8bh,4dh,0fch,50h,8bh,0c1h,33h,0d2h,0b9h,40h,42h,0fh,00h,0f7h,0f1h
-    db 5ah,03h,0c2h,5ah,59h,5bh,0c9h,0c3h
+    local now[2]:dword                      ; seconds, nanoseconds
+    mov eax,SYS_CLOCK_GETTIME
+    mov ebx,CLOCK_MONOTONIC
+    lea ecx,now
+    int 80h
+    mov eax,now
+    imul eax,eax,1000
+    mov ecx,now[4]
+    push eax
+    mov eax,ecx
+    xor edx,edx
+    mov ecx,1000000
+    div ecx
+    pop edx
+    add eax,edx
+    ret
 X11NowMillis endp
 
 ; Remember the time of this input event.
 X11TouchInput proc uses eax
-    db 50h,0e8h,0c2h,0ffh,0ffh,0ffh,0a3h,54h,8dh,9ah,08h,58h,0c3h
+    call X11NowMillis
+    mov inputTime,eax
+    ret
 X11TouchInput endp
 
-; Ask for the window origin on the root window.
+; Ask for the window origin on the root window. Coordinates off the screen,
+; also negative ones, are not taken over.
 X11QueryOrigin proc uses ebx esi edi
-    db 53h,56h,57h,0bfh,0d4h,0afh,0ch,16h,33h,0c0h,0b9h,08h,00h,00h,00h,0f3h
-    db 0abh,0c6h,05h,0d4h,0afh,0ch,16h,28h,66h,0c7h,05h,0d6h,0afh,0ch,16h,04h
-    db 00h,0a1h,04h,0aeh,0ch,16h,0a3h,0d8h,0afh,0ch,16h,0a1h,0d8h,0adh,0ch,16h
-    db 0a3h,0dch,0afh,0ch,16h,6ah,10h,68h,0d4h,0afh,0ch,16h,0e8h,37h,0f1h,0ffh
-    db 0ffh,0e8h,4ah,0f1h,0ffh,0ffh,85h,0c0h,75h,28h,0fh,0b7h,05h,68h,32h,0eh
-    db 16h,3bh,05h,0e4h,0adh,0ch,16h,73h,19h,0a3h,24h,0aeh,0ch,16h,0fh,0b7h
-    db 05h,6ah,32h,0eh,16h,3bh,05h,0e8h,0adh,0ch,16h,73h,05h,0a3h,28h,0aeh
-    db 0ch,16h,5fh,5eh,5bh,0c3h
+    mov edi,offset xRequest
+    xor eax,eax
+    mov ecx,8
+    rep stosd
+    mov xRequest,X_TRANSLATE_COORDS         ; point 0,0 of the window
+    mov word ptr xRequest[2],4
+    mov eax,xWindow
+    mov dword ptr xRequest[4],eax
+    mov eax,xRoot
+    mov dword ptr xRequest[8],eax
+    invoke X11SendRequest,offset xRequest,16
+    call X11ReadReply
+    test eax,eax
+    jnz done
+    movzx eax,word ptr xPacket[12]
+    cmp eax,xScreenW
+    jae done
+    mov xOriginX,eax
+    movzx eax,word ptr xPacket[14]
+    cmp eax,xScreenH
+    jae done
+    mov xOriginY,eax
+done:
+    ret
 X11QueryOrigin endp
 
 ; Centre the pointer with XTEST, otherwise with WarpPointer. Off under WSL.
 X11WarpPointer proc uses ebx esi edi
-    db 53h,56h,57h,83h,3dh,34h,37h,0fh,16h,00h,75h,7dh,0a1h,30h,37h,0fh
-    db 16h,85h,0c0h,74h,78h,0bfh,0d4h,0afh,0ch,16h,33h,0c0h,0b9h,0ch,00h,00h
-    db 00h,0f3h,0abh,0a0h,30h,37h,0fh,16h,0a2h,0d4h,0afh,0ch,16h,0c6h,05h,0d5h
-    db 0afh,0ch,16h,02h,66h,0c7h,05h,0d6h,0afh,0ch,16h,09h,00h,0c6h,05h,0d8h
-    db 0afh,0ch,16h,06h,0c6h,05h,0d9h,0afh,0ch,16h,00h,0a1h,24h,0aeh,0ch,16h
-    db 03h,05h,1ch,0aeh,0ch,16h,3bh,05h,0e4h,0adh,0ch,16h,73h,2bh,66h,0a3h
-    db 0ech,0afh,0ch,16h,0a1h,28h,0aeh,0ch,16h,03h,05h,20h,0aeh,0ch,16h,3bh
-    db 05h,0e8h,0adh,0ch,16h,73h,12h,66h,0a3h,0eeh,0afh,0ch,16h,6ah,24h,68h
-    db 0d4h,0afh,0ch,16h,0e8h,79h,0f0h,0ffh,0ffh,5fh,5eh,5bh,0c3h,0bfh,0d4h,0afh
-    db 0ch,16h,33h,0c0h,0b9h,08h,00h,00h,00h,0f3h,0abh,0c6h,05h,0d4h,0afh,0ch
-    db 16h,29h,0c6h,05h,0d5h,0afh,0ch,16h,01h,66h,0c7h,05h,0d6h,0afh,0ch,16h
-    db 06h,00h,0c7h,05h,0d8h,0afh,0ch,16h,00h,00h,00h,00h,0a1h,04h,0aeh,0ch
-    db 16h,0a3h,0dch,0afh,0ch,16h,0a1h,1ch,0aeh,0ch,16h,66h,0a3h,0e8h,0afh,0ch
-    db 16h,0a1h,20h,0aeh,0ch,16h,66h,0a3h,0eah,0afh,0ch,16h,6ah,18h,68h,0d4h
-    db 0afh,0ch,16h,0e8h,1ah,0f0h,0ffh,0ffh,5fh,5eh,5bh,0c3h
+    cmp underWsl,0
+    jne done
+    mov eax,xTestOpcode
+    test eax,eax
+    jz coreWarp
+    mov edi,offset xRequest
+    xor eax,eax
+    mov ecx,12
+    rep stosd
+    mov al,byte ptr xTestOpcode
+    mov xRequest,al
+    mov xRequest[1],XTEST_FAKE_INPUT
+    mov word ptr xRequest[2],9
+    mov xRequest[4],XE_MOTION
+    mov xRequest[5],0                       ; absolute position on the current root
+    mov eax,xOriginX
+    add eax,xCenterX
+    cmp eax,xScreenW
+    jae done
+    mov word ptr xRequest[24],ax
+    mov eax,xOriginY
+    add eax,xCenterY
+    cmp eax,xScreenH
+    jae done
+    mov word ptr xRequest[26],ax
+    invoke X11SendRequest,offset xRequest,36
+done:
+    ret
+coreWarp:
+    mov edi,offset xRequest
+    xor eax,eax
+    mov ecx,8
+    rep stosd
+    mov xRequest,X_WARP_POINTER
+    mov xRequest[1],1                       ; unused byte of this request
+    mov word ptr xRequest[2],6
+    mov dword ptr xRequest[4],0             ; from anywhere
+    mov eax,xWindow
+    mov dword ptr xRequest[8],eax
+    mov eax,xCenterX
+    mov word ptr xRequest[20],ax
+    mov eax,xCenterY
+    mov word ptr xRequest[22],ax
+    invoke X11SendRequest,offset xRequest,24
+    ret
 X11WarpPointer endp
 
 ; Ask for a pointer warp at the next safe point.
 X11RequestWarp proc
-    db 0c7h,05h,34h,0aeh,0ch,16h,01h,00h,00h,00h,0c3h
+    mov xWarpWanted,1
+    ret
 X11RequestWarp endp
 
-; Carry out requested pointer warps.
+; Carry out requested pointer warps. Events read while waiting for the origin
+; can ask for another one.
 X11FlushWarp proc uses ebx esi edi
-    db 53h,56h,57h,0ebh,14h,0c7h,05h,34h,0aeh,0ch,16h,00h,00h,00h,00h,0e8h
-    db 7fh,0feh,0ffh,0ffh,0e8h,0f0h,0feh,0ffh,0ffh,83h,3dh,34h,0aeh,0ch,16h,00h
-    db 74h,09h,83h,3dh,04h,0aeh,0ch,16h,00h,75h,0dah,5fh,5eh,5bh,0c3h
+    .while xWarpWanted && xWindow
+        mov xWarpWanted,0
+        call X11QueryOrigin
+        call X11WarpPointer
+    .endw
+    ret
 X11FlushWarp endp
 
-; Take the pointer for looking around.
+; Let pointer motion turn the view. The server keeps the pointer free.
 X11GrabPointer proc
-    db 0c7h,05h,2ch,0aeh,0ch,16h,01h,00h,00h,00h,0c3h
+    mov xGrabbed,1
+    ret
 X11GrabPointer endp
 
-; Release the pointer.
+; Stop turning the view.
 X11UngrabPointer proc
-    db 0c7h,05h,2ch,0aeh,0ch,16h,00h,00h,00h,00h,0c3h
+    mov xGrabbed,0
+    ret
 X11UngrabPointer endp
 
-; Move and resize the window.
-option prologue:none
+; Move and resize the window. Changes EDI.
 X11ConfigureWindow proc uses ebx,left:dword,top:dword,wide:dword,tall:dword
-    db 55h,8bh,0ech,53h,0bfh,0d4h,0afh,0ch,16h,33h,0c0h,0b9h,0ch,00h,00h,00h
-    db 0f3h,0abh,0c6h,05h,0d4h,0afh,0ch,16h,0ch,66h,0c7h,05h,0d6h,0afh,0ch,16h
-    db 08h,00h,0a1h,04h,0aeh,0ch,16h,0a3h,0d8h,0afh,0ch,16h,0c7h,05h,0dch,0afh
-    db 0ch,16h,1fh,00h,00h,00h,8bh,45h,08h,0a3h,0e0h,0afh,0ch,16h,8bh,45h
-    db 0ch,0a3h,0e4h,0afh,0ch,16h,8bh,45h,10h,0a3h,0e8h,0afh,0ch,16h,8bh,45h
-    db 14h,0a3h,0ech,0afh,0ch,16h,0c7h,05h,0f0h,0afh,0ch,16h,00h,00h,00h,00h
-    db 6ah,20h,68h,0d4h,0afh,0ch,16h,0e8h,5ah,0efh,0ffh,0ffh,5bh,0c9h,0c2h,10h
-    db 00h
+    mov edi,offset xRequest
+    xor eax,eax
+    mov ecx,12
+    rep stosd
+    mov xRequest,X_CONFIGURE_WINDOW
+    mov word ptr xRequest[2],8
+    mov eax,xWindow
+    mov dword ptr xRequest[4],eax
+    mov dword ptr xRequest[8],CONFIGURE_ALL
+    mov eax,left
+    mov dword ptr xRequest[12],eax
+    mov eax,top
+    mov dword ptr xRequest[16],eax
+    mov eax,wide
+    mov dword ptr xRequest[20],eax
+    mov eax,tall
+    mov dword ptr xRequest[24],eax
+    mov dword ptr xRequest[28],0            ; border width
+    invoke X11SendRequest,offset xRequest,32
+    ret
 X11ConfigureWindow endp
-option prologue:prologuedef
 
-; Clear a part of the window. Zero sizes reach to the border.
-option prologue:none
+; Clear a part of the window. Zero sizes reach to the border. Changes EDI.
 X11ClearArea proc uses ebx,left:dword,top:dword,wide:dword,tall:dword
-    db 55h,8bh,0ech,53h,0bfh,0d4h,0afh,0ch,16h,33h,0c0h,0b9h,08h,00h,00h,00h
-    db 0f3h,0abh,0c6h,05h,0d4h,0afh,0ch,16h,3dh,0c6h,05h,0d5h,0afh,0ch,16h,00h
-    db 66h,0c7h,05h,0d6h,0afh,0ch,16h,04h,00h,0a1h,04h,0aeh,0ch,16h,0a3h,0d8h
-    db 0afh,0ch,16h,66h,8bh,45h,08h,66h,0a3h,0dch,0afh,0ch,16h,66h,8bh,45h
-    db 0ch,66h,0a3h,0deh,0afh,0ch,16h,66h,8bh,45h,10h,66h,0a3h,0e0h,0afh,0ch
-    db 16h,66h,8bh,45h,14h,66h,0a3h,0e2h,0afh,0ch,16h,6ah,10h,68h,0d4h,0afh
-    db 0ch,16h,0e8h,0eeh,0eeh,0ffh,0ffh,5bh,0c9h,0c2h,10h,00h
+    mov edi,offset xRequest
+    xor eax,eax
+    mov ecx,8
+    rep stosd
+    mov xRequest,X_CLEAR_AREA
+    mov xRequest[1],0                       ; no Expose events
+    mov word ptr xRequest[2],4
+    mov eax,xWindow
+    mov dword ptr xRequest[4],eax
+    mov ax,word ptr left
+    mov word ptr xRequest[8],ax
+    mov ax,word ptr top
+    mov word ptr xRequest[10],ax
+    mov ax,word ptr wide
+    mov word ptr xRequest[12],ax
+    mov ax,word ptr tall
+    mov word ptr xRequest[14],ax
+    invoke X11SendRequest,offset xRequest,16
+    ret
 X11ClearArea endp
-option prologue:prologuedef
 
 ; Send the picture in strips that fit into one request.
-option prologue:none
 X11PutImage proc uses ebx esi edi,pixels:dword,wide:dword,tall:dword,left:dword,top:dword
-    db 55h,8bh,0ech,83h,0c4h,0ech,53h,56h,57h,8bh,45h,0ch,0c1h,0e0h,02h,89h
-    db 45h,0fch,0b8h,40h,0dh,03h,00h,33h,0d2h,0f7h,75h,0fch,83h,0f8h,01h,73h
-    db 05h,0b8h,01h,00h,00h,00h,3bh,45h,10h,76h,03h,8bh,45h,10h,89h,45h
-    db 0f8h,0c7h,45h,0f4h,00h,00h,00h,00h,8bh,45h,0f4h,3bh,45h,10h,0fh,83h
-    db 0c5h,00h,00h,00h,8bh,4dh,10h,2bh,0c8h,3bh,4dh,0f8h,76h,03h,8bh,4dh
-    db 0f8h,89h,4dh,0f0h,0bfh,0d4h,0afh,0ch,16h,33h,0c0h,0b9h,08h,00h,00h,00h
-    db 0f3h,0abh,0c6h,05h,0d4h,0afh,0ch,16h,48h,0c6h,05h,0d5h,0afh,0ch,16h,02h
-    db 8bh,45h,0f0h,0fh,0afh,45h,0fch,83h,0c0h,18h,0c1h,0e8h,02h,66h,0a3h,0d6h
-    db 0afh,0ch,16h,0a1h,04h,0aeh,0ch,16h,0a3h,0d8h,0afh,0ch,16h,0a1h,08h,0aeh
-    db 0ch,16h,0a3h,0dch,0afh,0ch,16h,66h,8bh,45h,0ch,66h,0a3h,0e0h,0afh,0ch
-    db 16h,66h,8bh,45h,0f0h,66h,0a3h,0e2h,0afh,0ch,16h,66h,8bh,45h,14h,66h
-    db 0a3h,0e4h,0afh,0ch,16h,66h,8bh,45h,18h,66h,03h,45h,0f4h,66h,0a3h,0e6h
-    db 0afh,0ch,16h,0c6h,05h,0e8h,0afh,0ch,16h,00h,0a0h,0e0h,0adh,0ch,16h,0a2h
-    db 0e9h,0afh,0ch,16h,6ah,18h,68h,0d4h,0afh,0ch,16h,0e8h,09h,0eeh,0ffh,0ffh
-    db 8bh,45h,0f4h,0fh,0afh,45h,0fch,03h,45h,08h,8bh,4dh,0f0h,0fh,0afh,4dh
-    db 0fch,51h,50h,0ffh,35h,0eeh,3fh,1ah,08h,0e8h,4fh,0edh,0ffh,0ffh,8bh,45h
-    db 0f0h,01h,45h,0f4h,0e9h,2fh,0ffh,0ffh,0ffh,5fh,5eh,5bh,0c9h,0c2h,14h,00h
+    local stride:dword,maxRows:dword,row:dword,rows:dword,spare:dword
+    mov eax,wide
+    shl eax,2
+    mov stride,eax
+    mov eax,STRIPBYTES
+    xor edx,edx
+    div stride
+    .if eax < 1
+        mov eax,1
+    .endif
+    .if eax > tall
+        mov eax,tall
+    .endif
+    mov maxRows,eax
+    mov row,0
+    .repeat
+        mov eax,row
+        .break .if eax >= tall
+        mov ecx,tall
+        sub ecx,eax
+        .if ecx > maxRows
+            mov ecx,maxRows
+        .endif
+        mov rows,ecx
+        mov edi,offset xRequest
+        xor eax,eax
+        mov ecx,8
+        rep stosd
+        mov xRequest,X_PUT_IMAGE
+        mov xRequest[1],Z_PIXMAP
+        mov eax,rows                        ; request length in dwords
+        imul eax,stride
+        add eax,24
+        shr eax,2
+        mov word ptr xRequest[2],ax
+        mov eax,xWindow
+        mov dword ptr xRequest[4],eax
+        mov eax,xContext
+        mov dword ptr xRequest[8],eax
+        mov ax,word ptr wide
+        mov word ptr xRequest[12],ax
+        mov ax,word ptr rows
+        mov word ptr xRequest[14],ax
+        mov ax,word ptr left
+        mov word ptr xRequest[16],ax
+        mov ax,word ptr top
+        add ax,word ptr row
+        mov word ptr xRequest[18],ax
+        mov xRequest[20],0                  ; left pad
+        mov al,byte ptr xDepth
+        mov xRequest[21],al
+        invoke X11SendRequest,offset xRequest,24
+        mov eax,row
+        imul eax,stride
+        add eax,pixels
+        mov ecx,rows
+        imul ecx,stride
+        invoke WriteAll,xSocket,eax,ecx
+        mov eax,rows
+        add row,eax
+    .until 0
+    ret
 X11PutImage endp
-option prologue:prologuedef
 
 ; Handle all waiting packets, then a requested F11 switch.
 X11PumpEvents proc uses ebx esi edi
-    db 53h,56h,57h,0a1h,0eeh,3fh,1ah,08h,0a3h,0fch,32h,0fh,16h,66h,0c7h,05h
-    db 00h,33h,0fh,16h,01h,00h,66h,0c7h,05h,02h,33h,0fh,16h,00h,00h,0b8h
-    db 0a8h,00h,00h,00h,0bbh,0fch,32h,0fh,16h,0b9h,01h,00h,00h,00h,33h,0d2h
-    db 0cdh,80h,83h,0f8h,0fch,74h,0cch,85h,0c0h,7eh,2bh,0fh,0b7h,05h,02h,33h
-    db 0fh,16h,0a9h,01h,00h,00h,00h,74h,1dh,0e8h,3dh,0eeh,0ffh,0ffh,85h,0c0h
-    db 75h,14h,0a0h,5ch,32h,0eh,16h,84h,0c0h,74h,0a8h,3ch,01h,74h,0a4h,0e8h
-    db 1eh,00h,00h,00h,0ebh,9dh,83h,3dh,50h,37h,0fh,16h,00h,74h,0fh,0c7h
-    db 05h,50h,37h,0fh,16h,00h,00h,00h,00h,0e8h,2ch,03h,00h,00h,5fh,5eh
-    db 5bh,0c3h
+nextPacket:
+    mov eax,xSocket
+    mov xPoll,eax
+    mov word ptr xPoll[4],POLLIN
+    mov word ptr xPoll[6],0
+    mov eax,SYS_POLL
+    mov ebx,offset xPoll
+    mov ecx,1
+    xor edx,edx                             ; do not wait
+    int 80h
+    cmp eax,-EINTR
+    je nextPacket
+    test eax,eax
+    jle drained
+    movzx eax,word ptr xPoll[6]
+    test eax,POLLIN
+    jz drained
+    call X11ReadPacket
+    test eax,eax
+    jnz drained
+    mov al,xPacket
+    test al,al                              ; skip errors and stray replies
+    jz nextPacket
+    cmp al,1
+    je nextPacket
+    call X11HandleEvent
+    jmp nextPacket
+drained:
+    .if pendingF11
+        mov pendingF11,0
+        call ToggleScreen
+    .endif
+    ret
 X11PumpEvents endp
 
 ; Handle one X event.
 X11HandleEvent proc uses ebx esi edi
-    db 53h,56h,57h,0a0h,5ch,32h,0eh,16h,3ch,02h,74h,44h,3ch,03h,74h,5fh
-    db 3ch,04h,74h,7ah,3ch,05h,0fh,84h,91h,00h,00h,00h,3ch,06h,0fh,84h
-    db 0a8h,00h,00h,00h,3ch,09h,0fh,84h,09h,01h,00h,00h,3ch,0ah,0fh,84h
-    db 19h,01h,00h,00h,3ch,0ch,0fh,84h,5fh,01h,00h,00h,3ch,11h,0fh,84h
-    db 5bh,01h,00h,00h,3ch,16h,0fh,84h,61h,01h,00h,00h,5fh,5eh,5bh,0c3h
-    db 0e8h,7dh,0fbh,0ffh,0ffh,0fh,0b6h,05h,5dh,32h,0eh,16h,8bh,04h,85h,0ch
-    db 33h,0fh,16h,6ah,01h,50h,0e8h,0cah,0fah,0ffh,0ffh,5fh,5eh,5bh,0c3h,0e8h
-    db 5eh,0fbh,0ffh,0ffh,0fh,0b6h,05h,5dh,32h,0eh,16h,8bh,04h,85h,0ch,33h
-    db 0fh,16h,6ah,00h,50h,0e8h,0abh,0fah,0ffh,0ffh,5fh,5eh,5bh,0c3h,0e8h,3fh
-    db 0fbh,0ffh,0ffh,80h,3dh,5dh,32h,0eh,16h,01h,0fh,85h,49h,01h,00h,00h
-    db 6ah,01h,6ah,10h,0e8h,8ch,0fah,0ffh,0ffh,5fh,5eh,5bh,0c3h,0e8h,20h,0fbh
-    db 0ffh,0ffh,80h,3dh,5dh,32h,0eh,16h,01h,0fh,85h,2ah,01h,00h,00h,6ah
-    db 00h,6ah,10h,0e8h,6dh,0fah,0ffh,0ffh,5fh,5eh,5bh,0c3h,0e8h,01h,0fbh,0ffh
-    db 0ffh,83h,3dh,40h,7bh,1ah,08h,00h,0fh,85h,0bh,01h,00h,00h,83h,3dh
-    db 44h,37h,0fh,16h,00h,0fh,84h,0feh,00h,00h,00h,83h,3dh,2ch,0aeh,0ch
-    db 16h,00h,0fh,84h,0f1h,00h,00h,00h,0fh,0b7h,05h,74h,32h,0eh,16h,0fh
-    db 0b7h,15h,76h,32h,0eh,16h,8bh,0c8h,2bh,0dh,1ch,0aeh,0ch,16h,8bh,0dah
-    db 2bh,1dh,20h,0aeh,0ch,16h,8bh,0c1h,0bh,0c3h,0fh,84h,0c9h,00h,00h,00h
-    db 01h,0dh,0fch,0ach,51h,0bh,29h,1dh,00h,0adh,51h,0bh,0e8h,10h,0fch,0ffh
-    db 0ffh,5fh,5eh,5bh,0c3h,0c7h,05h,44h,37h,0fh,16h,01h,00h,00h,00h,0c7h
-    db 05h,30h,0aeh,0ch,16h,01h,00h,00h,00h,5fh,5eh,5bh,0c3h,0c7h,05h,44h
-    db 37h,0fh,16h,00h,00h,00h,00h,0c7h,05h,48h,37h,0fh,16h,00h,00h,00h
-    db 00h,0c7h,05h,4ch,37h,0fh,16h,00h,00h,00h,00h,0c7h,05h,0fch,0ach,51h
-    db 0bh,00h,00h,00h,00h,0c7h,05h,00h,0adh,51h,0bh,00h,00h,00h,00h,0c7h
-    db 05h,30h,0aeh,0ch,16h,00h,00h,00h,00h,83h,3dh,40h,7bh,1ah,08h,00h
-    db 75h,57h,0e8h,0efh,0fbh,0ffh,0ffh,5fh,5eh,5bh,0c3h,5fh,5eh,5bh,0c3h,0c7h
-    db 05h,64h,0f7h,0bfh,0ch,00h,00h,00h,00h,5fh,5eh,5bh,0c3h,0fh,0b7h,05h
-    db 70h,32h,0eh,16h,85h,0c0h,74h,31h,0a3h,54h,37h,0fh,16h,0fh,0b7h,05h
-    db 72h,32h,0eh,16h,85h,0c0h,74h,21h,0a3h,58h,37h,0fh,16h,0e8h,8eh,00h
-    db 00h,00h,83h,3dh,40h,7bh,1ah,08h,00h,75h,0eh,83h,3dh,2ch,0aeh,0ch
-    db 16h,00h,74h,05h,0e8h,58h,0fbh,0ffh,0ffh,5fh,5eh,5bh,0c3h
+    mov al,xPacket
+    cmp al,XE_KEY_PRESS
+    je keyPress
+    cmp al,XE_KEY_RELEASE
+    je keyRelease
+    cmp al,XE_BUTTON_PRESS
+    je buttonPress
+    cmp al,XE_BUTTON_RELEASE
+    je buttonRelease
+    cmp al,XE_MOTION
+    je motion
+    cmp al,XE_FOCUS_IN
+    je focusIn
+    cmp al,XE_FOCUS_OUT
+    je focusOut
+    cmp al,XE_EXPOSE
+    je exposed
+    cmp al,XE_DESTROY
+    je destroyed
+    cmp al,XE_CONFIGURE
+    je configured
+    ret
+keyPress:
+    call X11TouchInput
+    movzx eax,xPacket[1]
+    mov eax,xKeyActions[eax*4]
+    invoke X11ApplyAction,eax,1
+    ret
+keyRelease:
+    call X11TouchInput
+    movzx eax,xPacket[1]
+    mov eax,xKeyActions[eax*4]
+    invoke X11ApplyAction,eax,0
+    ret
+buttonPress:                                ; the left button works like E
+    call X11TouchInput
+    cmp xPacket[1],1
+    jne done
+    invoke X11ApplyAction,USE_KEY,1
+    ret
+buttonRelease:
+    call X11TouchInput
+    cmp xPacket[1],1
+    jne done
+    invoke X11ApplyAction,USE_KEY,0
+    ret
+motion:                                     ; look by the distance from the centre
+    call X11TouchInput
+    cmp mode,0
+    jne done
+    cmp active,0
+    je done
+    cmp xGrabbed,0
+    je done
+    movzx eax,word ptr xPacket[24]
+    movzx edx,word ptr xPacket[26]
+    mov ecx,eax
+    sub ecx,xCenterX
+    mov ebx,edx
+    sub ebx,xCenterY
+    mov eax,ecx
+    or eax,ebx
+    jz done
+    add lookDX,ecx
+    sub lookDY,ebx
+    call X11RequestWarp
+    ret
+focusIn:
+    mov active,1
+    mov xFocusChanged,1
+    ret
+focusOut:
+    mov active,0
+    mov keyState,0
+    mov taps,0
+    mov lookDX,0
+    mov lookDY,0
+    mov xFocusChanged,0
+    cmp mode,0
+    jne done
+    call X11UngrabPointer
+    ret
+exposed:                                    ; the next frame repaints the picture
+    ret
+destroyed:
+    mov running,0
+    ret
+configured:
+    movzx eax,word ptr xPacket[20]
+    test eax,eax
+    jz done
+    mov clientW,eax
+    movzx eax,word ptr xPacket[22]
+    test eax,eax
+    jz done
+    mov clientH,eax
+    call FitScreen
+    cmp mode,0
+    jne done
+    cmp xGrabbed,0
+    je done
+    call X11RequestWarp
+done:
+    ret
 X11HandleEvent endp
 
-; Release the pointer and close the connection.
+; Release the pointer and close the connection. Changes EBX.
 X11Close proc
-    db 83h,3dh,0eeh,3fh,1ah,08h,00h,72h,25h,83h,3dh,2ch,0aeh,0ch,16h,00h
-    db 74h,05h,0e8h,82h,0fbh,0ffh,0ffh,8bh,1dh,0eeh,3fh,1ah,08h,0b8h,06h,00h
-    db 00h,00h,0cdh,80h,0c7h,05h,0eeh,3fh,1ah,08h,0ffh,0ffh,0ffh,0ffh,0c7h,05h
-    db 04h,0aeh,0ch,16h,00h,00h,00h,00h,0c7h,05h,08h,0aeh,0ch,16h,00h,00h
-    db 00h,00h,0c7h,05h,2ch,0aeh,0ch,16h,00h,00h,00h,00h,0c3h
+    .if xSocket >= 0                        ; unsigned, so this also runs for -1
+        .if xGrabbed
+            call X11UngrabPointer
+        .endif
+        mov ebx,xSocket
+        mov eax,SYS_CLOSE
+        int 80h
+        mov xSocket,-1
+    .endif
+    mov xWindow,0
+    mov xContext,0
+    mov xGrabbed,0
+    ret
 X11Close endp
