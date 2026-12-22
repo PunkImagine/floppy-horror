@@ -1,6 +1,7 @@
 ; Window state, scaling and presentation on top of the X11 client.
 include linux\x11.inc
 MAXPIXELS equ 3840*2160
+RECORDBYTES equ 24
 
 .data
 lastInput dd 8,0
@@ -22,175 +23,360 @@ targetW dd ?
 targetH dd ?
 firstInput dd ?
 frameLogReady dd ?
-frameRecord dd 4 dup(?)
+; A record holds six dwords. The last two reach into scaledFrame, which is
+; already on screen when the record is written.
+frameRecord dd 4 dup(?)         ; tick, clock (qword), game state
 scaledFrame dd MAXPIXELS dup(?)
 .code
 
 ; Hold the pointer while the window is active.
 MouseBounds proc
-    db 83h,3dh,40h,7bh,1ah,08h,00h,75h,1ch,83h,3dh,0eeh,3fh,1ah,08h,0ffh
-    db 74h,13h,83h,3dh,44h,37h,0fh,16h,00h,74h,0ah,0e8h,21h,0fbh,0ffh,0ffh
-    db 0e8h,0e2h,0fah,0ffh,0ffh,0c3h
+    .if !mode && xSocket != -1 && active
+        call X11GrabPointer
+        call X11RequestWarp
+    .endif
+    ret
 MouseBounds endp
 
 ; Fit a 16:9 picture into the window and find its centre.
 FitScreen proc uses ebx
-    db 53h,0a1h,54h,37h,0fh,16h,8bh,15h,58h,37h,0fh,16h,85h,0c0h,0fh,84h
-    db 8ah,00h,00h,00h,85h,0d2h,0fh,84h,82h,00h,00h,00h,0a3h,64h,37h,0fh
-    db 16h,89h,15h,68h,37h,0fh,16h,8bh,0d8h,6bh,0dbh,09h,8bh,0cah,6bh,0c9h
-    db 10h,3bh,0d9h,76h,15h,8bh,0c2h,6bh,0c0h,10h,33h,0d2h,0b9h,09h,00h,00h
-    db 00h,0f7h,0f1h,0a3h,64h,37h,0fh,16h,0ebh,16h,0a1h,54h,37h,0fh,16h,6bh
-    db 0c0h,09h,33h,0d2h,0b9h,10h,00h,00h,00h,0f7h,0f1h,0a3h,68h,37h,0fh,16h
-    db 0a1h,54h,37h,0fh,16h,2bh,05h,64h,37h,0fh,16h,0d1h,0e8h,0a3h,5ch,37h
-    db 0fh,16h,0a1h,58h,37h,0fh,16h,2bh,05h,68h,37h,0fh,16h,0d1h,0e8h,0a3h
-    db 60h,37h,0fh,16h,0a1h,54h,37h,0fh,16h,0d1h,0e8h,0a3h,1ch,0aeh,0ch,16h
-    db 0a1h,58h,37h,0fh,16h,0d1h,0e8h,0a3h,20h,0aeh,0ch,16h,5bh,0c3h,0c7h,05h
-    db 5ch,37h,0fh,16h,00h,00h,00h,00h,0c7h,05h,60h,37h,0fh,16h,00h,00h
-    db 00h,00h,0c7h,05h,64h,37h,0fh,16h,00h,00h,00h,00h,0c7h,05h,68h,37h
-    db 0fh,16h,00h,00h,00h,00h,5bh,0c3h
+    mov eax,clientW
+    mov edx,clientH
+    test eax,eax
+    jz noWindow
+    test edx,edx
+    jz noWindow
+    mov targetW,eax
+    mov targetH,edx
+    mov ebx,eax
+    imul ebx,9
+    mov ecx,edx
+    imul ecx,16
+    .if ebx > ecx
+        mov eax,edx
+        imul eax,16
+        xor edx,edx
+        mov ecx,9
+        div ecx
+        mov targetW,eax
+    .else
+        mov eax,clientW
+        imul eax,9
+        xor edx,edx
+        mov ecx,16
+        div ecx
+        mov targetH,eax
+    .endif
+    mov eax,clientW
+    sub eax,targetW
+    shr eax,1
+    mov targetX,eax
+    mov eax,clientH
+    sub eax,targetH
+    shr eax,1
+    mov targetY,eax
+    mov eax,clientW
+    shr eax,1
+    mov xCenterX,eax
+    mov eax,clientH
+    shr eax,1
+    mov xCenterY,eax
+    ret
+noWindow:
+    mov targetX,0
+    mov targetY,0
+    mov targetW,0
+    mov targetH,0
+    ret
 FitScreen endp
 
 ; Switch between the window and the full monitor.
 ToggleScreen proc
-    db 83h,3dh,0eeh,3fh,1ah,08h,0ffh,75h,01h,0c3h,83h,3dh,40h,37h,0fh,16h
-    db 00h,0fh,85h,84h,00h,00h,00h,0a1h,54h,37h,0fh,16h,0a3h,14h,37h,0fh
-    db 16h,0a1h,58h,37h,0fh,16h,0a3h,18h,37h,0fh,16h,0ffh,35h,28h,37h,0fh
-    db 16h,0ffh,35h,24h,37h,0fh,16h,0ffh,35h,20h,37h,0fh,16h,0ffh,35h,1ch
-    db 37h,0fh,16h,0e8h,21h,0fah,0ffh,0ffh,0c7h,05h,40h,37h,0fh,16h,01h,00h
-    db 00h,00h,0a1h,24h,37h,0fh,16h,0a3h,54h,37h,0fh,16h,0a1h,28h,37h,0fh
-    db 16h,0a3h,58h,37h,0fh,16h,0e8h,0cdh,0feh,0ffh,0ffh,6ah,00h,6ah,00h,6ah
-    db 00h,6ah,00h,0e8h,62h,0fah,0ffh,0ffh,0e8h,36h,0eah,0ffh,0ffh,0e8h,35h,0f8h
-    db 0ffh,0ffh,83h,3dh,40h,7bh,1ah,08h,00h,75h,7eh,83h,3dh,2ch,0aeh,0ch
-    db 16h,00h,74h,75h,0e8h,80h,0f9h,0ffh,0ffh,0ebh,6eh,0ffh,35h,18h,37h,0fh
-    db 16h,0ffh,35h,14h,37h,0fh,16h,0ffh,35h,10h,37h,0fh,16h,0ffh,35h,0ch
-    db 37h,0fh,16h,0e8h,0b1h,0f9h,0ffh,0ffh,0c7h,05h,40h,37h,0fh,16h,00h,00h
-    db 00h,00h,0a1h,14h,37h,0fh,16h,0a3h,54h,37h,0fh,16h,0a1h,18h,37h,0fh
-    db 16h,0a3h,58h,37h,0fh,16h,0e8h,5dh,0feh,0ffh,0ffh,6ah,00h,6ah,00h,6ah
-    db 00h,6ah,00h,0e8h,0f2h,0f9h,0ffh,0ffh,0e8h,0c6h,0e9h,0ffh,0ffh,0e8h,0c5h,0f7h
-    db 0ffh,0ffh,83h,3dh,40h,7bh,1ah,08h,00h,75h,0eh,83h,3dh,2ch,0aeh,0ch
-    db 16h,00h,74h,05h,0e8h,10h,0f9h,0ffh,0ffh,0c3h
+    .if xSocket == -1
+        ret
+    .endif
+    .if !fullscreen
+        mov eax,clientW
+        mov xWindowW,eax
+        mov eax,clientH
+        mov xWindowH,eax
+        invoke X11ConfigureWindow,xMonitorX,xMonitorY,xMonitorW,xMonitorH
+        mov fullscreen,1
+        mov eax,xMonitorW
+        mov clientW,eax
+        mov eax,xMonitorH
+        mov clientH,eax
+        call FitScreen
+        invoke X11ClearArea,0,0,0,0
+        call X11Sync
+        call X11QueryOrigin
+        cmp mode,0
+        jne done
+        cmp xGrabbed,0
+        je done
+        call X11RequestWarp
+    .else
+        invoke X11ConfigureWindow,xWindowX,xWindowY,xWindowW,xWindowH
+        mov fullscreen,0
+        mov eax,xWindowW
+        mov clientW,eax
+        mov eax,xWindowH
+        mov clientH,eax
+        call FitScreen
+        invoke X11ClearArea,0,0,0,0
+        call X11Sync
+        call X11QueryOrigin
+        cmp mode,0
+        jne done
+        cmp xGrabbed,0
+        je done
+        call X11RequestWarp
+    .endif
+done:
+    ret
 ToggleScreen endp
 
-; Scale the frame with nearest neighbour sampling.
-option prologue:none
+; Scale the frame with nearest neighbour sampling. Positions are 16.16 fixed point.
 X11ScaleFrame proc uses ebx esi edi,wide:dword,tall:dword
-    db 55h,8bh,0ech,83h,0c4h,0dch,53h,56h,57h,8bh,45h,08h,0fh,0afh,45h,0ch
-    db 3dh,00h,90h,7eh,00h,0fh,87h,81h,5eh,0feh,0ffh,0b8h,0c0h,03h,00h,00h
-    db 0c1h,0e0h,10h,33h,0d2h,0f7h,75h,08h,89h,45h,0fch,0b8h,1ch,02h,00h,00h
-    db 0c1h,0e0h,10h,33h,0d2h,0f7h,75h,0ch,89h,45h,0f8h,0c7h,45h,0f4h,00h,00h
-    db 00h,00h,0c7h,45h,0f0h,00h,00h,00h,00h,8bh,45h,0f0h,3bh,45h,0ch,0fh
-    db 83h,85h,00h,00h,00h,8bh,55h,0f4h,0c1h,0eah,10h,81h,0fah,1ch,02h,00h
-    db 00h,72h,05h,0bah,1bh,02h,00h,00h,8bh,0c2h,69h,0c0h,00h,0fh,00h,00h
-    db 05h,10h,0adh,11h,0ch,89h,45h,0e0h,8bh,45h,0f0h,0fh,0afh,45h,08h,0c1h
-    db 0e0h,02h,05h,84h,37h,0fh,16h,89h,45h,0dch,0c7h,45h,0e8h,00h,00h,00h
-    db 00h,0c7h,45h,0e4h,00h,00h,00h,00h,8bh,75h,0e0h,8bh,7dh,0dch,8bh,5dh
-    db 0fch,8bh,45h,0e4h,3bh,45h,08h,73h,23h,8bh,55h,0e8h,0c1h,0eah,10h,81h
-    db 0fah,0c0h,03h,00h,00h,72h,05h,0bah,0bfh,03h,00h,00h,8bh,0ch,96h,89h
-    db 0fh,83h,0c7h,04h,01h,5dh,0e8h,0ffh,45h,0e4h,0ebh,0d5h,8bh,45h,0f8h,01h
-    db 45h,0f4h,0ffh,45h,0f0h,0e9h,6fh,0ffh,0ffh,0ffh,5fh,5eh,5bh,0c9h,0c2h,08h
-    db 00h
+    local stepX:dword,stepY:dword,sourceY:dword,row:dword
+    local spare:dword               ; never used
+    local sourceX:dword,column:dword,sourceRow:dword,targetRow:dword
+    mov eax,wide
+    imul eax,tall
+    cmp eax,MAXPIXELS
+    ja Fatal
+    mov eax,SWIDTH
+    shl eax,16
+    xor edx,edx
+    div wide
+    mov stepX,eax
+    mov eax,SHEIGHT
+    shl eax,16
+    xor edx,edx
+    div tall
+    mov stepY,eax
+    mov sourceY,0
+    mov row,0
+    .while 1
+        mov eax,row
+        .break .if eax >= tall
+        mov edx,sourceY
+        shr edx,16
+        .if edx >= SHEIGHT
+            mov edx,SHEIGHT-1
+        .endif
+        mov eax,edx
+        imul eax,SWIDTH*4
+        add eax,offset frame
+        mov sourceRow,eax
+        mov eax,row
+        imul eax,wide
+        shl eax,2
+        add eax,offset scaledFrame
+        mov targetRow,eax
+        mov sourceX,0
+        mov column,0
+        mov esi,sourceRow
+        mov edi,targetRow
+        mov ebx,stepX
+        .while 1
+            mov eax,column
+            .break .if eax >= wide
+            mov edx,sourceX
+            shr edx,16
+            .if edx >= SWIDTH
+                mov edx,SWIDTH-1
+            .endif
+            mov ecx,[esi+edx*4]
+            mov [edi],ecx
+            add edi,4
+            add sourceX,ebx
+            inc column
+        .endw
+        mov eax,stepY
+        add sourceY,eax
+        inc row
+    .endw
+    ret
 X11ScaleFrame endp
-option prologue:prologuedef
 
 ; Append one record per presented frame to the file named by FH_FRAME_LOG.
 LinuxLogFrame proc uses ebx esi edi
-    db 53h,56h,57h,83h,3dh,70h,37h,0fh,16h,00h,75h,23h,0c7h,05h,70h,37h
-    db 0fh,16h,01h,00h,00h,00h,68h,0fah,3fh,1ah,08h,0e8h,3fh,0e7h,0ffh,0ffh
-    db 85h,0c0h,74h,58h,50h,0e8h,8dh,5eh,0feh,0ffh,0a3h,07h,40h,1ah,08h,83h
-    db 3dh,07h,40h,1ah,08h,0ffh,74h,44h,0a1h,0f4h,0ach,51h,0bh,0a3h,74h,37h
-    db 0fh,16h,68h,78h,37h,0fh,16h,0e8h,0ach,5dh,0feh,0ffh,0a1h,0fch,0f6h,0bfh
-    db 0ch,0a3h,80h,37h,0fh,16h,0a1h,0e0h,0ach,51h,0bh,0a3h,84h,37h,0fh,16h
-    db 0a1h,0e4h,0ach,51h,0bh,0a3h,88h,37h,0fh,16h,6ah,18h,68h,74h,37h,0fh
-    db 16h,0ffh,35h,07h,40h,1ah,08h,0e8h,60h,5eh,0feh,0ffh,5fh,5eh,5bh,0c3h
+    .if !frameLogReady
+        mov frameLogReady,1
+        invoke FindEnv,offset frameLogKey
+        test eax,eax
+        jz noLog
+        invoke OpenOutput,eax
+        mov frameLog,eax
+    .endif
+    .if frameLog != -1
+        mov eax,tick
+        mov frameRecord,eax
+        invoke QueryPerformanceCounter,offset frameRecord+4
+        mov eax,gameState
+        mov frameRecord[12],eax
+        mov eax,yaw
+        mov frameRecord[16],eax
+        mov eax,pitch
+        mov frameRecord[20],eax
+        invoke OutputBytes,frameLog,offset frameRecord,RECORDBYTES
+    .endif
+noLog:
+    ret
 LinuxLogFrame endp
 
 ; Show the frame and wait for the X server.
 Present proc uses ebx esi edi
-    db 53h,56h,57h,83h,3dh,0eeh,3fh,1ah,08h,0ffh,74h,12h,83h,3dh,64h,37h
-    db 0fh,16h,00h,74h,09h,83h,3dh,68h,37h,0fh,16h,00h,75h,04h,5fh,5eh
-    db 5bh,0c3h,81h,3dh,64h,37h,0fh,16h,0c0h,03h,00h,00h,75h,2eh,81h,3dh
-    db 68h,37h,0fh,16h,1ch,02h,00h,00h,75h,22h,0ffh,35h,60h,37h,0fh,16h
-    db 0ffh,35h,5ch,37h,0fh,16h,68h,1ch,02h,00h,00h,68h,0c0h,03h,00h,00h
-    db 68h,10h,0adh,11h,0ch,0e8h,81h,0f8h,0ffh,0ffh,0ebh,33h,0ffh,35h,68h,37h
-    db 0fh,16h,0ffh,35h,64h,37h,0fh,16h,0e8h,32h,0feh,0ffh,0ffh,0ffh,35h,60h
-    db 37h,0fh,16h,0ffh,35h,5ch,37h,0fh,16h,0ffh,35h,68h,37h,0fh,16h,0ffh
-    db 35h,64h,37h,0fh,16h,68h,84h,37h,0fh,16h,0e8h,4ch,0f8h,0ffh,0ffh,0e8h
-    db 0b4h,0e7h,0ffh,0ffh,0e8h,0e7h,0feh,0ffh,0ffh,5fh,5eh,5bh,0c3h
+    .if xSocket == -1 || !targetW || !targetH
+        ret
+    .endif
+    .if targetW == SWIDTH && targetH == SHEIGHT
+        invoke X11PutImage,offset frame,SWIDTH,SHEIGHT,targetX,targetY
+    .else
+        invoke X11ScaleFrame,targetW,targetH
+        invoke X11PutImage,offset scaledFrame,targetW,targetH,targetX,targetY
+    .endif
+    call X11Sync
+    call LinuxLogFrame
+    ret
 Present endp
 
 ; Same key table as in the Windows build.
-option prologue:none
 KeyEvent proc vk:dword,down:dword
-    db 55h,8bh,0ech,8bh,45h,08h,0bah,01h,00h,00h,00h,83h,0f8h,57h,74h,05h
-    db 83h,0f8h,26h,75h,05h,0e9h,0ebh,00h,00h,00h,83h,0f8h,53h,74h,05h,83h
-    db 0f8h,28h,75h,0ah,0bah,02h,00h,00h,00h,0e9h,0d7h,00h,00h,00h,83h,0f8h
-    db 41h,74h,05h,83h,0f8h,25h,75h,0ah,0bah,04h,00h,00h,00h,0e9h,0c3h,00h
-    db 00h,00h,83h,0f8h,44h,74h,05h,83h,0f8h,27h,75h,0ah,0bah,08h,00h,00h
-    db 00h,0e9h,0afh,00h,00h,00h,83h,0f8h,45h,75h,0ah,0bah,10h,00h,00h,00h
-    db 0e9h,0a0h,00h,00h,00h,83h,0f8h,46h,75h,0ah,0bah,00h,08h,00h,00h,0e9h
-    db 91h,00h,00h,00h,83h,0f8h,51h,75h,0ah,0bah,00h,10h,00h,00h,0e9h,82h
-    db 00h,00h,00h,83h,0f8h,10h,75h,07h,0bah,20h,00h,00h,00h,0ebh,76h,83h
-    db 0f8h,0dh,75h,07h,0bah,40h,00h,00h,00h,0ebh,6ah,83h,0f8h,20h,75h,07h
-    db 0bah,00h,04h,00h,00h,0ebh,5eh,83h,0f8h,09h,75h,07h,0bah,00h,01h,00h
-    db 00h,0ebh,52h,83h,0f8h,11h,75h,07h,0bah,00h,02h,00h,00h,0ebh,46h,83h
-    db 0f8h,52h,75h,07h,0bah,80h,00h,00h,00h,0ebh,3ah,83h,0f8h,1bh,75h,16h
-    db 83h,7dh,0ch,00h,74h,10h,0c7h,05h,64h,0f7h,0bfh,0ch,00h,00h,00h,00h
-    db 0c9h,0c2h,08h,00h,0ebh,1fh,83h,0f8h,7ah,75h,16h,83h,7dh,0ch,00h,74h
-    db 10h,0c7h,05h,50h,37h,0fh,16h,01h,00h,00h,00h,0c9h,0c2h,08h,00h,0ebh
-    db 04h,0c9h,0c2h,08h,00h,83h,7dh,0ch,00h,74h,0eh,09h,15h,48h,37h,0fh
-    db 16h,09h,15h,4ch,37h,0fh,16h,0ebh,08h,0f7h,0d2h,21h,15h,48h,37h,0fh
-    db 16h,0c9h,0c2h,08h,00h
+    mov eax,vk
+    mov edx,1
+    .if eax == 'W' || eax == 26h
+    .elseif eax == 'S' || eax == 28h
+        mov edx,2
+    .elseif eax == 'A' || eax == 25h
+        mov edx,4
+    .elseif eax == 'D' || eax == 27h
+        mov edx,8
+    .elseif eax == 'E'
+        mov edx,16
+    .elseif eax == 'F'
+        mov edx,TORCH_KEY
+    .elseif eax == 'Q'
+        mov edx,HIDE_KEY
+    .elseif eax == 10h
+        mov edx,32
+    .elseif eax == 13
+        mov edx,ENTER_KEY
+    .elseif eax == 32
+        mov edx,WHISTLE_KEY
+    .elseif eax == 9
+        mov edx,MAP_KEY
+    .elseif eax == 11h
+        mov edx,QUIET_KEY
+    .elseif eax == 'R'
+        mov edx,128
+    .elseif eax == 1bh && down
+        mov running,0
+        ret
+    .elseif eax == 7ah && down
+        mov pendingF11,1
+        ret
+    .else
+        ret
+    .endif
+    .if down
+        or keyState,edx
+        or taps,edx
+    .else
+        not edx
+        and keyState,edx
+    .endif
+    ret
 KeyEvent endp
-option prologue:prologuedef
 
-; Handle window and input events.
+; Handle window and input events. A new focus takes the pointer again.
 PumpMessages proc
-    db 83h,3dh,0eeh,3fh,1ah,08h,0ffh,74h,34h,0e8h,1bh,0f8h,0ffh,0ffh,83h,3dh
-    db 30h,0aeh,0ch,16h,00h,74h,21h,83h,3dh,40h,7bh,1ah,08h,00h,75h,18h
-    db 83h,3dh,44h,37h,0fh,16h,00h,74h,0fh,0c7h,05h,30h,0aeh,0ch,16h,00h
-    db 00h,00h,00h,0e8h,0adh,0fah,0ffh,0ffh,0e8h,0bah,0f5h,0ffh,0ffh,0c3h
+    .if xSocket != -1
+        call X11PumpEvents
+        .if xFocusChanged && !mode && active
+            mov xFocusChanged,0
+            call MouseBounds
+        .endif
+        call X11FlushWarp
+    .endif
+    ret
 PumpMessages endp
 
 ; Reset the window state and open the window. Hidden probes only get a virtual size.
 OpenDisplay proc uses ebx esi edi
-    db 53h,56h,57h,0c7h,05h,64h,0f7h,0bfh,0ch,01h,00h,00h,00h,0c7h,05h,38h
-    db 37h,0fh,16h,00h,00h,00h,00h,0c7h,05h,3ch,37h,0fh,16h,00h,00h,00h
-    db 00h,0c7h,05h,40h,37h,0fh,16h,00h,00h,00h,00h,0c7h,05h,44h,37h,0fh
-    db 16h,00h,00h,00h,00h,0c7h,05h,48h,37h,0fh,16h,00h,00h,00h,00h,0c7h
-    db 05h,4ch,37h,0fh,16h,00h,00h,00h,00h,0c7h,05h,50h,37h,0fh,16h,00h
-    db 00h,00h,00h,0c7h,05h,54h,37h,0fh,16h,00h,00h,00h,00h,0c7h,05h,58h
-    db 37h,0fh,16h,00h,00h,00h,00h,0c7h,05h,5ch,37h,0fh,16h,00h,00h,00h
-    db 00h,0c7h,05h,60h,37h,0fh,16h,00h,00h,00h,00h,0c7h,05h,64h,37h,0fh
-    db 16h,00h,00h,00h,00h,0c7h,05h,68h,37h,0fh,16h,00h,00h,00h,00h,0c7h
-    db 05h,6ch,37h,0fh,16h,00h,00h,00h,00h,0c7h,05h,0f2h,3fh,1ah,08h,08h
-    db 00h,00h,00h,0c7h,05h,0f6h,3fh,1ah,08h,00h,00h,00h,00h,0c7h,05h,2ch
-    db 0aeh,0ch,16h,00h,00h,00h,00h,0c7h,05h,0eeh,3fh,1ah,08h,0ffh,0ffh,0ffh
-    db 0ffh,0c7h,05h,04h,0aeh,0ch,16h,00h,00h,00h,00h,0c7h,05h,08h,0aeh,0ch
-    db 16h,00h,00h,00h,00h,0c7h,05h,1ch,0aeh,0ch,16h,00h,00h,00h,00h,0c7h
-    db 05h,20h,0aeh,0ch,16h,00h,00h,00h,00h,83h,3dh,40h,7bh,1ah,08h,00h
-    db 74h,48h,83h,3dh,40h,7bh,1ah,08h,73h,74h,3fh,83h,3dh,40h,7bh,1ah
-    db 08h,70h,74h,36h,0c7h,05h,44h,37h,0fh,16h,01h,00h,00h,00h,0c7h,05h
-    db 54h,37h,0fh,16h,0c0h,03h,00h,00h,0c7h,05h,58h,37h,0fh,16h,1ch,02h
-    db 00h,00h,0c7h,05h,64h,37h,0fh,16h,0c0h,03h,00h,00h,0c7h,05h,68h,37h
-    db 0fh,16h,1ch,02h,00h,00h,5fh,5eh,5bh,0c3h,0e8h,70h,0efh,0ffh,0ffh,85h
-    db 0c0h,0fh,85h,0f4h,59h,0feh,0ffh,0a1h,14h,37h,0fh,16h,0a3h,54h,37h,0fh
-    db 16h,0a1h,18h,37h,0fh,16h,0a3h,58h,37h,0fh,16h,0a1h,04h,0aeh,0ch,16h
-    db 0a3h,38h,37h,0fh,16h,0c7h,05h,3ch,37h,0fh,16h,01h,00h,00h,00h,0e8h
-    db 59h,0f9h,0ffh,0ffh,0c7h,05h,44h,37h,0fh,16h,01h,00h,00h,00h,0e8h,84h
-    db 0f2h,0ffh,0ffh,0a3h,54h,8dh,9ah,08h,0a3h,0f6h,3fh,1ah,08h,0a3h,6ch,37h
-    db 0fh,16h,83h,3dh,40h,7bh,1ah,08h,00h,74h,07h,0e8h,0f5h,0f9h,0ffh,0ffh
-    db 0ebh,05h,0e8h,00h,0f9h,0ffh,0ffh,5fh,5eh,5bh,0c3h
+    mov running,1
+    mov hWnd,0
+    mov hDC,0
+    mov fullscreen,0
+    mov active,0
+    mov keyState,0
+    mov taps,0
+    mov pendingF11,0
+    mov clientW,0
+    mov clientH,0
+    mov targetX,0
+    mov targetY,0
+    mov targetW,0
+    mov targetH,0
+    mov firstInput,0
+    mov lastInput,8
+    mov lastInput[4],0
+    mov xGrabbed,0
+    mov xSocket,-1
+    mov xWindow,0
+    mov xContext,0
+    mov xCenterX,0
+    mov xCenterY,0
+    .if mode && mode != 's' && mode != 'p'
+        mov active,1
+        mov clientW,SWIDTH
+        mov clientH,SHEIGHT
+        mov targetW,SWIDTH
+        mov targetH,SHEIGHT
+        ret
+    .endif
+    call X11Open
+    test eax,eax
+    jnz Fatal
+    mov eax,xWindowW
+    mov clientW,eax
+    mov eax,xWindowH
+    mov clientH,eax
+    mov eax,xWindow
+    mov hWnd,eax
+    mov hDC,1
+    call FitScreen
+    mov active,1
+    call X11NowMillis
+    mov inputTime,eax
+    mov lastInput[4],eax
+    mov firstInput,eax
+    .if mode
+        call ToggleScreen           ; the visible probes run on the full monitor
+    .else
+        call MouseBounds
+    .endif
+    ret
 OpenDisplay endp
 
 ; Close the window and the frame log.
 CloseDisplay proc
-    db 83h,3dh,0eeh,3fh,1ah,08h,0ffh,74h,05h,0e8h,0a1h,0f8h,0ffh,0ffh,83h,3dh
-    db 07h,40h,1ah,08h,0ffh,74h,15h,0ffh,35h,07h,40h,1ah,08h,0e8h,0cah,5ah
-    db 0feh,0ffh,0c7h,05h,07h,40h,1ah,08h,0ffh,0ffh,0ffh,0ffh,0c7h,05h,44h,37h
-    db 0fh,16h,00h,00h,00h,00h,0c7h,05h,54h,37h,0fh,16h,00h,00h,00h,00h
-    db 0c7h,05h,58h,37h,0fh,16h,00h,00h,00h,00h,0c7h,05h,38h,37h,0fh,16h
-    db 00h,00h,00h,00h,0c7h,05h,3ch,37h,0fh,16h,00h,00h,00h,00h,0c7h,05h
-    db 5ch,37h,0fh,16h,00h,00h,00h,00h,0c7h,05h,60h,37h,0fh,16h,00h,00h
-    db 00h,00h,0c7h,05h,64h,37h,0fh,16h,00h,00h,00h,00h,0c7h,05h,68h,37h
-    db 0fh,16h,00h,00h,00h,00h,0c3h
+    .if xSocket != -1
+        call X11Close
+    .endif
+    .if frameLog != -1
+        invoke CloseHandle,frameLog
+        mov frameLog,-1
+    .endif
+    mov active,0
+    mov clientW,0
+    mov clientH,0
+    mov hWnd,0
+    mov hDC,0
+    mov targetX,0
+    mov targetY,0
+    mov targetW,0
+    mov targetH,0
+    ret
 CloseDisplay endp
