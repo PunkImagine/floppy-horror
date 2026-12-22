@@ -100,7 +100,7 @@ PulsePutU32Tagged proc uses edi,value:dword
     ret
 PulsePutU32Tagged endp
 
-; Append a boolean tag.
+; Append a boolean tag. Nothing calls this, PulseSetup writes the tags itself.
 PulsePutBool proc uses edi,value:dword
     .if value
         push PA_TAG_TRUE

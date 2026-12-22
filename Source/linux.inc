@@ -41,7 +41,7 @@ FATAL_CODE equ 13
 main proto
 
 .data
-titleText db "Floppy Horror",0
+titleText db "Floppy Horror",0     ; not read here, the window takes xTitle
 fpuControl dw 027fh             ; 53-bit precision as on Windows, no exceptions
 nanosPerSecond dd NANOS_PER_SECOND ; not read by any code
 .data?
@@ -237,7 +237,7 @@ UnmapViewOfFile proc address:dword
     ret
 UnmapViewOfFile endp
 
-; Report 60 Hz to the hidden probes.
+; Report 60 Hz to the probes.
 GetDeviceCaps proc dc:dword,index:dword
     mov eax,60
     ret

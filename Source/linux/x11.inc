@@ -1,4 +1,5 @@
 ; X11 client over the Unix socket: connection, window, input and pictures.
+; Every request starts with its opcode, one detail byte and its length in dwords.
 X_CREATE_WINDOW equ 1           ; core requests
 X_MAP_WINDOW equ 8
 X_CONFIGURE_WINDOW equ 12
@@ -96,6 +97,8 @@ wslKey db "WSL_DISTRO_NAME",0
 xTitle db "Floppy Horror",0
 xSocket dd -1
 .data?
+; Visual, scan line pad, request limit, both pixels, both key limits and the
+; display number are stored but never read.
 xRoot dd ?
 xVisual dd ?
 xDepth dd ?
@@ -607,7 +610,7 @@ X11SetupConnection proc uses ebx esi edi
     xor eax,eax
     mov ecx,sizeof xRequest/4
     rep stosd
-    mov xRequest,'l'            ; little-endian client
+    mov xRequest,'l'                ; little-endian client
     mov xRequest[2],X_PROTOCOL
     mov ax,word ptr xAuthNameSize
     mov word ptr xRequest[6],ax

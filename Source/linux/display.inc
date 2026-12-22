@@ -29,7 +29,7 @@ frameRecord dd 4 dup(?)         ; tick, clock (qword), game state
 scaledFrame dd MAXPIXELS dup(?)
 .code
 
-; Hold the pointer while the window is active.
+; Turn on mouse look and ask for a centred pointer while the window is active.
 MouseBounds proc
     .if !mode && xSocket != -1 && active
         call X11GrabPointer
@@ -242,7 +242,8 @@ Present proc uses ebx esi edi
     ret
 Present endp
 
-; Same key table as in the Windows build.
+; Same key table as in the Windows build. Nothing calls it here, X11 keys go
+; through xKeyActions.
 KeyEvent proc vk:dword,down:dword
     mov eax,vk
     mov edx,1
