@@ -6,7 +6,7 @@
 
 A first-person horror game that fits on a 1.44 MB floppy disk. The program is 32-bit x86 assembly and the processor draws every pixel itself, without the graphics card. An AI model wrote it for a video on the PunkImagine YouTube channel.
 
-**Video (German):** the link follows when the video is online.
+**Video (German):** https://youtu.be/4eTqb90rKkw
 
 > **Auf Deutsch:** Das ist das Horrorspiel aus unserem Video. Zum Spielen reicht die eine Datei `FloppyHorror.exe` oben: herunterladen, doppelklicken, „Spielen“. Das Spiel ist auf Deutsch. Windows warnt beim ersten Start, weil die Datei nicht signiert ist; was dann zu tun ist, steht im nächsten Abschnitt. Hier liegen auch der Quelltext, die Aufträge an die KI (Ordner `Auftrag`) und ihre Statusberichte (Ordner `Status`).
 
